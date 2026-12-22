@@ -226,6 +226,29 @@ body.app nav.tabs{grid-template-columns:repeat(5,1fr)}
 .wp .cfast{color:#8A2F2B;font-size:12px;margin-top:6px}
 .wsteps{margin:10px 0 0;padding-left:20px}.wsteps li{margin:4px 0}
 .wadd{margin-top:14px;width:100%}
+.qzbar{display:flex;align-items:center;gap:12px;margin:0 0 14px}.qzbar h2{font-size:30px}
+.qzback{flex:none;width:44px;height:44px;border-radius:50%;border:1px solid var(--line);background:var(--card);display:inline-flex;align-items:center;justify-content:center;font-size:24px;line-height:1;color:var(--ink);text-decoration:none}
+.qzhd{display:flex;flex-direction:column;flex:1;text-align:center;margin-right:56px}.qzhd b{font-family:"Cormorant Garamond","PT Serif",Georgia,serif;font-size:26px;line-height:1.1}.qzhd small{color:var(--mute);font-size:14px}
+.qzbig{width:100%;justify-content:center;min-height:52px;font-size:17px;border-radius:26px}
+.qzhero{background:var(--path-bg);border-color:var(--path-line)}
+.qzgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(64px,1fr));gap:8px;margin:4px 0 12px}
+.qzgrid button{min-height:64px;border-radius:14px;border:1px solid var(--line);background:var(--band);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;padding:6px 2px}
+.qzgrid button b{font-size:18px}.qzgrid button span{font-size:12px;letter-spacing:1px;color:var(--gold2)}
+.qzgrid button.cur{border-color:var(--acc);border-width:2px}.qzgrid button:disabled{opacity:.5}
+.qzprog{height:6px;border-radius:3px;background:var(--line);overflow:hidden;margin:0 0 16px}.qzprog i{display:block;height:100%;background:var(--acc);transition:width .3s}
+.qzq{font-family:"Cormorant Garamond","PT Serif",Georgia,serif;font-weight:700;font-size:28px;line-height:1.2;text-align:center;margin:8px 4px 14px}
+.qzfb{min-height:1.5em;text-align:center;font-weight:700;margin:0 0 10px}.qzfb.ok{color:var(--ok-line)}.qzfb.bad{color:var(--red)}
+.qzopts{display:grid;gap:10px;margin:0 0 14px}
+.qzopts button{display:flex;align-items:center;gap:12px;min-height:58px;padding:8px 14px 8px 8px;border-radius:29px;border:1px solid var(--line);background:var(--card);text-align:left;font-size:17px;line-height:1.3}
+.qzopts .qzl{flex:none;width:40px;height:40px;border-radius:50%;background:var(--band);border:1px solid var(--line);display:inline-flex;align-items:center;justify-content:center;font-weight:700;color:var(--gold2)}
+.qzopts .qzt{flex:1;overflow-wrap:anywhere}.qzopts .qzi{flex:none;width:24px;font-weight:700;text-align:center}
+.qzopts button.ok{border:2px solid var(--ok-line);background:var(--ok-bg)}.qzopts button.ok .qzl{background:var(--ok-line);border-color:var(--ok-line);color:var(--card)}.qzopts button.ok .qzi{color:var(--ok-line)}
+.qzopts button.bad{border:2px solid var(--red);background:var(--bad-bg)}.qzopts button.bad .qzl{background:var(--red);border-color:var(--red);color:var(--card)}.qzopts button.bad .qzi{color:var(--red)}
+.qzopts button.dim{opacity:.55}
+.qzex{border:1px solid var(--ok-line);border-radius:18px;padding:14px 16px;margin:0 0 14px;background:var(--card)}.qzex a{color:var(--acc);font-weight:700}
+.qzstars{font-size:34px;letter-spacing:6px;color:var(--gold2);margin:8px 0}
+.qzbtns{display:grid;gap:10px;margin-top:14px}
+body.qm main>.card{display:none}
 </style>
 </head>
 <body>
@@ -300,13 +323,10 @@ body.app nav.tabs{grid-template-columns:repeat(5,1fr)}
     <p class="lbl">Апостол и Евангелие дня</p>
     <div id="rDay"><p class="note">Загружаю…</p></div>
   </div>
-  <div class="card quiz">
-    <div class="phead"><h2>Викторина по Евангелию</h2><span class="streak" id="qScore">0 / 0</span></div>
-    <p class="note" id="qStat" style="margin:6px 0 0"></p>
-    <p class="pq" id="qQ" style="margin-top:12px"></p>
-    <div class="qopts" id="qOpts"></div>
-    <p class="note" id="qRes"></p>
-    <div class="row"><button class="btn pri" id="qNext" hidden>Следующий вопрос</button></div>
+  <div class="card quiz" id="qCard">
+    <div class="phead"><h2>Викторина по Евангелию</h2></div>
+    <p class="note" id="qSum" style="margin:8px 0 14px"></p>
+    <div class="row"><a class="btn pri" href="#quiz" id="qPlay">Играть</a></div>
   </div>
   <div class="card">
     <p class="lbl">Чтение дня по плану</p>
@@ -367,6 +387,42 @@ body.app nav.tabs{grid-template-columns:repeat(5,1fr)}
     <p class="note" style="margin:10px 0 0">Можно и проще: кнопка «Добавить на экран» под каждым виджетом, если ваш телефон это поддерживает.</p>
   </div>
   <div id="widList"></div>
+</section>
+<section id="quiz" hidden>
+  <div id="qzHome">
+    <div class="qzbar"><a class="qzback" href="#today" aria-label="Назад">‹</a><h2>Викторина по Евангелию</h2></div>
+    <div class="card qzhero">
+      <p class="note" id="qzStat" style="margin:0 0 14px"></p>
+      <button class="btn pri qzbig" id="qzGo"></button>
+    </div>
+    <div class="card">
+      <p class="lbl">Вызов дня</p>
+      <p id="qzDay" style="margin:0 0 12px"></p>
+      <button class="btn qzbig" id="qzDayGo"></button>
+    </div>
+    <div class="card">
+      <p class="lbl">Уровни</p>
+      <div class="qzgrid" id="qzGrid"></div>
+      <p class="note">Следующий уровень открывается, когда в предыдущем верно хотя бы 3 ответа из 5. Звёзды: 3 верных ответа — одна, 4 — две, 5 — три. Пройденные уровни можно повторять.</p>
+    </div>
+  </div>
+  <div id="qzPlay" hidden>
+    <div class="qzbar"><button class="qzback" id="qzX" aria-label="Выйти к уровням">✕</button><div class="qzhd"><b id="qzT"></b><small id="qzN"></small></div></div>
+    <div class="qzprog" aria-hidden="true"><i id="qzBar"></i></div>
+    <p class="qzq" id="qzQ"></p>
+    <p class="qzfb" id="qzFb" aria-live="polite"></p>
+    <div class="qzopts" id="qzO"></div>
+    <div class="qzex" id="qzEx" hidden><p class="lbl" style="margin:0 0 6px">Объяснение</p><p id="qzExT" style="margin:0 0 8px"></p><a href="#bible" id="qzRef"></a></div>
+    <button class="btn pri qzbig" id="qzNext" hidden>Дальше</button>
+  </div>
+  <div id="qzRes" hidden>
+    <div class="card qzhero" style="text-align:center">
+      <h2 id="qzRT" style="font-size:30px"></h2>
+      <p class="qzstars" id="qzRS" aria-hidden="true"></p>
+      <p id="qzRM"></p>
+      <div class="qzbtns"><button class="btn pri qzbig" id="qzRNext"></button><button class="btn qzbig" id="qzRAgain">Пройти ещё раз</button><button class="btn qzbig" id="qzRHome">К уровням</button></div>
+    </div>
+  </div>
 </section>
 <section id="video" hidden>
   <h2 style="font-size:36px;margin-bottom:8px">Видео</h2>
@@ -699,34 +755,104 @@ renderPath();
 // Викторина по Евангелию
 let qAns = null;
 function shuffle(a, seed){ a = a.slice(); for (let i = a.length - 1; i > 0; i--) { seed = (seed * 16807) % 2147483647; const j = seed % (i + 1); [a[i], a[j]] = [a[j], a[i]]; } return a; }
-function quizOrd(avoid){ const a = QUIZ.map((_, i) => i);
-  for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; }
-  if (a.length > 1 && a[0] === avoid) [a[0], a[1]] = [a[1], a[0]]; return a; }
-function quizQ(){ const z = st.quiz;
-  if (!Array.isArray(z.ord) || z.ord.length != QUIZ.length || z.ord.some(x => !(x >= 0 && x < QUIZ.length))) { z.ord = quizOrd(z.i % 14); z.p = 0; save(); }
-  if (!(z.p >= 0 && z.p < z.ord.length)) z.p = 0;
-  return QUIZ[z.ord[z.p]]; }
-const QB = { "Мф": 0, "Мк": 1, "Лк": 2, "Ин": 3 };
+// Викторина: 30 уровней по 5 вопросов и вызов дня (хранится на устройстве)
+const QLET = "АБВГ", QB = { "Мф": 0, "Мк": 1, "Лк": 2, "Ин": 3 };
 const qRef = r => { const m = /^(Мф|Мк|Лк|Ин)\. (\d+)(?::(\d+)(?:[–-](\d+))?)?$/.exec(r); return m ? { b: QB[m[1]], c: +m[2] - 1, v1: m[3] ? +m[3] : 0, v2: m[4] ? +m[4] : m[3] ? +m[3] : 0 } : null; };
-function quizScore(){ $("qScore").textContent = "Верно " + st.quiz.ok + " из " + st.quiz.n; $("qStat").textContent = "Вопрос " + (st.quiz.p + 1) + " из " + QUIZ.length; }
-function renderQuiz(){
-  const q = quizQ(); quizScore();
-  $("qQ").textContent = q.q;
-  $("qOpts").innerHTML = shuffle(q.o, st.quiz.i + 7).map(o => '<button data-o="'+esc(o)+'">'+esc(o)+'</button>').join("");
-  $("qRes").textContent = ""; $("qNext").hidden = true; qAns = null;
+const qz = () => { const z = st.quiz; if (!z.lv || typeof z.lv != "object") z.lv = {}; if (!z.ds) z.ds = { last: "", s: 0 }; return z; };
+const qStars = n => n >= 5 ? 3 : n == 4 ? 2 : n == 3 ? 1 : 0;
+const qOpen = L => L == 1 || (qz().lv[L - 1] || 0) > 0;
+const qNextLv = () => { for (let L = 1; L <= QUIZ_LV.length; L++) if (!qz().lv[L]) return qOpen(L) ? L : L - 1; return 0; };
+const qShuf = a => { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+const QPERM = (() => { const a = QUIZ.map((_, i) => i); let s = 2027; for (let i = a.length - 1; i > 0; i--) { s = (s * 16807) % 2147483647; const j = s % (i + 1); [a[i], a[j]] = [a[j], a[i]]; } return a; })();
+const qDayKey = () => keyOf(new Date());
+const qDayNum = () => { const d = new Date(); return Math.floor(Date.UTC(d.getFullYear(), d.getMonth(), d.getDate()) / 864e5); };
+const qDayQs = () => { const n = qDayNum(); return [0, 1, 2].map(k => QPERM[(n * 3 + k) % QPERM.length]); };
+const qYest = () => { const d = new Date(); d.setDate(d.getDate() - 1); return keyOf(d); };
+const qDayDone = () => qz().ds.last == qDayKey();
+const qStreak = () => { const z = qz(); return z.ds.last == qDayKey() || z.ds.last == qYest() ? z.ds.s : 0; };
+const qLvDone = () => Object.keys(qz().lv).filter(k => qz().lv[k] > 0).length;
+const qStarSum = () => Object.values(qz().lv).reduce((a, b) => a + (b || 0), 0);
+const qStarStr = n => "★".repeat(n) + "☆".repeat(3 - n);
+let G = null;
+function renderQuiz(){ // карточка на «Сегодня»
+  const done = qLvDone(), s = qStreak();
+  $("qSum").textContent = QUIZ.length + " вопросов в " + QUIZ_LV.length + " уровнях. Пройдено уровней: " + done + " из " + QUIZ_LV.length + ". Вызов дня: " + (qDayDone() ? "пройден" : "ждёт вас") + (s ? ", дней подряд: " + s : "") + ".";
+  $("qPlay").textContent = done ? "Продолжить" : "Играть";
 }
-$("qOpts").onclick = e => { const b = e.target.closest("[data-o]"); if (!b || qAns) return; const q = quizQ(); qAns = b.dataset.o;
-  const ok = qAns == q.o[0]; st.quiz.n++; if (ok) st.quiz.ok++;
-  $("qOpts").querySelectorAll("button").forEach(x => { if (x.dataset.o == q.o[0]) x.classList.add("right"); else if (x == b) x.classList.add("wrong"); });
-  $("qRes").innerHTML = esc(ok ? "Верно! " : "Правильный ответ: " + q.o[0] + ". ") + (qRef(q.r) ? 'Евангелие: <a href="#bible" data-qr="1">' + esc(q.r) + ' →</a>' : esc("Евангелие: " + q.r + "."));
-  quizScore(); $("qNext").hidden = false; save(); };
-$("qRes").onclick = e => { if (!e.target.closest("[data-qr]")) return; e.preventDefault(); const r = qRef(quizQ().r); if (!r) return;
+function qzShow(v){ $("qzHome").hidden = v != "home"; $("qzPlay").hidden = v != "play"; $("qzRes").hidden = v != "res"; scrollTo(0, 0); }
+function qzHome(){
+  const z = qz(), nl = qNextLv();
+  $("qzStat").textContent = "Пройдено уровней: " + qLvDone() + " из " + QUIZ_LV.length + " · звёзд: " + qStarSum() + " из " + QUIZ_LV.length * 3 + " · верных ответов всего: " + z.ok + " из " + z.n;
+  $("qzGo").textContent = nl ? "Уровень " + nl : "Все уровни пройдены — повторить уровень 1";
+  $("qzGo").dataset.l = nl || 1;
+  const s = qStreak();
+  $("qzDay").textContent = (qDayDone() ? "Сегодняшние три вопроса пройдены: верно " + (z.dl && z.dl.d == qDayKey() ? z.dl.r : 0) + " из 3. Новые будут завтра." : "Три вопроса на сегодня, одни и те же весь день.") + (s ? " Дней подряд: " + s + "." : "");
+  $("qzDayGo").textContent = qDayDone() ? "Пройти ещё раз" : "Начать вызов дня";
+  $("qzGrid").innerHTML = QUIZ_LV.map((_, i) => { const L = i + 1, st3 = z.lv[L] || 0, open = qOpen(L);
+    return '<button data-l="'+L+'"'+(open ? '' : ' disabled')+(L == nl ? ' class="cur"' : '')+' aria-label="Уровень '+L+(open ? (st3 ? ', звёзд: '+st3 : ', ещё не пройден') : ', закрыт')+'"><b>'+(open ? L : '🔒')+'</b><span>'+(st3 ? qStarStr(st3) : open ? '' : L)+'</span></button>'; }).join("");
+  renderQuiz(); qzShow("home");
+}
+function qzStart(mode, L){
+  const qs = mode == "dl" ? qDayQs() : qShuf(QUIZ_LV[L - 1]);
+  G = { mode, L, qs, k: 0, r: 0, ans: null };
+  if (mode == "dl") { const z = qz(); z.dl = { d: qDayKey(), r: 0 }; }
+  qzQ(); qzShow("play");
+}
+function qzQ(){
+  const q = QUIZ[G.qs[G.k]], tot = G.qs.length; G.ans = null; G.opts = qShuf(q.o);
+  $("qzT").textContent = G.mode == "dl" ? "Вызов дня" : "Уровень " + G.L;
+  $("qzN").textContent = "Вопрос " + (G.k + 1) + " из " + tot;
+  $("qzBar").style.width = (G.k / tot * 100) + "%";
+  $("qzQ").textContent = q.q; $("qzFb").textContent = ""; $("qzFb").className = "qzfb";
+  $("qzO").innerHTML = G.opts.map((o, i) => '<button data-i="'+i+'"><span class="qzl">'+QLET[i]+'</span><span class="qzt">'+esc(o)+'</span><span class="qzi" aria-hidden="true"></span></button>').join("");
+  $("qzEx").hidden = true; $("qzNext").hidden = true;
+}
+$("qzO").onclick = e => { const b = e.target.closest("[data-i]"); if (!b || !G || G.ans != null) return;
+  const q = QUIZ[G.qs[G.k]], i = +b.dataset.i, ok = G.opts[i] == q.o[0], z = qz(); G.ans = i;
+  z.n++; if (ok) { z.ok++; G.r++; }
+  if (G.mode == "dl") z.dl.r = G.r;
+  $("qzO").querySelectorAll("button").forEach(x => { const j = +x.dataset.i, right = G.opts[j] == q.o[0];
+    if (right) { x.classList.add("ok"); x.querySelector(".qzi").textContent = "✓"; x.setAttribute("aria-label", QLET[j] + ". " + G.opts[j] + ". Верный ответ"); }
+    else if (j == i) { x.classList.add("bad"); x.querySelector(".qzi").textContent = "✗"; x.setAttribute("aria-label", QLET[j] + ". " + G.opts[j] + ". Ваш ответ, неверно"); }
+    else x.classList.add("dim"); });
+  $("qzFb").className = "qzfb " + (ok ? "ok" : "bad");
+  $("qzFb").textContent = ok ? "✓ Верно!" : "✗ Не беда, верный ответ отмечен.";
+  $("qzExT").textContent = QUIZ_EX[G.qs[G.k]] || "";
+  $("qzRef").textContent = "Открыть в Библии: " + q.r + " →"; $("qzRef").hidden = !qRef(q.r);
+  $("qzEx").hidden = false;
+  $("qzNext").textContent = G.k + 1 < G.qs.length ? "Дальше" : "Итог";
+  $("qzNext").hidden = false; save(); };
+$("qzRef").onclick = e => { e.preventDefault(); if (!G) return; const r = qRef(QUIZ[G.qs[G.k]].r); if (!r) return;
   if (typeof HL != "undefined") HL = r.v1 ? { b: r.b, c: r.c, v1: r.v1, v2: r.v2 } : null;
   goRead(r.b, r.c); };
-$("qNext").onclick = () => { const z = st.quiz; z.i++; z.p++;
-  if (z.p >= z.ord.length) { z.ord = quizOrd(z.ord[z.ord.length - 1]); z.p = 0; }
-  save(); renderQuiz(); };
-renderQuiz();
+$("qzNext").onclick = () => { if (!G) return; G.k++; if (G.k < G.qs.length) { qzQ(); scrollTo(0, 0); return; } qzEnd(); };
+function qzEnd(){
+  const z = qz(), n = G.r, tot = G.qs.length; $("qzBar").style.width = "100%";
+  if (G.mode == "dl") {
+    if (z.ds.last != qDayKey()) { z.ds.s = z.ds.last == qYest() ? z.ds.s + 1 : 1; z.ds.last = qDayKey(); }
+    $("qzRT").textContent = "Вызов дня пройден";
+    $("qzRS").textContent = "";
+    $("qzRM").textContent = "Верно " + n + " из " + tot + ". Дней подряд: " + z.ds.s + ". Завтра будут новые вопросы.";
+    $("qzRNext").textContent = "К уровням"; $("qzRNext").dataset.a = "home"; $("qzRAgain").hidden = true;
+  } else {
+    const s = qStars(n), was = z.lv[G.L] || 0; if (s > was) z.lv[G.L] = s;
+    const pass = s > 0, last = G.L >= QUIZ_LV.length;
+    $("qzRT").textContent = pass ? "Уровень " + G.L + " пройден" : "Уровень " + G.L;
+    $("qzRS").textContent = qStarStr(s);
+    $("qzRM").textContent = "Верно " + n + " из " + tot + ". " + (n == tot ? "Все ответы верны. Слава Богу!" : pass ? (last ? "Это был последний уровень." : "Следующий уровень открыт.") : "Чтобы открыть следующий уровень, нужно хотя бы 3 верных ответа. Попробуйте ещё раз, вопросы будут в другом порядке.");
+    $("qzRNext").textContent = pass && !last ? "Уровень " + (G.L + 1) : pass ? "К уровням" : "Пройти ещё раз";
+    $("qzRNext").dataset.a = pass && !last ? "next" : pass ? "home" : "again"; $("qzRAgain").hidden = !pass;
+  }
+  save(); renderQuiz(); qzShow("res");
+}
+$("qzRNext").onclick = () => { const a = $("qzRNext").dataset.a; if (a == "next") qzStart("lv", G.L + 1); else if (a == "again") qzStart(G.mode, G.L); else qzHome(); };
+$("qzRAgain").onclick = () => qzStart(G.mode, G.L);
+$("qzRHome").onclick = () => qzHome();
+$("qzX").onclick = () => qzHome();
+$("qzGo").onclick = () => qzStart("lv", +$("qzGo").dataset.l || 1);
+$("qzDayGo").onclick = () => qzStart("dl", 0);
+$("qzGrid").onclick = e => { const b = e.target.closest("[data-l]"); if (b && !b.disabled) qzStart("lv", +b.dataset.l); };
+qz(); renderQuiz();
 const evening = today && (new Date().getHours() >= 17 || new Date().getHours() < 4);
 let grp = evening ? "vecher" : "utro";
 $("dRule").textContent = evening ? "Вечернее правило" : "Утреннее правило";
@@ -933,11 +1059,12 @@ function renderWidgets(){
 }
 // Разделы
 function route(){
-  const T = ["today","prayers","bible","plan"].concat(APP ? ["widgets"] : []); // «Видео» пока скрыто из меню
+  const T = ["today","prayers","bible","plan","quiz"].concat(APP ? ["widgets"] : []); // «Видео» пока скрыто из меню
   const t = T.includes(location.hash.slice(1)) ? location.hash.slice(1) : "today";
-  for (const s of ["today","prayers","bible","plan","video","widgets"]) $(s).hidden = s != t;
+  for (const s of ["today","prayers","bible","plan","video","widgets","quiz"]) $(s).hidden = s != t;
+  document.body.classList.toggle("qm", t == "quiz"); if (t == "quiz") qzHome();
   $("wCard").hidden = t != "today";
-  document.querySelectorAll("nav.tabs a").forEach(a => { if (a.dataset.t == t) a.setAttribute("aria-current","page"); else a.removeAttribute("aria-current"); });
+  document.querySelectorAll("nav.tabs a").forEach(a => { if (a.dataset.t == (t == "quiz" ? "today" : t)) a.setAttribute("aria-current","page"); else a.removeAttribute("aria-current"); });
   if (t == "widgets") renderWidgets();
   if (t == "bible") showBible(st.pos && st.pos.b != null ? undefined : "list");
 }
