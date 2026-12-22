@@ -38,13 +38,17 @@ html.night{color-scheme:dark;
 
 
 *{box-sizing:border-box;min-width:0}
-body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "PT Sans",system-ui,sans-serif;overflow-x:clip;padding-bottom:calc(84px + env(safe-area-inset-bottom))}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "PT Sans",system-ui,sans-serif;overflow:hidden;height:100%;display:flex;flex-direction:column;overscroll-behavior:none}
+html{height:100%;overflow:hidden;overscroll-behavior:none}@supports(height:100dvh){html,body{height:100dvh}}
+/* Каркас: прокручивается только #scr, меню — обычная нижняя строка колонки (на iPhone с экрана «Домой» закреплённое fixed-меню сдвигалось) */
+.sbar{flex:none;height:env(safe-area-inset-top,0px);background:var(--hd-bg)}
+#scr{flex:1 1 auto;min-height:0;overflow-y:auto;overflow-x:clip;overscroll-behavior-y:contain;-webkit-overflow-scrolling:touch;padding-bottom:16px}
 h1,h2,h3{font-family:"Cormorant Garamond","PT Serif",Georgia,serif;font-weight:700;line-height:1.08;margin:0}
 button{font:inherit;color:inherit;cursor:pointer}
 button:focus-visible,a:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
 a{color:var(--red)}
 .wrap{max-width:780px;margin:0 auto;padding:0 20px}
-header{position:relative;overflow:hidden;background:var(--hd-bg);color:var(--hd-ink);border-bottom:1px solid var(--line);padding:calc(20px + env(safe-area-inset-top)) 0 30px}
+header{position:relative;overflow:hidden;background:var(--hd-bg);color:var(--hd-ink);border-bottom:1px solid var(--line);padding:20px 0 30px}
 header .wrap{position:relative;z-index:1}
 body.dt header .date,body.dt header .feast,body.dt header .fast,body.dt header .next,body.dt header .orn{display:none}body.dt header{padding-bottom:14px}
 .mark{font-family:"Ruslan Display","Cormorant Garamond",serif;color:var(--acc);font-size:22px;letter-spacing:.02em;margin-bottom:14px}
@@ -196,11 +200,11 @@ section>h2,section .row>h2{font-size:36px!important}
 .qopts button.right{border-color:var(--ok-line);background:var(--ok-bg)}.qopts button.wrong{border-color:var(--red);background:var(--bad-bg)}
 .icon{margin:0 0 14px;text-align:center}.icon img{width:min(300px,100%);height:auto;border-radius:12px;border:1px solid var(--line);display:block;margin:0 auto}.icon figcaption{font-family:"PT Sans",sans-serif;font-size:13px;line-height:1.4;color:var(--mute);margin-top:8px}.icon a{color:var(--acc)}
 .srcs{margin:0;padding-left:1.1em}.srcs li{margin:0 0 8px}.srcs a{color:var(--red);font-weight:700}
-nav.tabs{position:fixed;left:0;right:0;bottom:0;background:var(--nav-bg);border-top:1px solid var(--nav-line);display:grid;grid-template-columns:repeat(4,1fr);gap:2px;padding:6px 8px calc(6px + env(safe-area-inset-bottom));z-index:5}
+nav.tabs{position:relative;flex:none;background:var(--nav-bg);border-top:1px solid var(--nav-line);display:grid;grid-template-columns:repeat(4,1fr);gap:2px;padding:6px 8px calc(6px + env(safe-area-inset-bottom));z-index:5}
 nav.tabs a{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;min-height:58px;border-radius:16px;color:var(--nav-ink);text-decoration:none;font-size:12px;font-weight:700}
 nav.tabs a svg{width:26px;height:26px;stroke:currentColor;fill:none;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
 nav.tabs a[aria-current=page]{color:var(--nav-on);background:var(--nav-on-bg)}
-@media(min-width:900px){nav.tabs{left:50%;right:auto;transform:translateX(-50%);width:620px;bottom:16px;border-radius:24px;padding:6px}body{padding-bottom:110px}}
+@media(min-width:900px){nav.tabs{align-self:center;width:620px;margin:0 0 16px;border:1px solid var(--nav-line);border-radius:24px;padding:6px}}
 .saved{font-size:13px;color:var(--mute);margin-top:18px}
 @media(prefers-reduced-motion:reduce){*{scroll-behavior:auto!important}}
 
@@ -339,6 +343,8 @@ nav.tabs,body.app nav.tabs{grid-template-columns:repeat(5,1fr)}
 </style>
 </head>
 <body>
+<div class="sbar" aria-hidden="true"></div>
+<div id="scr">
 <header><div class="wrap">
   <div class="mtop"><div class="mark">Лампада</div><a class="gear" href="#settings" aria-label="Настройки"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg></a></div>
   <div class="date" id="date">Сегодня</div>
@@ -732,6 +738,7 @@ addEventListener("DOMContentLoaded", () => {
   </div>
 </section>
 </main>
+</div>
 
 <nav class="tabs" aria-label="Разделы">
   <a href="#today" data-t="today"><svg viewBox="0 0 24 24"><circle cx="12" cy="13" r="4"/><path d="M12 4v2M5.6 7.6l1.4 1.4M18.4 7.6 17 9M3 13h2M19 13h2M3 20h18"/></svg>Сегодня</a>
@@ -750,6 +757,8 @@ addEventListener("DOMContentLoaded", () => {
 <script>
 {
 const $ = id => document.getElementById(id);
+// Прокрутка — внутри #scr (каркас приложения), а не всей страницы
+const SC = $("scr"), scrY = () => SC.scrollTop, scrTo = y => { SC.scrollTop = y; }, scrMax = () => Math.max(0, SC.scrollHeight - SC.clientHeight);
 const esc = s => String(s).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const MON = ["января","февраля","марта","апреля","мая","июня","июля","августа","сентября","октября","ноября","декабря"];
 const WD = ["воскресенье","понедельник","вторник","среда","четверг","пятница","суббота"];
@@ -1102,7 +1111,7 @@ function renderQuiz(){ // карточка на «Сегодня»
   $("qSum").textContent = QUIZ.length + " вопросов в " + QUIZ_LV.length + " уровнях. Пройдено уровней: " + done + " из " + QUIZ_LV.length + ". Вызов дня: " + (qDayDone() ? "пройден" : "ждёт вас") + (s ? ", дней подряд: " + s : "") + ".";
   $("qPlay").textContent = done ? "Продолжить" : "Играть";
 }
-function qzShow(v){ $("qzHome").hidden = v != "home"; $("qzPlay").hidden = v != "play"; $("qzRes").hidden = v != "res"; scrollTo(0, 0); }
+function qzShow(v){ $("qzHome").hidden = v != "home"; $("qzPlay").hidden = v != "play"; $("qzRes").hidden = v != "res"; scrTo(0); }
 function qzHome(){
   const z = qz(), nl = qNextLv();
   $("qzStat").textContent = "Пройдено уровней: " + qLvDone() + " из " + QUIZ_LV.length + " · звёзд: " + qStarSum() + " из " + QUIZ_LV.length * 3 + " · верных ответов всего: " + z.ok + " из " + z.n;
@@ -1148,7 +1157,7 @@ $("qzO").onclick = e => { const b = e.target.closest("[data-i]"); if (!b || !G |
 $("qzRef").onclick = e => { e.preventDefault(); if (!G) return; const r = qRef(QUIZ[G.qs[G.k]].r); if (!r) return;
   if (typeof HL != "undefined") HL = r.v1 ? { b: r.b, c: r.c, v1: r.v1, v2: r.v2 } : null;
   goRead(r.b, r.c); };
-$("qzNext").onclick = () => { if (!G) return; G.k++; if (G.k < G.qs.length) { qzQ(); scrollTo(0, 0); return; } qzEnd(); };
+$("qzNext").onclick = () => { if (!G) return; G.k++; if (G.k < G.qs.length) { qzQ(); scrTo(0); return; } qzEnd(); };
 function qzEnd(){
   const z = qz(), n = G.r, tot = G.qs.length; $("qzBar").style.width = "100%";
   if (G.mode == "dl") {
@@ -1200,8 +1209,8 @@ function pChips(){ const G = chipG(), c = PCATS.find(x => x.id == (pcat || catOf
 function pEnterGo(){ pcat = catOf(grp); if (location.hash == "#prayers" && !$("prayers").hidden) { pShow(); try { history.replaceState({ pc: pcat }, ""); } catch (e) {} } else pEnter = true; }
 function pOpenCat(id, g){ const G = catG(id); if (!G.length) return; pcat = id;
   grp = g && G.some(x => x.id == g) ? g : id == "daily" ? (evening ? "vecher" : "utro") : G[0].id;
-  try { history.replaceState(Object.assign({}, history.state || {}, { py: scrollY }), ""); history.pushState({ pc: id, ph: 1 }, "", "#prayers"); } catch (e) {}
-  renderGroup(); pShow(); scrollTo(0, 0); }
+  try { history.replaceState(Object.assign({}, history.state || {}, { py: scrY() }), ""); history.pushState({ pc: id, ph: 1 }, "", "#prayers"); } catch (e) {}
+  renderGroup(); pShow(); scrTo(0); }
 function renderPHome(){
   $("pCats").innerHTML = PCATS.filter(c => catG(c.id).length).map(c => '<button class="tile" type="button" data-pc="'+c.id+'">'+PI(c.i)+'<b>'+esc(c.t)+'</b><small>'+esc(c.s)+'</small></button>').join("");
   let lg = null; try { lg = localStorage.getItem("pravapp.lastg"); } catch (e) {}
@@ -1212,7 +1221,7 @@ function renderPHome(){
 $("pCats").onclick = e => { const b = e.target.closest("[data-pc]"); if (b) pOpenCat(b.dataset.pc); };
 $("pCont").onclick = e => { e.preventDefault(); let lg = null; try { lg = localStorage.getItem("pravapp.lastg"); } catch (x) {} if (!lg) return;
   pOpenCat(catOf(lg), lg); let k = 0; const t = () => { const c = $("gList").querySelector("[data-cont]"); if (c) c.click(); else if (++k < 30) setTimeout(t, 100); }; setTimeout(t, 50); };
-$("pBack").onclick = () => { const hs = history.state || {}; if (hs.ph) history.go(hs.pv ? -2 : -1); else { pcat = null; pShow(); try { history.replaceState({}, ""); } catch (e) {} scrollTo(0, 0); } };
+$("pBack").onclick = () => { const hs = history.state || {}; if (hs.ph) history.go(hs.pv ? -2 : -1); else { pcat = null; pShow(); try { history.replaceState({}, ""); } catch (e) {} scrTo(0); } };
 document.querySelectorAll(".tqbtn[data-rule]").forEach(a => a.onclick = () => { grp = a.dataset.rule; pEnterGo(); renderGroup(); });
 $("dRule").textContent = evening ? "Вечернее правило" : "Утреннее правило";
 $("dRule").onclick = () => { grp = evening ? "vecher" : "utro"; pEnterGo(); renderGroup(); };
@@ -1269,7 +1278,7 @@ const OT_ORDER = [27,28,29,30,31,32,33,34,35,36,37,38,39,40,78,41,42,66,67,68,43
 const ORDER = [...Array(NTB).keys(), ...OT_ORDER], ORD_POS = Object.fromEntries(ORDER.map((b, i) => [b, i]));
 const nameOf = b => META[b][0], shortOf = b => META[b][1], lenOf = b => META[b][2];
 let bWant = false;
-function goRead(b, c){ st.pos = {b, c}; save(); if (location.hash == "#bible" && !$("bible").hidden) { bibleMark(scrollY); showBible(); scrollTo(0, 0); } else { bWant = true; location.hash = "#bible"; showBible(); } }
+function goRead(b, c){ st.pos = {b, c}; save(); if (location.hash == "#bible" && !$("bible").hidden) { bibleMark(scrY()); showBible(); scrTo(0); } else { bWant = true; location.hash = "#bible"; showBible(); } }
 
 // Планы: Новый Завет (глава + псалом в день) и Ветхий Завет (3 главы в день, без Псалтири)
 const NTSEQ = [], OTSEQ = [];
@@ -1375,7 +1384,7 @@ function renderBHub(){
   $("bBmList").innerHTML = BM.length ? BM.map(([x, y]) => '<li class="bmrow"><button type="button" data-bm="'+x+'-'+y+'">'+esc(chName(x, y))+'</button><button type="button" class="bmx" data-bmx="'+x+'-'+y+'" aria-label="Убрать закладку">✕</button></li>').join("")
     : '<li><p class="note" style="margin:0 0 6px">Закладок пока нет. В главе нажмите «☆ В закладки».</p></li>';
 }
-const bOpen = (b, c) => { bibleMark(scrollY); st.pos = {b, c}; save(); showBible(); scrollTo(0, 0); };
+const bOpen = (b, c) => { bibleMark(scrY()); st.pos = {b, c}; save(); showBible(); scrTo(0); };
 $("bCont").onclick = e => { e.preventDefault(); HL = null; bOpen(st.pos.b, st.pos.c); };
 $("bBmBtn").onclick = () => { const on = $("bBm").hidden; $("bBm").hidden = !on; $("bBmBtn").setAttribute("aria-expanded", on); };
 $("bBmList").onclick = e => { const x = e.target.closest("[data-bmx]"), o = e.target.closest("[data-bm]");
@@ -1415,9 +1424,9 @@ $("bRes").onclick = e => { if (e.target.closest("#bAllGo")) { bAll = true; bSear
 const move = async (b, c) => { st.pos = {b, c}; save(); await showBible(); $("bTitle").scrollIntoView(); };
 // Кнопка «Назад» телефона: из главы — к списку книг на то же место, из списка — дальше по истории
 function bibleMark(y){ try { if ((history.state || {}).bv == "read") return; history.replaceState({ bv: "list", y: y || 0 }, ""); history.pushState({ bv: "read" }, "", "#bible"); } catch (e) {} }
-$("bBooks").onclick = e => { const b = e.target.closest("[data-bk]"); if (b){ bibleMark(scrollY); st.pos = {b:+b.dataset.bk, c:0}; save(); showBible(); scrollTo(0,0);} };
+$("bBooks").onclick = e => { const b = e.target.closest("[data-bk]"); if (b){ bibleMark(scrY()); st.pos = {b:+b.dataset.bk, c:0}; save(); showBible(); scrTo(0);} };
 $("bChaps").onclick = e => { const b = e.target.closest("[data-c]"); if (b) move(st.pos.b, +b.dataset.c); };
-$("bBack").onclick = () => { if ((history.state || {}).bv == "read") history.back(); else { showBible("list"); scrollTo(0,0); } };
+$("bBack").onclick = () => { if ((history.state || {}).bv == "read") history.back(); else { showBible("list"); scrTo(0); } };
 $("bNext").onclick = () => { const {b,c} = st.pos, i = ORD_POS[b]; if (c+1 < lenOf(b)) move(b, c+1); else if (i < ORDER.length-1) move(ORDER[i+1], 0); };
 $("bPrev").onclick = () => { const {b,c} = st.pos, i = ORD_POS[b]; if (c>0) move(b, c-1); else if (i>0) move(ORDER[i-1], lenOf(ORDER[i-1])-1); };
 // Сайт: вся Библия в отдельном хранилище браузера, обновление страницы его не стирает
@@ -1552,8 +1561,8 @@ function goPray(g, mode, sec){ grp = g; if (mode && ruleMode != mode) ruleMode =
   if (!sec) return; let k = 0; const t = setInterval(() => { const d = [...document.querySelectorAll("#gList details")].find(x => x.querySelector("summary").textContent.trim().startsWith(sec));
     if (d) { d.open = true; d.scrollIntoView({ block: "start" }); clearInterval(t); } else if (++k > 40) clearInterval(t); }, 100); }
 let lsTimer = 0;
-addEventListener("scroll", () => { if ($("steps").hidden || $("lsOne").hidden || !lsS.c) return; clearTimeout(lsTimer);
-  lsTimer = setTimeout(() => { const h = document.documentElement.scrollHeight - innerHeight; lsS.y = h > 0 ? Math.round(scrollY / h * 1000) / 1000 : 0; lsSave(); }, 300); }, { passive: true });
+SC.addEventListener("scroll", () => { if ($("steps").hidden || $("lsOne").hidden || !lsS.c) return; clearTimeout(lsTimer);
+  lsTimer = setTimeout(() => { const h = scrMax(); lsS.y = h > 0 ? Math.round(scrY() / h * 1000) / 1000 : 0; lsSave(); }, 300); }, { passive: true });
 function showSteps(n){
   const go = () => {
     if (!LSN) return;
@@ -1581,7 +1590,7 @@ function showSteps(n){
     $("lsLinks").hidden = !LS_LINKS[L.n];
     const ok = lsS.r.includes(L.n); $("lsMark").textContent = ok ? "✓ Прочитано" : "Отметить как прочитанный"; $("lsMark").setAttribute("aria-pressed", ok);
     const nx = LSN.lessons.find(x => x.n == L.n + 1); $("lsNext").href = nx ? "#steps-" + nx.n : "#steps"; $("lsNext").textContent = nx ? "Следующий урок: " + lsCap(nx.t) : "К списку уроков";
-    if (again && lsS.y) requestAnimationFrame(() => setTimeout(() => scrollTo(0, Math.round(lsS.y * (document.documentElement.scrollHeight - innerHeight))), 50));
+    if (again && lsS.y) requestAnimationFrame(() => setTimeout(() => scrTo(Math.round(lsS.y * (scrMax()))), 50));
   };
   if (LSN) go(); else loadData("lessons").then(d => { LSN = d; if (!$("steps").hidden) go(); }).catch(() => { $("lsList").innerHTML = '<li><p class="note">Не удалось загрузить уроки. Проверьте интернет и откройте раздел ещё раз.</p></li>'; });
 }
@@ -1865,7 +1874,7 @@ function route(){
   });
   // Место чтения: последний заголовок, дошедший до верха экрана, в открытом тексте Причастия
   let tick = 0;
-  addEventListener("scroll", () => { const g = GROUPS.find(x => x.id == grp); if (!g || !g.pack || tick) return; tick = setTimeout(() => { tick = 0;
+  SC.addEventListener("scroll", () => { const g = GROUPS.find(x => x.id == grp); if (!g || !g.pack || tick) return; tick = setTimeout(() => { tick = 0;
     let best = null; for (const h of document.querySelectorAll("#gList details[open] .pkh")) { const r = h.getBoundingClientRect(); if (r.top < 120) best = h; }
     if (best) { const [i, j] = best.dataset.pos.split("-"); LS(posKey(grp), JSON.stringify({ g: grp, i: +i, j: +j, h: plain(best.textContent).replace(/,.*$/, "") })); }
   }, 400); }, { passive: true });
@@ -1904,25 +1913,25 @@ function route(){
 document.querySelector("nav.tabs").addEventListener("click", e => { const a = e.target.closest("a[data-t]"); if (!a || (location.hash.slice(1) || "today") != a.dataset.t) return;
   if (a.dataset.t == "prayers" && pcat) { e.preventDefault(); $("pBack").click(); }
   else if (a.dataset.t == "bible" && !$("bRead").hidden) { e.preventDefault(); $("bBack").click(); }
-  else { e.preventDefault(); scrollTo(0, 0); } });
+  else { e.preventDefault(); scrTo(0); } });
 $("setBack").onclick = () => { if (prevHash != null && prevHash != "settings") history.back(); else location.hash = "#today"; };
 // «Назад» возвращает страницу, с которой пришли (список вопросов, тем, икон, уроков или главную), на то же место, а не в начало
 const SCR = {}, FROM = {}; let prevHash = null;
 addEventListener("hashchange", e => { const o = (e.oldURL || "").split("#")[1] || "today", n = location.hash.slice(1) || "today";
-  SCR[o] = scrollY; prevHash = o; const back = FROM[o] === n; if (!back) FROM[n] = o; route();
-  const y = back ? SCR[n] : null; if (y == null) { scrollTo(0,0); return; }
-  let k = 0; const t = () => { scrollTo(0, y); if (Math.abs(scrollY - y) > 2 && ++k < 20) setTimeout(t, 50); }; t(); });
+  SCR[o] = scrY(); prevHash = o; const back = FROM[o] === n; if (!back) FROM[n] = o; route();
+  const y = back ? SCR[n] : null; if (y == null) { scrTo(0); return; }
+  let k = 0; const t = () => { scrTo(y); if (Math.abs(scrY() - y) > 2 && ++k < 20) setTimeout(t, 50); }; t(); });
 // Стрелка «‹»: если пришли с той страницы, куда она ведёт, это шаг назад по истории, чтобы кнопка «Назад» телефона потом не возвращала в вопрос
 document.addEventListener("click", e => { const a = e.target.closest("a.qzback"); if (!a) return; const h = (a.getAttribute("href") || "").slice(1);
   if (h && prevHash === h) { e.preventDefault(); history.back(); } });
 // Открытая молитва: «Назад» телефона закрывает её и возвращает к списку молитв на то же место
 let pvOpen = null;
-document.addEventListener("click", e => { const sm = e.target.closest("#gList details > summary"); if (!sm) return; const d = sm.parentElement, y = scrollY;
+document.addEventListener("click", e => { const sm = e.target.closest("#gList details > summary"); if (!sm) return; const d = sm.parentElement, y = scrY();
   setTimeout(() => { try { const hs = history.state || {};
     if (d.open) { pvOpen = d; if (hs.pv) history.replaceState({ pv: 1, py: hs.py, pc: hs.pc, ph: hs.ph }, ""); else { history.replaceState(Object.assign({}, hs, { py: y }), ""); history.pushState({ pv: 1, py: y, pc: hs.pc || pcat, ph: hs.ph }, "", "#prayers"); } }
     else if (hs.pv && pvOpen == d) { pvOpen = null; history.back(); } } catch (x) {} }, 0); });
-addEventListener("popstate", e => { const hs = e.state || {}, keep = y => { let k = 0; const t = () => { scrollTo(0, y); if (Math.abs(scrollY - y) > 2 && ++k < 20) setTimeout(t, 50); }; t(); };
-  if (location.hash == "#bible" && !$("bible").hidden) { if (hs.bv == "list") { showBible("list"); keep(hs.y || 0); } else if (hs.bv == "read") { showBible(); scrollTo(0,0); } }
+addEventListener("popstate", e => { const hs = e.state || {}, keep = y => { let k = 0; const t = () => { scrTo(y); if (Math.abs(scrY() - y) > 2 && ++k < 20) setTimeout(t, 50); }; t(); };
+  if (location.hash == "#bible" && !$("bible").hidden) { if (hs.bv == "list") { showBible("list"); keep(hs.y || 0); } else if (hs.bv == "read") { showBible(); scrTo(0); } }
   if (location.hash == "#prayers" && !$("prayers").hidden && !hs.pv && pvOpen) { const d = pvOpen; pvOpen = null; if (d.isConnected && d.open) d.open = false; keep(hs.py || 0); }
   // «Назад» из раздела молитв — к шести разделам на то же место
   if (location.hash == "#prayers" && !$("prayers").hidden && (hs.pc || null) != pcat) { pcat = hs.pc || null; if (pcat && !catG(pcat).some(g => g.id == grp)) { grp = catG(pcat)[0].id; renderGroup(); } pShow(); if (!pcat) keep(hs.py || 0); } });
@@ -1931,11 +1940,11 @@ route();
 // В молитвах и Библии ничего не сбрасывается: обновление случится, когда человек сам перейдёт на главную или в план.
 { const dkey = d => d.getFullYear() + "-" + d.getMonth() + "-" + d.getDate(), LOADED = dkey(today);
   const refreshDay = () => { if (document.hidden || dkey(new Date()) == LOADED) return; const h = location.hash.slice(1) || "today";
-    if (h != "today" && h != "plan" && h != "calendar") return; try { sessionStorage.setItem("pravapp.day", JSON.stringify({ h, y: scrollY })); } catch (e) {} location.reload(); };
+    if (h != "today" && h != "plan" && h != "calendar") return; try { sessionStorage.setItem("pravapp.day", JSON.stringify({ h, y: scrY() })); } catch (e) {} location.reload(); };
   document.addEventListener("visibilitychange", refreshDay); addEventListener("pageshow", refreshDay); addEventListener("focus", refreshDay); addEventListener("hashchange", refreshDay);
   // таймера нет: телефон, оставленный на ночь, гаснет, и при включении срабатывает visibilitychange
   try { const k = JSON.parse(sessionStorage.getItem("pravapp.day") || "null"); sessionStorage.removeItem("pravapp.day");
-    if (k && (location.hash.slice(1) || "today") == k.h) setTimeout(() => scrollTo(0, k.y), 300); } catch (e) {} }
+    if (k && (location.hash.slice(1) || "today") == k.h) setTimeout(() => scrTo(k.y), 300); } catch (e) {} }
 }
 </script>
 <script>if ("serviceWorker" in navigator) addEventListener("load", () => { navigator.serviceWorker.register("sw.js").catch(() => {}); setTimeout(() => navigator.serviceWorker.ready.then(r => r.active && r.active.postMessage("fill")).catch(() => {}), 5000); }); /* через 5 с после открытия: докачать молитвы, иконы и картинки для работы без интернета */</script>
