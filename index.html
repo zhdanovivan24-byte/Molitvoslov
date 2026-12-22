@@ -275,7 +275,7 @@ body.im main>.card,body.tm main>.card{display:none}
 .tmgrp{margin:0 0 18px}.tmgrp h3{font-family:"Cormorant Garamond","PT Serif",Georgia,serif;font-size:22px;margin:0 0 8px}
 .tmlist{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:10px}.tmlist a{display:block;padding:12px 14px;border:1px solid var(--line);border-radius:14px;background:var(--card);color:var(--ink);text-decoration:none;font-weight:700;line-height:1.3}
 .tmv{margin:0 0 1em}.tmv b{display:block;color:var(--acc);font-family:"PT Sans",sans-serif;font-size:.8em;letter-spacing:.02em;margin:0 0 2px}
-.tmhelp{border-left:3px solid var(--acc);background:var(--band);padding:10px 12px;border-radius:8px;margin:1em 0}
+.lsmemo{margin:1.2em 0;border:1px solid var(--line);border-radius:12px;padding:10px 14px;background:var(--band)}.lsmemo summary{cursor:pointer;font-weight:700;color:var(--acc)}.tmo{font-style:italic}.tmo small{display:block;font-style:normal;color:var(--mute);font-size:.8em;margin-top:4px}.tmhelp{border-left:3px solid var(--acc);background:var(--band);padding:10px 12px;border-radius:8px;margin:1em 0}
 .tmicon{display:flex;gap:12px;align-items:center;text-decoration:none;color:var(--ink);margin:.4em 0 1em}.tmicon img{width:60px;height:80px;object-fit:contain;background:var(--band);border-radius:8px;border:1px solid var(--line)}
 </style>
 </head>
@@ -537,6 +537,9 @@ body.im main>.card,body.tm main>.card{display:none}
     <li><b>Тропари и кондаки у икон</b> — Минеи (киевское издание 1893 года, переиздание Сретенского монастыря), Псалтирь следованная (1978 и 1993), набранные проектом Ponomar (<a href="https://github.com/slavonic/cu-md-sandbox">slavonic/cu-md-sandbox</a>); сверено с базой Ponomar (<a href="https://github.com/typiconman/ponomar">typiconman/ponomar</a>, GNU GPL v3), тропарь и кондак Ангелу Хранителю и кондак иконе «Всех скорбящих Радость» — также с molitvoslov.org.</li>
     <li><b>Молитвы у икон Пантелеимону, Петру и Февронии, Иоакиму и Анне, Сергию Радонежскому, Анастасии Узорешительнице и перед иконой «Всех скорбящих Радость»</b> — традиционные тексты по молитвослову «Азбуки веры» (<a href="https://azbyka.ru/molitvoslov/">azbyka.ru</a>); у каждой иконы указано, откуда молитва и что в редакции не сверено.</li>
     <li><b>Молитвы ко Причастию</b> (три канона, Последование, благодарственные молитвы), <b>молитвы на разные случаи</b>, <b>Псалтирь по кафизмам</b>, <b>Часы Пасхи</b> и <b>акафисты</b> Иисусу Сладчайшему, Пресвятой Богородице, великомученику Пантелеимону и преподобному Сергию Радонежскому — по молитвослову <a href="https://azbyka.ru/molitvoslov/">«Азбуки веры»</a>; под каждым текстом ссылка на его страницу. Молитва преподобного Амвросия Оптинского о детях — по изданию на predanie.ru.</li>
+    <li><b>Раздел «Темы»</b> — стихи по Синодальному переводу; слова святых отцов — раздел «Святоотеческое наследие» «Азбуки веры», под каждой цитатой автор, книга, место и ссылка.</li>
+    <li><b>«Ещё молитвы»</b> (молитва святого Ефрема Сирина, молитва Оптинских старцев на начало дня, тропарь и кондак о умножении любви, благодарственная молитва святого праведного Иоанна Кронштадтского) — молитвослов «Азбуки веры», ссылка под каждым текстом.</li>
+    <li><b>Памятка к исповеди и Причастию в уроках 4 и 6</b> — «Никольский Благовест», <a href="https://nikolski.kz/prikhozhaninu.html">www.nikolski.kz</a>, Никольский собор г. Алматы; это порядок одного собора.</li>
     <li><b>Тропари и кондаки в разделе «Иконы»</b> — «Азбука веры»: раздел «Молитвослов» и церковный календарь; ссылка на страницу источника стоит под каждым текстом.</li>
     <li><b>Раздел «Иконы»</b> — изображения старинных икон с <a href="https://commons.wikimedia.org/">Wikimedia Commons</a>, уменьшенные для работы без интернета; автор или школа, время, место хранения, лицензия и ссылка на источник указаны под каждой иконой. Тексты карточек написаны своими словами по «Азбуке веры» и другим источникам, названным в карточке.</li>
     <li><b>Краткие жития</b> в «Святых дня» и у икон — написаны своими словами по «Азбуке веры» и сайту Православной Церкви Казахстана (<a href="https://pck.kz">pck.kz</a>); у каждого жития ссылка для сверки.</li>
@@ -1255,6 +1258,11 @@ function showSteps(n){
     const again = lsS.c == L.n; lsS.c = L.n; if (!again) lsS.y = 0; lsSave(); lsSum();
     $("lsOneN").textContent = "Урок " + L.n + " из " + LSN.lessons.length; $("lsOneT").textContent = lsCap(L.t);
     $("lsBody").innerHTML = '<h2 style="font-size:30px;margin:0 0 14px">Урок ' + L.n + ': ' + esc(L.t) + '</h2>' + L.h;
+    if (L.n == 4 || L.n == 6) loadData("memo-nikolski").then(m => { if (lsS.c != L.n || $("lsMemo")) return; // памятка одного собора, с подписью источника
+      $("lsBody").insertAdjacentHTML("beforeend", '<details class="lsmemo" id="lsMemo"><summary>Памятка Никольского собора (Алматы): '+esc(m.title)+'</summary>'
+        + m.text.split(/\n\n+/).map(p => /^Как /.test(p) && !/\n/.test(p) ? '<h4>'+esc(p)+'</h4>' : '<p>'+esc(p).replace(/\n/g, "<br>")+'</p>').join("")
+        + '<p class="note">Это порядок одного собора. В своём храме спросите священника, как готовиться там.</p>'
+        + '<p class="note">'+esc(m.source.attribution.replace(m.source.url, "").trim())+' <a href="'+esc(m.source.url)+'">'+esc(m.source.url)+'</a></p></details>'); }).catch(() => {});
     $("lsLinks").innerHTML = (LS_LINKS[L.n] || []).map((a, i) => '<button class="btn" data-lk="'+i+'">'+esc(a[3])+'</button>').join("");
     $("lsLinks").hidden = !LS_LINKS[L.n];
     const ok = lsS.r.includes(L.n); $("lsMark").textContent = ok ? "✓ Прочитано" : "Отметить как прочитанный"; $("lsMark").setAttribute("aria-pressed", ok);
@@ -1349,7 +1357,7 @@ function showTemy(id){
     $("tmOneG").textContent = (TMY.groups.find(([g]) => g == x.g) || ["", ""])[1]; $("tmOneT").textContent = x.t;
     const ic = x.icon && ICN ? ICN.items.find(i => i.n == x.icon) : null;
     $("tmBody").innerHTML = '<h4>Слово Божие</h4>' + x.v.map(v => '<p class="tmv"><b>'+esc(v.r)+'</b>'+esc(v.x)+'</p>').join("")
-      + (x.otcy && x.otcy.length ? '<h4>Святые отцы</h4>' + x.otcy.map(o => '<p class="tmv">'+esc(o.text)+'<br><small class="note">'+esc(o.author)+', «'+esc(o.work)+'»'+(o.url ? ' · <a href="'+esc(o.url)+'">источник</a>' : '')+'</small></p>').join("") : '')
+      + (x.otcy && x.otcy.length ? '<h4>Святые отцы</h4>' + x.otcy.map(o => '<p class="tmv tmo">«'+esc(o.text).replace(/\n+/g, "<br>")+'»<small>'+esc(lsCap(o.author))+', «'+esc(o.work)+'», '+esc(o.place)+(o.url ? '. <a href="'+esc(o.url)+'">Источник: «Азбука веры»</a>' : '')+'</small></p>').join("") : '')
       + (x.help ? '<p class="tmhelp">'+esc(x.help)+'</p>' : '')
       + (ic ? '<h4>Икона</h4><a class="tmicon" href="#icons-'+ic.n+'"><img src="'+ic.img+'" alt="" loading="lazy"><span>'+esc(ic.t)+'</span></a>' : '')
       + (x.lesson ? '<p><a href="#steps-'+x.lesson[0]+'">'+esc(x.lesson[1])+'</a></p>' : '')

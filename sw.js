@@ -1,7 +1,7 @@
 // Офлайн-работа: страница и тексты сохраняются при первом открытии.
 // Библия хранится в отдельном кэше со своей версией: обновление страницы его не стирает,
 // старый набор удаляет сама страница только после полной загрузки нового.
-const CACHE = "molitvoslov-v21";
+const CACHE = "molitvoslov-v22";
 const BIBLE_CACHE = "molitvoslov-bible-2";
 const BIBLE = /\/(nt|ot|nc)\.json$/;
 const SHELL = ["./", "index.html", "prayers.js", "cu.js", "meta.js", "path.js", "widgets.js", "packs.js", "manifest.json", "icon-192.png"];
