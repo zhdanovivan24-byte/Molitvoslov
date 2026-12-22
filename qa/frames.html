@@ -10,7 +10,7 @@ const theme = q.get("theme") == "night" ? "night" : "day", fs = Math.min(Math.ma
 const date = /^\d{4}-\d{2}-\d{2}(T\d{2}:\d{2})?$/.test(q.get("date") || "") ? q.get("date") : "";
 const acts = (q.get("act") || "").split(";").filter(Boolean).slice(0, 6), scroll = Math.max(0, +q.get("scroll") || 0);
 const base = new URL("../", location.href).href;
-localStorage.setItem("pravapp.theme", theme);
+localStorage.setItem("pravapp.theme", theme); if (q.get("cu")) localStorage.setItem("pravapp.cu", q.get("cu") == "1" ? "1" : "0");
 try { const s = JSON.parse(localStorage.getItem("pravapp.v1") || "{}"); s.fs = fs; localStorage.setItem("pravapp.v1", JSON.stringify(s)); } catch (e) {}
 const inj = '<base href="' + base + '"><script>' + (date ? '(function(){const R=Date,T=new R("' + date + (date.length == 10 ? 'T10:00' : '') + '").getTime();Date=class extends R{constructor(...a){if(a.length)super(...a);else super(T);}static now(){return T;}};})();' : '') + 'navigator.serviceWorker&&(navigator.serviceWorker.register=()=>Promise.reject());<\/script>';
 const doAct = (w) => { const d = w.document; for (const a of acts) { const [k, v] = a.split(":");
