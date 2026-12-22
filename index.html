@@ -1,0 +1,641 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Молитвослов и Библия</title>
+<meta name="theme-color" content="#4a1216">
+<meta name="description" content="Молитвослов, Библия в Синодальном переводе, планы чтения и православный календарь.">
+<meta name="author" content="Жданов Иван">
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Молитвослов">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500;600;700&family=Literata:ital,opsz,wght@0,7..72,400;0,7..72,600;1,7..72,400&family=PT+Sans:wght@400;700&family=Ruslan+Display&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;
+--bg:#110d0c;--card:#1d1715;--ink:#efe6d8;--mute:#b3a796;
+--red:#e8867a;--wine:#4a1216;--gold:#e2b866;--goldl:#e7c27a;
+--band:#2a201b;--line:#3d2f27;--fs:19px}
+
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "PT Sans",system-ui,sans-serif;overflow-x:clip;padding-bottom:calc(84px + env(safe-area-inset-bottom))}
+h1,h2,h3{font-family:"Cormorant Garamond","PT Serif",Georgia,serif;font-weight:700;line-height:1.08;margin:0}
+button{font:inherit;color:inherit;cursor:pointer}
+button:focus-visible,a:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+a{color:var(--red)}
+.wrap{max-width:780px;margin:0 auto;padding:0 20px}
+header{position:relative;overflow:hidden;background:var(--wine);color:#f6ead6;padding:calc(20px + env(safe-area-inset-top)) 0 30px}
+header .wrap{position:relative;z-index:1}
+.mark{font-family:"Ruslan Display","Cormorant Garamond",serif;color:var(--goldl);font-size:22px;letter-spacing:.02em;margin-bottom:14px}
+.date{font-size:15px;color:#e4d3bb}
+.date b{color:#fff6e6;font-weight:700}
+.feast{font-size:clamp(34px,8vw,52px);margin:8px 0 10px;color:#fff6e6;max-width:20ch;font-weight:600}
+.feast.big{color:var(--goldl)}
+.fast{display:inline-flex;gap:8px;align-items:center;font-size:15px;font-weight:700;background:rgba(255,246,230,.12);border:1px solid rgba(231,194,122,.45);border-radius:20px;padding:6px 14px;color:#fff6e6}
+.fast i{width:9px;height:9px;border-radius:50%;background:var(--goldl);display:inline-block}
+.fast.no i{background:transparent;border:2px solid #e4d3bb}
+.next{font-size:15px;color:#e4d3bb;margin-top:12px}
+.orn{position:absolute;right:-10px;bottom:-6px;width:min(46vw,300px);height:auto;opacity:.9;z-index:0;pointer-events:none}
+@media(max-width:600px){.orn{opacity:.3;width:58vw}}
+.rule{display:block;width:100%;height:14px;color:var(--gold)}
+main{padding:22px 0 12px}
+section[hidden]{display:none}
+.lbl{font-size:13px;color:var(--gold);font-weight:700;margin:0 0 8px;display:flex;align-items:center;gap:8px}
+.lbl::before{content:"";width:18px;height:1px;background:var(--gold)}
+.pray{font-family:"Literata","PT Serif",serif;font-size:var(--fs);line-height:1.65}
+.pray p{margin:0 0 .75em}
+.pray p.rub{color:var(--red);font-size:.82em;font-style:italic}
+.drop::first-letter{float:left;font-family:"Cormorant Garamond",serif;font-size:3.9em;line-height:.8;padding:.06em .12em 0 0;color:var(--red);font-weight:700}
+.card{background:var(--card);border:1px solid var(--line);border-radius:22px;padding:24px 22px;margin:0 0 18px}
+.card h2{font-size:32px;margin-bottom:14px;font-weight:700}
+section>h2,section .row>h2{font-size:36px!important}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.btn{min-height:44px;padding:10px 18px;border-radius:14px;border:1px solid var(--line);background:var(--card);font-weight:700;color:var(--ink)}
+.btn.pri{background:var(--gold);border-color:var(--gold);color:#1a120a}
+.btn:disabled{opacity:.45}
+.ref{font-weight:700;color:var(--red)}
+.read{display:grid;gap:10px;margin:12px 0 14px}
+.read button{display:flex;justify-content:space-between;gap:12px;align-items:center;text-align:left;min-height:56px;padding:12px 16px;border-radius:16px;border:1px solid var(--line);background:var(--band);font-size:17px}
+.read small{color:var(--gold);font-size:14px;font-weight:700;white-space:nowrap}
+.note{font-size:14px;color:var(--mute);margin:10px 0 0}
+.note a{color:var(--red);font-weight:700}
+.bar{height:10px;border-radius:5px;background:var(--band);border:1px solid var(--line);overflow:hidden;margin:14px 0 6px}
+.bar span{display:block;height:100%;background:var(--gold)}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 18px}
+.chip{min-height:44px;padding:8px 16px;border-radius:22px;border:1px solid var(--line);background:var(--card);font-weight:700;font-size:15px}
+.chip[aria-pressed=true]{background:var(--wine);color:#fff6e6;border-color:var(--wine)}
+.plist{list-style:none;margin:0;padding:0;background:var(--card);border:1px solid var(--line);border-radius:22px;overflow:hidden}
+.plist>li{border-top:1px solid var(--line);padding:0 20px}
+.plist>li:first-child{border-top:0}
+.plist summary{list-style:none;display:flex;justify-content:space-between;align-items:center;gap:10px;min-height:60px;padding:12px 0;cursor:pointer;font-family:"Cormorant Garamond",serif;font-size:23px;font-weight:700}
+.plist summary::-webkit-details-marker{display:none}
+.plist summary small{display:block;font-family:"PT Sans",sans-serif;font-weight:400;font-size:14px;color:var(--mute)}
+.plist summary::after{content:"+";color:var(--gold);font-size:26px;font-family:"PT Sans"}
+.plist details[open] summary::after{content:"–"}
+.plist .pray{padding:0 0 18px}
+.size{display:flex;gap:6px;margin-left:auto}
+.size button{width:44px;height:44px;border-radius:14px;border:1px solid var(--line);background:var(--card);font-family:"Cormorant Garamond",serif;font-size:18px;font-weight:700}
+.books{display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:8px}
+.books button{min-height:50px;text-align:left;padding:10px 14px;border-radius:14px;border:1px solid var(--line);background:var(--card);font-size:15px}
+.books h3{grid-column:1/-1;font-size:14px;margin:16px 0 2px;color:var(--gold);font-family:"PT Sans";font-weight:700}
+.books h2.testament{grid-column:1/-1;font-size:34px;margin:26px 0 0;padding-bottom:6px;border-bottom:1px solid var(--line)}
+.books h2.testament:first-child{margin-top:4px}
+.chaps{display:grid;grid-template-columns:repeat(auto-fill,minmax(48px,1fr));gap:6px;margin:14px 0 20px}
+.chaps button{height:44px;border-radius:12px;border:1px solid var(--line);background:var(--card);font-weight:700}
+.chaps button.cur{background:var(--red);color:#fff8ee;border-color:var(--red)}
+.text{font-family:"Literata","PT Serif",serif;font-size:var(--fs);line-height:1.7;background:var(--card);border:1px solid var(--line);border-radius:22px;padding:22px}
+.text p{margin:0 0 .4em}
+.text sup{color:var(--red);font-family:"PT Sans";font-size:.6em;font-weight:700;margin-right:.3em}
+.nav{display:flex;justify-content:space-between;gap:10px;margin:18px 0 6px}
+.days{list-style:none;margin:16px 0 0;padding:0 18px;background:var(--card);border:1px solid var(--line);border-radius:22px}
+.days li{display:flex;gap:12px;align-items:center;min-height:60px;border-top:1px solid var(--line);padding:6px 0}
+.days li:first-child{border-top:0}
+.days li span{flex:1}
+.days li small{color:var(--mute)}
+.tick{width:44px;height:44px;border-radius:50%;border:2px solid var(--line);background:transparent;flex:none;font-weight:700;color:var(--wine)}
+.tick[aria-pressed=true]{background:var(--gold);border-color:var(--gold);color:#fff8ee}
+.tplan{margin:0 0 22px}.tplan:last-child{margin-bottom:0}.tplan h3{font-size:24px;margin:4px 0 0}
+.week{list-style:none;margin:0;padding:0}
+.week li{display:flex;gap:14px;padding:12px 10px;border-top:1px solid var(--line);border-radius:14px}
+.week li:first-child{border-top:0}
+.week li.today{background:var(--band);border:1px solid var(--gold)}
+.week li.today+li{border-top:0}
+.wd{flex:none;width:58px;text-align:center;display:flex;flex-direction:column;align-items:center}
+.wd b{font-size:13px;color:var(--gold)}.wd span{font-family:"Cormorant Garamond",serif;font-size:32px;font-weight:700;line-height:1}.wd small{font-size:12px;color:var(--mute);margin-top:2px}
+.week li.sun .wd span{color:var(--red)}
+.wb{flex:1}
+.wf{font-family:"Literata",serif;font-size:16px;line-height:1.4;margin-bottom:3px}
+.wf.big{color:var(--red);font-weight:600;font-size:18px}
+.wf.none{color:var(--mute);font-style:italic}
+.wfast{font-size:13px;font-weight:700;color:var(--gold);margin-top:4px}.wfast.no{color:var(--mute);font-weight:400}
+.wall{font-size:13px;font-weight:700;text-decoration:none;display:inline-block;margin-top:4px;padding:4px 0}
+.tag{display:inline-block;font-size:12px;font-weight:700;background:var(--wine);color:#fff6e6;border-radius:10px;padding:2px 8px;margin-bottom:4px}
+.vq{font-weight:700;margin:12px 0 6px}.vrow .btn{text-decoration:none;display:inline-flex;align-items:center;font-size:15px}
+.btn.wa{background:#1f7a4d;border-color:#1f7a4d;color:#fff;text-decoration:none;display:inline-flex;align-items:center;gap:8px}.btn.wa svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linejoin:round}
+.path{background:linear-gradient(180deg,#2b1d15,#1d1715);border-color:#5a4330}
+.phead{display:flex;justify-content:space-between;align-items:center;gap:10px}
+.phead h2{font-size:32px;margin:0}
+.streak{display:inline-flex;align-items:center;gap:6px;background:#120d0b;border:1px solid var(--line);border-radius:20px;padding:6px 12px;font-weight:700;color:var(--goldl);white-space:nowrap}
+.streak svg{width:18px;height:18px;fill:#f0a33a}
+.pweek{display:grid;grid-template-columns:repeat(7,1fr);gap:6px;margin:16px 0 14px;text-align:center}
+.pweek small{display:block;font-size:12px;color:var(--mute);margin-bottom:6px}
+.pweek .c{width:40px;height:40px;margin:0 auto;border-radius:50%;border:2px solid var(--line);display:flex;align-items:center;justify-content:center;font-weight:700;color:var(--mute);font-size:15px}
+.pweek .c.done{background:var(--gold);border-color:var(--gold);color:#1a120a}
+.pweek .c.part{border-color:var(--gold);color:var(--goldl)}
+.pweek .c.today{box-shadow:0 0 0 3px #120d0b,0 0 0 5px var(--gold)}
+.pweek .c.fut{opacity:.45}
+.pprog{display:flex;justify-content:space-between;font-size:15px}.pprog b{color:var(--goldl)}
+.psteps{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:16px 0 8px}
+.pstep{position:relative;display:flex;flex-direction:column;align-items:center;gap:6px;padding:16px 6px 20px;border-radius:18px;border:1px solid #6b5138;background:#3a2a1d;color:var(--ink);text-align:center;min-height:132px}
+.pstep svg{width:40px;height:40px;fill:none;stroke:var(--goldl);stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round}
+.pstep span{font-weight:700;font-size:15px;line-height:1.2}.pstep small{color:var(--mute);font-size:12px}
+.pstep[aria-pressed=true]{border-color:var(--goldl);background:#47331f}
+.pchk{position:absolute;bottom:-12px;left:50%;transform:translateX(-50%);width:26px;height:26px;border-radius:50%;background:#120d0b;border:2px solid #6b5138}
+.pstep.ok .pchk{background:var(--gold);border-color:var(--gold)}
+.pstep.ok .pchk::after{content:"";position:absolute;left:8px;top:4px;width:6px;height:11px;border:solid #1a120a;border-width:0 2.5px 2.5px 0;transform:rotate(45deg)}
+.ppan{margin-top:22px;padding-top:18px;border-top:1px solid var(--line)}
+.pverse{font-family:"Literata",serif;font-size:calc(var(--fs) + 3px);line-height:1.55;margin:0 0 16px}
+.pq{font-family:"Cormorant Garamond",serif;font-size:26px;font-weight:700;line-height:1.2;margin:0 0 8px}
+.wcard{display:flex;gap:14px;align-items:center;text-decoration:none;color:var(--ink)}
+.wcard b{display:block;font-family:"Cormorant Garamond",serif;font-size:24px}.wcard small{display:block;color:var(--mute);font-size:14px;margin-top:2px}
+.wico{flex:none;width:56px;height:56px;border-radius:16px;background:var(--gold);display:flex;align-items:center;justify-content:center}
+.wico svg{width:30px;height:30px;fill:none;stroke:#1a120a;stroke-width:1.8}
+.qopts{display:grid;gap:8px;margin:12px 0 4px}
+.qopts button{min-height:50px;text-align:left;padding:10px 16px;border-radius:14px;border:1px solid var(--line);background:var(--band);font-size:16px}
+.qopts button.right{border-color:#5fae7a;background:#1f3a29}.qopts button.wrong{border-color:var(--red);background:#3a1d1a}
+.srcs{margin:0;padding-left:1.1em}.srcs li{margin:0 0 8px}.srcs a{color:var(--red);font-weight:700}
+nav.tabs{position:fixed;left:0;right:0;bottom:0;background:var(--wine);display:grid;grid-template-columns:repeat(5,1fr);gap:2px;padding:6px 8px calc(6px + env(safe-area-inset-bottom));z-index:5}
+nav.tabs a{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;min-height:58px;border-radius:16px;color:#e4d3bb;text-decoration:none;font-size:12px;font-weight:700}
+nav.tabs a svg{width:26px;height:26px;stroke:currentColor;fill:none;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+nav.tabs a[aria-current=page]{color:var(--goldl);background:rgba(255,246,230,.1)}
+@media(min-width:900px){nav.tabs{left:50%;right:auto;transform:translateX(-50%);width:620px;bottom:16px;border-radius:24px;padding:6px}body{padding-bottom:110px}}
+.saved{font-size:13px;color:var(--mute);margin-top:18px}
+@media(prefers-reduced-motion:reduce){*{scroll-behavior:auto!important}}
+</style>
+</head>
+<body>
+<header><div class="wrap">
+  <div class="mark">Молитвослов</div>
+  <div class="date" id="date">Сегодня</div>
+  <h1 class="feast" id="feast">Сегодня</h1>
+  <div class="fast" id="fast"><i></i><span></span></div>
+  <div class="next" id="next"></div>
+</div>
+<svg class="orn" viewBox="0 0 300 260" aria-hidden="true" fill="none" stroke="#e7c27a" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+  <g opacity=".95"><path d="M150 6v34M138 18h24M141 30l18-6"/>
+  <path d="M150 40c-26 18-34 36-30 52h60c4-16-4-34-30-52z"/><path d="M118 92h64v20h-64z"/>
+  <path d="M112 112h76v148h-76z"/><path d="M136 260v-48a14 14 0 0 1 28 0v48"/><path d="M128 140a10 10 0 0 1 20 0v24h-20zM152 140a10 10 0 0 1 20 0v24h-20z"/></g>
+  <g opacity=".55"><path d="M60 120v22M52 128h16M54 136l12-4"/><path d="M60 142c-14 10-18 20-16 28h32c2-8-2-18-16-28z"/><path d="M40 170h40v90H40z"/>
+  <path d="M240 120v22M232 128h16M234 136l12-4"/><path d="M240 142c-14 10-18 20-16 28h32c2-8-2-18-16-28z"/><path d="M220 170h40v90h-40z"/>
+  <path d="M80 200h32M188 200h32"/></g>
+</svg>
+</header>
+<svg class="rule" viewBox="0 0 400 14" preserveAspectRatio="none" aria-hidden="true"><path d="M0 7h180M220 7h180" stroke="currentColor" stroke-width="1"/><path d="M200 1l6 6-6 6-6-6z" fill="currentColor"/></svg>
+
+<main class="wrap">
+<section id="today">
+  <div class="card path">
+    <div class="phead"><h2>Сегодняшний путь</h2><span class="streak" id="pStreak" title="Дней подряд"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2c1 3.5 4.5 5.5 4.5 10a4.5 4.5 0 0 1-9 0c0-2 1-3.5 2-4.5 0 2 1 3 2 3-1-3 .5-6 .5-8.5z"/></svg><b id="pStreakN">0</b></span></div>
+    <div class="pweek" id="pWeek"></div>
+    <div class="pprog"><span>Прогресс сегодня</span><b id="pPct">0%</b></div>
+    <div class="bar" style="margin-top:6px"><span id="pBarDay" style="width:0%"></span></div>
+    <div class="psteps" id="pSteps">
+      <button class="pstep" data-s="0"><svg viewBox="0 0 24 24"><path d="M12 6c-2-1.5-5-2-8-1.5v13c3-.5 6 0 8 1.5 2-1.5 5-2 8-1.5v-13c-3-.5-6 0-8 1.5zM12 6v13M12 1.5v3M10.5 3h3"/></svg><span>Стих дня</span><small>1 мин</small><i class="pchk"></i></button>
+      <button class="pstep" data-s="1"><svg viewBox="0 0 24 24"><circle cx="10" cy="8" r="3.2"/><path d="M4 20c0-3.5 2.7-6 6-6s6 2.5 6 6M17.5 3v6M15 5.5h5"/></svg><span>Размышление</span><small>3 мин</small><i class="pchk"></i></button>
+      <button class="pstep" data-s="2"><svg viewBox="0 0 24 24"><path d="M12 2.5c-2 2.4-2 4.2 0 5.5 2-1.3 2-3.1 0-5.5zM12 8v2M9 10h6v11H9zM7 21h10"/></svg><span>Молитва дня</span><small>2 мин</small><i class="pchk"></i></button>
+    </div>
+    <div class="ppan" id="pp0" hidden>
+      <p class="lbl" id="pvRef"></p>
+      <p class="pverse" id="pvText"></p>
+      <div class="row"><button class="btn pri" data-mk="0">Прочитано</button><button class="btn" id="pvOpen">Открыть главу</button></div>
+    </div>
+    <div class="ppan" id="pp1" hidden>
+      <p class="lbl">Вопрос к себе по стиху дня</p>
+      <p class="pq" id="prQ"></p>
+      <p class="note" id="prVerse" style="margin:0 0 14px"></p>
+      <div class="row"><button class="btn pri" data-mk="1">Подумал над этим</button></div>
+    </div>
+    <div class="ppan" id="pp2" hidden>
+      <p class="lbl">Молитва дня</p>
+      <h2 id="dTitle">Молитва Иисусова</h2>
+      <div class="pray" id="dText"></div>
+      <div class="row"><button class="btn pri" data-mk="2">Помолился</button><button class="btn" id="dOther">Другая молитва</button><a class="btn" href="#prayers" id="dRule" style="text-decoration:none;display:inline-flex;align-items:center">Утреннее правило</a></div>
+    </div>
+  </div>
+  <div class="card">
+    <p class="lbl">Праздники недели</p>
+    <div class="row" style="margin-bottom:4px"><h2 id="wTitle" style="margin:0">Эта неделя</h2></div>
+    <p class="note" id="wRange" style="margin:2px 0 12px"></p>
+    <ul class="week" id="wList"></ul>
+    <div class="row" style="margin-top:14px"><button class="btn" id="wPrev">← Раньше</button><button class="btn" id="wNow">Эта неделя</button><button class="btn" id="wNext">Дальше →</button></div>
+    <p class="note">Здесь главные праздники, памяти самых почитаемых святых, недели церковного года и пост. Полный список святых каждого дня открывается на «Азбуке веры».</p>
+  </div>
+  <div class="card quiz">
+    <div class="phead"><h2>Викторина по Евангелию</h2><span class="streak" id="qScore">0 / 0</span></div>
+    <p class="pq" id="qQ" style="margin-top:12px"></p>
+    <div class="qopts" id="qOpts"></div>
+    <p class="note" id="qRes"></p>
+    <div class="row"><button class="btn pri" id="qNext" hidden>Следующий вопрос</button></div>
+  </div>
+  <div class="card">
+    <p class="lbl">Чтение дня по плану</p>
+    <div id="tPlans"></div>
+    <p class="note">Евангелие и Апостол дня по церковному календарю: <a href="https://days.pravoslavie.ru/Days/today.html">календарь «Православие.Ru»</a> или <a href="https://azbyka.ru/biblia/days">«Евангелие дня» на «Азбуке веры»</a>. В приложение эти чтения пока не встроены: скачать проверенный календарь на весь год не получилось.</p>
+  </div>
+</section>
+
+<section id="prayers" hidden>
+  <div class="row" style="margin-bottom:14px"><h2 style="font-size:28px">Молитвы</h2>
+    <div class="size"><button id="fMinus" aria-label="Мельче">А−</button><button id="fPlus" aria-label="Крупнее">А+</button></div></div>
+  <div class="chips" id="gChips"></div>
+  <p class="note" id="gNote" style="margin:-8px 0 12px"></p>
+  <ul class="plist" id="gList"></ul>
+</section>
+
+<section id="bible" hidden>
+  <div id="bLoad" class="note">Загружаю текст Библии…</div>
+  <div id="bBooks" hidden></div>
+  <div id="bRead" hidden>
+    <div class="row"><button class="btn" id="bBack">← Книги</button>
+      <div class="size"><button id="bMinus" aria-label="Мельче">А−</button><button id="bPlus" aria-label="Крупнее">А+</button></div></div>
+    <h2 id="bTitle" style="font-size:30px;margin:16px 0 0"></h2>
+    <div class="chaps" id="bChaps"></div>
+    <div class="text" id="bText"></div>
+    <div class="nav"><button class="btn" id="bPrev">← Назад</button><button class="btn pri" id="bNext">Дальше →</button></div>
+  </div>
+</section>
+
+<section id="plan" hidden>
+  <h2 style="font-size:28px;margin-bottom:14px">План чтения</h2>
+  <div class="chips" id="pChips"></div>
+  <p id="pIntro" style="margin:0"></p>
+  <div class="bar"><span id="pBar" style="width:0%"></span></div>
+  <p class="note" id="pCount" style="margin:0">Прочитано 0 из 260</p>
+  <ul class="days" id="pDays"></ul>
+  <div class="row" style="margin-top:14px"><button class="btn" id="pMore">Показать ещё</button></div>
+  <p class="saved" id="saved">Отметки сохраняются на этом устройстве, в этом браузере.</p>
+</section>
+<section id="video" hidden>
+  <h2 style="font-size:36px;margin-bottom:8px">Видео</h2>
+  <p class="note" style="margin:0 0 16px">Подборка с православных каналов на YouTube. Кнопка открывает поиск по теме прямо на канале, поэтому вы видите только видео этого канала. Видео открываются в YouTube.</p>
+  <div id="vTopics"></div>
+  <div class="card">
+    <p class="lbl">Каналы</p>
+    <ul class="srcs" id="vChannels"></ul>
+  </div>
+</section>
+<div class="card author">
+  <p class="lbl">Об авторе</p>
+  <h2 style="font-size:30px;margin-bottom:6px">Жданов Иван</h2>
+  <p style="margin:0 0 14px">Автор приложения «Молитвослов и Библия». Вопросы, пожелания и замечания пишите в WhatsApp.</p>
+  <div class="row"><a class="btn wa" href="https://wa.me/77066085040"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20l1.3-3.9A8 8 0 1 1 8 18.8z"/><path d="M9 9.5c0 3 2.5 5.5 5.5 5.5l1-1.5-2-1-1 1c-1-.5-2-1.5-2.5-2.5l1-1-1-2z"/></svg>Написать в WhatsApp</a></div>
+  <p class="note">Телефон: 8 706 608 50 40</p>
+</div>
+<div class="card" style="margin-top:10px">
+  <p class="lbl">Надёжные источники</p>
+  <ul class="srcs">
+    <li><a href="https://www.patriarchia.ru">Патриархия.ru</a> — официальный сайт Русской Православной Церкви</li>
+    <li><a href="https://pravoslavie.ru">Православие.Ru</a> и <a href="https://days.pravoslavie.ru">его календарь</a> — портал Сретенского монастыря</li>
+    <li><a href="https://azbyka.ru">Азбука веры</a> — молитвослов, акафисты, Библия с толкованиями, жития</li>
+    <li><a href="https://www.pravenc.ru">Православная энциклопедия</a> — под общей редакцией Патриарха</li>
+    <li><a href="https://pck.kz">Православная Церковь Казахстана</a> — сайт Митрополичьего округа</li>
+  </ul>
+  <p class="note">Тексты в приложении: Библия в Синодальном переводе (Новый Завет и канонические книги Ветхого Завета), молитвы по традиционному молитвослову, сверенные с «Азбукой веры».</p>
+</div>
+</main>
+
+<nav class="tabs" aria-label="Разделы">
+  <a href="#today" data-t="today"><svg viewBox="0 0 24 24"><rect x="4" y="5" width="16" height="15" rx="2"/><path d="M4 10h16M9 3v4M15 3v4M12 13v5M10 15h4"/></svg>Сегодня</a>
+  <a href="#prayers" data-t="prayers"><svg viewBox="0 0 24 24"><path d="M12 2.5c-2 2.4-2 4.2 0 5.5 2-1.3 2-3.1 0-5.5zM12 8v2M9 10h6v11H9zM7 21h10"/></svg>Молитвы</a>
+  <a href="#bible" data-t="bible"><svg viewBox="0 0 24 24"><path d="M12 6c-2-1.5-5-2-8-1.5v14c3-.5 6 0 8 1.5 2-1.5 5-2 8-1.5v-14c-3-.5-6 0-8 1.5zM12 6v14"/></svg>Библия</a>
+  <a href="#plan" data-t="plan"><svg viewBox="0 0 24 24"><path d="M5 6l1.5 1.5L9 5M5 12l1.5 1.5L9 11M5 18l1.5 1.5L9 17M12 6h7M12 12h7M12 18h7"/></svg>План</a>
+  <a href="#video" data-t="video"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="3"/><path d="M10 9l5 3-5 3z"/></svg>Видео</a>
+</nav>
+
+<script src="prayers.js"></script>
+<script src="meta.js"></script>
+<script src="path.js"></script>
+<script>
+{
+const $ = id => document.getElementById(id);
+const esc = s => String(s).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const MON = ["января","февраля","марта","апреля","мая","июня","июля","августа","сентября","октября","ноября","декабря"];
+const WD = ["воскресенье","понедельник","вторник","среда","четверг","пятница","суббота"];
+const DAY = 864e5;
+const today = new Date(); today.setHours(12,0,0,0);
+const ymd = d => new Date(d.getFullYear(), d.getMonth(), d.getDate(), 12);
+const add = (d, n) => new Date(d.getTime() + n * DAY);
+const same = (a, b) => a.getFullYear()==b.getFullYear() && a.getMonth()==b.getMonth() && a.getDate()==b.getDate();
+const md = (m, d, y) => new Date(y, m - 1, d, 12);
+
+// Пасха (юлианский пасхалион, +13 дней для 1900–2099)
+function pascha(y){ const a=y%4,b=y%7,c=y%19,d=(19*c+15)%30,e=(2*a+4*b-d+34)%7,s=d+e+114; return add(new Date(y,Math.floor(s/31)-1,s%31+1,12),13); }
+
+function feastsOf(y){
+  const P = pascha(y);
+  const f = [
+    [md(1,7,y),"Рождество Христово",1],[md(1,14,y),"Обрезание Господне. Свт. Василия Великого",0],
+    [md(1,6,y),"Рождественский сочельник",0],[md(1,18,y),"Крещенский сочельник",0],
+    [md(1,19,y),"Крещение Господне",1],[md(2,15,y),"Сретение Господне",1],[md(4,7,y),"Благовещение Пресвятой Богородицы",1],
+    [md(7,7,y),"Рождество Иоанна Предтечи",0],[md(7,12,y),"Свв. апостолов Петра и Павла",0],
+    [md(8,19,y),"Преображение Господне",1],[md(8,28,y),"Успение Пресвятой Богородицы",1],
+    [md(9,11,y),"Усекновение главы Иоанна Предтечи",0],[md(9,21,y),"Рождество Пресвятой Богородицы",1],
+    [md(9,27,y),"Воздвижение Креста Господня",1],[md(10,14,y),"Покров Пресвятой Богородицы",0],
+    [md(12,4,y),"Введение во храм Пресвятой Богородицы",1],[md(12,19,y),"Свт. Николая Чудотворца",0],[md(12,25,y),"Свт. Спиридона Тримифунтского",0],
+    [P,"Пасха. Светлое Христово Воскресение",1],[add(P,-7),"Вход Господень в Иерусалим",1],
+    [add(P,39),"Вознесение Господне",1],[add(P,49),"День Святой Троицы",1],
+    [add(P,-49),"Прощёное воскресенье",0],[add(P,-48),"Начало Великого поста",0]
+  ];
+  return f.map(([d,n,g])=>({d,n,g}));
+}
+function fastOf(d){
+  const y=d.getFullYear(), P=pascha(y), t=d.getTime(), w=d.getDay(), off=Math.round((t-P.getTime())/DAY);
+  const inR=(a,b)=>t>=a.getTime()&&t<=b.getTime();
+  if (inR(md(1,7,y),md(1,17,y))) return [0,"Святки, поста нет"];
+  if (off>=1&&off<=6) return [0,"Светлая седмица, поста нет"];
+  if (off>=50&&off<=56) return [0,"Троицкая седмица, поста нет"];
+  if (off>=-69&&off<=-64) return [0,"Сплошная седмица, поста нет"];
+  if (off>=-55&&off<=-50) return [1,"Сырная седмица (Масленица): без мяса"];
+  if (off>=-48&&off<=-1) return [1,off>=-6?"Страстная седмица Великого поста":"Великий пост"];
+  if (t>=md(11,28,y).getTime()||t<=md(1,6,y).getTime()) return [1,"Рождественский пост"];
+  if (off>=57&&inR(add(P,57),md(7,11,y))) return [1,"Петров пост"];
+  if (inR(md(8,14,y),md(8,27,y))) return [1,"Успенский пост"];
+  if (same(d,md(1,18,y))||same(d,md(9,11,y))||same(d,md(9,27,y))) return [1,"Постный день"];
+  if (w==3||w==5) return [1,"Постный день ("+WD[w]+")"];
+  return [0,"Поста нет"];
+}
+
+// Шапка
+(() => {
+  const old = add(today,-13);
+  $("date").innerHTML = "<b>"+today.getDate()+" "+MON[today.getMonth()]+"</b> · по старому стилю "+old.getDate()+" "+MON[old.getMonth()];
+  const all=[...feastsOf(today.getFullYear()),...feastsOf(today.getFullYear()+1)].sort((a,b)=>a.d-b.d);
+  const f=all.find(x=>same(x.d,today));
+  const sun=today.getDay()==0;
+  $("feast").textContent = f ? f.n : sun ? "Воскресный день" : WD[today.getDay()][0].toUpperCase()+WD[today.getDay()].slice(1);
+  $("feast").classList.toggle("big", !!(f&&f.g));
+  const [isF,txt]=fastOf(today); $("fast").classList.toggle("no",!isF); $("fast").querySelector("span").textContent=txt;
+  const nx=all.find(x=>x.g&&x.d>today);
+  if(nx){const n=Math.round((nx.d-today)/DAY); $("next").textContent="До праздника «"+nx.n+"» — "+n+" "+(n%10==1&&n%100!=11?"день":n%10>=2&&n%10<=4&&(n%100<10||n%100>=20)?"дня":"дней")+", "+nx.d.getDate()+" "+MON[nx.d.getMonth()];}
+})();
+
+// Памяти святых по новому стилю (сверены с месяцесловом). Великие праздники и подвижные дни — в feastsOf и movable
+const MENO = {
+  "01-01":"Мч. Вонифатия. Прп. Илии Муромца","01-02":"Сщмч. Игнатия Богоносца. Прав. Иоанна Кронштадтского","01-03":"Свт. Петра, митрополита Московского",
+  "01-04":"Вмц. Анастасии Узорешительницы","01-05":"Десяти мучеников Критских","01-06":"Прмц. Евгении",
+  "01-08":"Собор Пресвятой Богородицы","01-09":"Апостола первомученика Стефана","01-10":"Двадцати тысяч мучеников Никомидийских",
+  "01-11":"Четырнадцати тысяч младенцев, от Ирода избиенных","01-12":"Мц. Анисии","01-13":"Прп. Мелании Римляныни",
+  "01-15":"Прп. Серафима Саровского","01-16":"Прор. Малахии","01-17":"Собор семидесяти апостолов",
+  "01-20":"Собор Иоанна Предтечи","01-25":"Мц. Татианы","02-06":"Блж. Ксении Петербургской","02-12":"Собор вселенских учителей Василия Великого, Григория Богослова и Иоанна Златоуста",
+  "02-24":"Сщмч. Власия Севастийского","03-09":"Первое и второе обретение главы Иоанна Предтечи","03-22":"Сорока мучеников Севастийских",
+  "05-06":"Вмч. Георгия Победоносца","05-21":"Апостола Иоанна Богослова","05-22":"Перенесение мощей свт. Николая Чудотворца",
+  "05-24":"Равноапп. Кирилла и Мефодия","06-03":"Равноапп. Константина и Елены","07-08":"Блгвв. Петра и Февронии Муромских",
+  "07-17":"Царственных страстотерпцев","07-18":"Обретение мощей прп. Сергия Радонежского","07-21":"Казанской иконы Божией Матери",
+  "07-28":"Равноап. князя Владимира","08-01":"Обретение мощей прп. Серафима Саровского","08-02":"Пророка Илии",
+  "08-09":"Вмч. Пантелеимона","08-14":"Происхождение Честных Древ Креста Господня","08-29":"Перенесение Нерукотворного образа Господа",
+  "10-08":"Прп. Сергия Радонежского","10-09":"Апостола Иоанна Богослова","11-04":"Казанской иконы Божией Матери",
+  "11-08":"Вмч. Димитрия Солунского","11-21":"Собор Архистратига Михаила","12-07":"Вмц. Екатерины","12-13":"Апостола Андрея Первозванного",
+  "12-17":"Вмц. Варвары","12-20":"Свт. Амвросия Медиоланского","12-21":"Прп. Патапия. Апостолов от семидесяти Сосфена, Аполлоса и иных",
+  "12-22":"Зачатие праведной Анной Пресвятой Богородицы","12-23":"Мчч. Мины, Ермогена и Евграфа","12-24":"Прп. Даниила Столпника",
+  "12-26":"Мчч. Евстратия, Авксентия, Евгения, Мардария и Ореста","12-27":"Мчч. Фирса, Левкия и Каллиника","12-28":"Свт. Стефана Сурожского",
+  "12-29":"Пророка Аггея","12-30":"Пророка Даниила и трёх отроков","12-31":"Мч. Севастиана и дружины его"
+};
+const sunIn = (y, m, a, b) => { for (let d = a; d <= b; d++) { const x = md(m, d, y); if (x.getDay() == 0) return x; } return null; };
+function movable(y){
+  const P = pascha(y), o = [
+    [-77,"Неделя о Закхее"],[-70,"Неделя о мытаре и фарисее"],[-63,"Неделя о блудном сыне"],[-57,"Вселенская родительская (мясопустная) суббота"],
+    [-56,"Неделя о Страшном Суде"],[-42,"Неделя Торжества Православия"],[-35,"Неделя свт. Григория Паламы"],[-28,"Неделя Крестопоклонная"],
+    [-21,"Неделя прп. Иоанна Лествичника"],[-14,"Неделя прп. Марии Египетской"],[-8,"Лазарева суббота"],[-3,"Великий Четверг"],[-2,"Великая Пятница"],[-1,"Великая Суббота"],
+    [7,"Антипасха. Неделя апостола Фомы"],[9,"Радоница"],[14,"Неделя жен-мироносиц"],[21,"Неделя о расслабленном"],[24,"Преполовение Пятидесятницы"],
+    [28,"Неделя о самаряныне"],[35,"Неделя о слепом"],[42,"Неделя святых отцов I Вселенского Собора"],[48,"Троицкая родительская суббота"],
+    [50,"День Святого Духа"],[56,"Неделя всех святых"],[63,"Неделя всех святых, в земле Русской просиявших"]
+  ].map(([k,n]) => ({ d: add(P, k), n, g: 0 }));
+  const add2 = (d, n) => d && o.push({ d, n, g: 0 });
+  add2(sunIn(y, 12, 24, 30), "Неделя святых праотец"); add2(sunIn(y, 12, 31, 31) || sunIn(y, 1, 1, 6), "Неделя святых отец, пред Рождеством");
+  add2(sunIn(y, 1, 8, 13), "Неделя по Рождестве Христовом"); add2(sunIn(y, 1, 14, 18), "Неделя пред Богоявлением"); add2(sunIn(y, 1, 20, 25), "Неделя по Богоявлении");
+  { let best = null; for (let k = -3; k <= 3; k++) { const x = add(md(2, 7, y), k); if (x.getDay() == 0) best = x; } add2(best, "Собор новомучеников и исповедников Церкви Русской"); }
+  { let x = md(11, 7, y); while (x.getDay() != 6) x = add(x, -1); add2(x, "Дмитриевская родительская суббота"); }
+  return o;
+}
+const pad = n => String(n).padStart(2, "0");
+function dayInfo(d){
+  const y = d.getFullYear(), list = [];
+  for (const f of [...feastsOf(y), ...movable(y)]) if (same(f.d, d)) list.push({ n: f.n, g: f.g });
+  const m = MENO[pad(d.getMonth()+1) + "-" + pad(d.getDate())]; if (m) list.push({ n: m, g: 0 });
+  return { list, fast: fastOf(d) };
+}
+const WS = ["Вс","Пн","Вт","Ср","Чт","Пт","Сб"];
+let weekOff = 0;
+function renderWeek(){
+  const start = add(today, -today.getDay() + weekOff * 7), end = add(start, 6);
+  $("wTitle").textContent = weekOff == 0 ? "Эта неделя" : weekOff == 1 ? "Следующая неделя" : weekOff == -1 ? "Прошлая неделя" : start.getDate()+" "+MON[start.getMonth()]+" – "+end.getDate()+" "+MON[end.getMonth()];
+  $("wRange").textContent = start.getDate()+" "+MON[start.getMonth()]+" – "+end.getDate()+" "+MON[end.getMonth()]+" "+end.getFullYear();
+  let h = "";
+  for (let k = 0; k < 7; k++) { const d = add(start, k), i = dayInfo(d), old = add(d, -13), isT = same(d, today);
+    const items = i.list.length ? i.list.map(x => '<div class="'+(x.g ? "wf big" : "wf")+'">'+esc(x.n)+'</div>').join("") : '';
+    h += '<li class="'+(isT ? "today" : "")+(d.getDay()==0 ? " sun" : "")+'"><div class="wd"><b>'+WS[d.getDay()]+'</b><span>'+d.getDate()+'</span><small>'+old.getDate()+' '+MON[old.getMonth()].slice(0,3)+'</small></div>'
+      + '<div class="wb">'+(isT ? '<span class="tag">Сегодня</span>' : '')+items+'<div class="wfast'+(i.fast[0] ? "" : " no")+'">'+esc(i.fast[1])+'</div>'
+      + '<a class="wall" href="https://azbyka.ru/days/'+d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate())+'">Все святые дня →</a></div></li>'; }
+  $("wList").innerHTML = h;
+}
+$("wPrev").onclick = () => { weekOff--; renderWeek(); };
+$("wNext").onclick = () => { weekOff++; renderWeek(); };
+$("wNow").onclick = () => { weekOff = 0; renderWeek(); };
+renderWeek();
+
+// Хранение
+const LS = "pravapp.v1";
+let st = { done: [], doneOT: [], pos: { b: 0, c: 0 }, fs: 19, v: 2, path: {}, quiz: { i: 0, ok: 0, n: 0 } };
+const migrate = o => { if (o && o.v !== 2 && o.pos && o.pos.b == 27) o.pos = { b: 45, c: o.pos.c }; if (o) o.v = 2; return o; };
+try { Object.assign(st, migrate(JSON.parse(localStorage.getItem(LS) || "{}"))); } catch (e) {}
+let db = null, ref = null, saving = false, again = false;
+function save(){
+  try { localStorage.setItem(LS, JSON.stringify(st)); } catch (e) {}
+  if (!ref) return;
+  if (saving) { again = true; return; }
+  saving = true;
+  ref.set({ done: st.done, doneOT: st.doneOT, pos: st.pos, fs: st.fs, v: 2, path: st.path, quiz: st.quiz }).catch(()=>{}).finally(()=>{ saving=false; if(again){again=false;save();} });
+}
+
+
+function applyFs(){ document.documentElement.style.setProperty("--fs", st.fs + "px"); }
+applyFs();
+const fsBy = n => { st.fs = Math.max(15, Math.min(30, st.fs + n)); applyFs(); save(); };
+for (const [a,b] of [["fMinus",-2],["fPlus",2],["bMinus",-2],["bPlus",2]]) $(a).onclick = () => fsBy(b);
+
+// Молитвы
+const prayHTML = (id, drop) => P[id].x.map((p,i) => /^\(.*\)$|^Отче наш\.\.\./.test(p) ? '<p class="rub">'+esc(p)+'</p>' : '<p'+(drop&&i==0?' class="drop"':'')+'>'+esc(p)+'</p>').join("")
+  + (P[id].link ? '<p><a class="btn" style="display:inline-flex;align-items:center;text-decoration:none" href="'+P[id].link+'">Читать полностью на «Азбуке веры» →</a></p>' : "");
+const doy = Math.floor((today - new Date(today.getFullYear(),0,0,12)) / DAY);
+let dIdx = doy % DAILY.length;
+function renderDaily(){ const id = DAILY[dIdx]; $("dTitle").textContent = P[id].t; $("dText").innerHTML = prayHTML(id, true); }
+$("dOther").onclick = () => { dIdx = (dIdx + 1) % DAILY.length; renderDaily(); };
+renderDaily();
+
+// Сегодняшний путь: стих, размышление, молитва; неделя кружками и серия дней
+const keyOf = d => d.getFullYear() + "-" + String(d.getMonth()+1).padStart(2,"0") + "-" + String(d.getDate()).padStart(2,"0");
+const TKEY = keyOf(today);
+const vDay = Math.floor(Date.UTC(today.getFullYear(), today.getMonth(), today.getDate()) / 864e5);
+const VD = VERSES[vDay % VERSES.length];
+const marks = k => st.path[k] || [0,0,0];
+const doneDay = k => marks(k).every(Boolean);
+let openStep = -1;
+function renderPath(){
+  const m = marks(TKEY), n = m.filter(Boolean).length, pct = Math.round(n / 3 * 100);
+  $("pPct").textContent = pct + "%"; $("pBarDay").style.width = pct + "%";
+  const start = add(today, -today.getDay()), WS2 = ["Вс","Пн","Вт","Ср","Чт","Пт","Сб"];
+  $("pWeek").innerHTML = Array.from({length: 7}, (_, k) => { const d = add(start, k), kk = keyOf(d), mm = marks(kk), cnt = mm.filter(Boolean).length;
+    const cls = ["c", cnt == 3 ? "done" : cnt ? "part" : "", same(d, today) ? "today" : "", d > today ? "fut" : ""].join(" ");
+    return '<div><small>'+WS2[k]+'</small><div class="'+cls+'" aria-label="'+d.getDate()+(cnt==3?", путь пройден":"")+'">'+(cnt == 3 ? "✓" : d.getDate())+'</div></div>'; }).join("");
+  let s = 0, d = doneDay(TKEY) ? today : add(today, -1); while (doneDay(keyOf(d)) && s < 3660) { s++; d = add(d, -1); }
+  $("pStreakN").textContent = s;
+  document.querySelectorAll(".pstep").forEach(b => { const i = +b.dataset.s; b.classList.toggle("ok", !!m[i]); b.setAttribute("aria-pressed", String(i == openStep)); });
+  for (let i = 0; i < 3; i++) { $("pp" + i).hidden = i != openStep; const mk = $("pp" + i).querySelector("[data-mk]"); mk.textContent = m[i] ? "Отмечено ✓" : ["Прочитано","Подумал над этим","Помолился"][i]; }
+}
+$("pvRef").textContent = "Стих дня · " + VD.r; $("pvText").textContent = VD.t;
+$("prQ").textContent = VD.q; $("prVerse").textContent = "«" + VD.t + "» (" + VD.r + ")";
+$("pvOpen").onclick = () => goRead(VD.b, VD.c);
+$("pSteps").onclick = e => { const b = e.target.closest("[data-s]"); if (!b) return; const i = +b.dataset.s; openStep = openStep == i ? -1 : i; renderPath(); };
+document.querySelectorAll("[data-mk]").forEach(b => b.onclick = () => { const i = +b.dataset.mk, m = marks(TKEY).slice(); m[i] = m[i] ? 0 : 1; st.path[TKEY] = m;
+  const keep = Object.keys(st.path).sort().slice(-400); st.path = Object.fromEntries(keep.map(k => [k, st.path[k]])); save();
+  if (m[i] && i < 2 && !m[i+1]) openStep = i + 1; renderPath(); });
+renderPath();
+
+// Викторина по Евангелию
+let qAns = null;
+function shuffle(a, seed){ a = a.slice(); for (let i = a.length - 1; i > 0; i--) { seed = (seed * 16807) % 2147483647; const j = seed % (i + 1); [a[i], a[j]] = [a[j], a[i]]; } return a; }
+function renderQuiz(){
+  const q = QUIZ[st.quiz.i % QUIZ.length];
+  $("qScore").textContent = "Верно " + st.quiz.ok + " из " + st.quiz.n;
+  $("qQ").textContent = q.q;
+  $("qOpts").innerHTML = shuffle(q.o, st.quiz.i + 7).map(o => '<button data-o="'+esc(o)+'">'+esc(o)+'</button>').join("");
+  $("qRes").textContent = ""; $("qNext").hidden = true; qAns = null;
+}
+$("qOpts").onclick = e => { const b = e.target.closest("[data-o]"); if (!b || qAns) return; const q = QUIZ[st.quiz.i % QUIZ.length]; qAns = b.dataset.o;
+  const ok = qAns == q.o[0]; st.quiz.n++; if (ok) st.quiz.ok++;
+  $("qOpts").querySelectorAll("button").forEach(x => { if (x.dataset.o == q.o[0]) x.classList.add("right"); else if (x == b) x.classList.add("wrong"); });
+  $("qRes").textContent = (ok ? "Верно! " : "Правильный ответ: " + q.o[0] + ". ") + "Евангелие: " + q.r + ".";
+  $("qScore").textContent = "Верно " + st.quiz.ok + " из " + st.quiz.n; $("qNext").hidden = false; save(); };
+$("qNext").onclick = () => { st.quiz.i++; save(); renderQuiz(); };
+renderQuiz();
+const evening = today && (new Date().getHours() >= 17 || new Date().getHours() < 4);
+let grp = evening ? "vecher" : "utro";
+$("dRule").textContent = evening ? "Вечернее правило" : "Утреннее правило";
+$("dRule").onclick = () => { grp = evening ? "vecher" : "utro"; renderGroup(); };
+function renderGroup(){
+  $("gChips").innerHTML = GROUPS.map(g => '<button class="chip" data-g="'+g.id+'" aria-pressed="'+(g.id==grp)+'">'+esc(g.t)+'</button>').join("");
+  const g = GROUPS.find(x => x.id == grp);
+  $("gNote").textContent = g.note || "";
+  const items = (g.nach ? [{nach:1}] : []).concat(g.ids.map(id => ({id})));
+  $("gList").innerHTML = items.map((it,i) => it.nach
+    ? '<li><details'+(i==0?' open':'')+'><summary><span>Начальные молитвы<small>Во имя Отца · Царю Небесный · Трисвятое · Отче наш</small></span></summary><div class="pray">'+NACHALO.map(id=>prayHTML(id)).join("")+'</div></details></li>'
+    : '<li><details'+(i==0?' open':'')+'><summary><span>'+esc(P[it.id].t)+(P[it.id].s?'<small>'+esc(P[it.id].s)+'</small>':'')+'</span></summary><div class="pray">'+prayHTML(it.id, true)+'</div></details></li>').join("");
+}
+$("gChips").onclick = e => { const b = e.target.closest("[data-g]"); if (b) { grp = b.dataset.g; renderGroup(); } };
+renderGroup();
+
+// Библия: книги из META (0–26 Новый Завет, 27–65 Ветхий Завет), тексты грузятся частями
+const PS = 45; // индекс Псалтири
+const NTB = 27, ALL = META.length;
+const PARTS = {}; // "nt" и "ot": массивы глав
+const partOf = b => b < NTB ? "nt" : "ot";
+async function loadPart(p){ if (!PARTS[p]) { const r = await fetch(p + ".json"); if (!r.ok) throw new Error(r.status); PARTS[p] = await r.json(); } return PARTS[p]; }
+const chaptersOf = b => { const p = PARTS[partOf(b)]; return p ? p[b < NTB ? b : b - NTB] : null; };
+const nameOf = b => META[b][0], shortOf = b => META[b][1], lenOf = b => META[b][2];
+function goRead(b, c){ st.pos = {b, c}; save(); location.hash = "#bible"; showBible(); }
+
+// Планы: Новый Завет (глава + псалом в день) и Ветхий Завет (3 главы в день, без Псалтири)
+const NTSEQ = [], OTSEQ = [];
+for (let b=0;b<NTB;b++) for (let c=0;c<lenOf(b);c++) NTSEQ.push({b,c});
+for (let b=NTB;b<ALL;b++) if (b!=PS) for (let c=0;c<lenOf(b);c++) OTSEQ.push({b,c});
+const PLANS = {
+  nt: { key: "done", t: "Новый Завет", n: NTSEQ.length, intro: "Весь Новый Завет за 260 дней: каждый день одна глава и один псалом.",
+    items: i => [NTSEQ[i], {b: PS, c: i % 150}] },
+  ot: { key: "doneOT", t: "Ветхий Завет", n: Math.ceil(OTSEQ.length / 3), intro: "Ветхий Завет за 260 дней: по три главы в день (Псалтирь читается в плане Нового Завета).",
+    items: i => OTSEQ.slice(i*3, i*3+3) }
+};
+const refOf = items => { const out = []; for (const it of items) { const last = out[out.length-1]; if (last && last.b == it.b && last.c2 == it.c - 1) last.c2 = it.c; else out.push({b: it.b, c1: it.c, c2: it.c}); }
+  return out.map(r => shortOf(r.b) + ". " + (r.c1+1) + (r.c2 > r.c1 ? "–" + (r.c2+1) : "")); };
+const nextDay = p => { const d = st[PLANS[p].key]; for (let i=0;i<PLANS[p].n;i++) if (!d.includes(i)) return i; return -1; };
+const mark = (p, i, on) => { const k = PLANS[p].key; st[k] = on ? [...new Set([...st[k], i])] : st[k].filter(x => x != i); save(); renderToday(); renderPlan(); };
+
+// Сегодня: чтение по плану
+function renderToday(){
+  $("tPlans").innerHTML = ["nt","ot"].map(p => {
+    const P = PLANS[p], i = nextDay(p);
+    if (i < 0) return '<div class="tplan"><h3>'+P.t+'</h3><p>Слава Богу! План прочитан целиком. Начать заново можно в разделе «План».</p></div>';
+    const items = P.items(i), refs = p == "nt" ? [shortOf(items[0].b)+". "+(items[0].c+1), "Пс. "+(items[1].c+1)] : refOf(items);
+    const btns = p == "nt" ? items.map((it,k) => '<button data-b="'+it.b+'" data-c="'+it.c+'"><span><span class="ref">'+refs[k]+'</span> · '+esc(nameOf(it.b))+(it.b==PS?", псалом ":", глава ")+(it.c+1)+'</span><small>Читать →</small></button>')
+      : refOf(items).map((r,k) => { const first = k == 0 ? items[0] : items.find((it,j) => j > 0 && it.b != items[j-1].b) || items[0]; return '<button data-b="'+first.b+'" data-c="'+first.c+'"><span><span class="ref">'+r+'</span> · '+esc(nameOf(first.b))+'</span><small>Читать →</small></button>'; });
+    return '<div class="tplan"><h3>'+P.t+' · день '+(i+1)+' из '+P.n+'</h3><div class="read">'+btns.join("")+'</div><button class="btn pri" data-mark="'+p+'" data-i="'+i+'">Отметить прочитанным</button></div>';
+  }).join("");
+}
+$("tPlans").onclick = e => { const m = e.target.closest("[data-mark]"); if (m) { mark(m.dataset.mark, +m.dataset.i, true); return; } const b = e.target.closest("[data-b]"); if (b) goRead(+b.dataset.b, +b.dataset.c); };
+renderToday();
+
+// План
+let plan = "nt", shown = 30;
+function renderPlan(){
+  const P = PLANS[plan], d = st[P.key], n = d.length;
+  $("pChips").innerHTML = ["nt","ot"].map(p => '<button class="chip" data-p="'+p+'" aria-pressed="'+(p==plan)+'">'+PLANS[p].t+'</button>').join("");
+  $("pIntro").textContent = P.intro + " Пропустили день — план просто ждёт вас, отставания нет.";
+  $("pBar").style.width = (n/P.n*100).toFixed(1)+"%"; $("pCount").textContent = "Прочитано " + n + " из " + P.n;
+  const nx = nextDay(plan), start = Math.max(0, Math.min(nx < 0 ? 0 : nx - 3, P.n - shown));
+  let h = "";
+  for (let i=start; i<Math.min(P.n, start+shown); i++){ const items = P.items(i), on = d.includes(i);
+    const label = plan == "nt" ? shortOf(items[0].b)+". "+(items[0].c+1)+" и Пс. "+(items[1].c+1) : refOf(items).join("; ");
+    const names = [...new Set(items.filter(it => it.b != PS).map(it => nameOf(it.b)))].join(", ");
+    h += '<li><button class="tick" data-t="'+i+'" aria-pressed="'+on+'" aria-label="'+(on?"Прочитано":"Не прочитано")+', день '+(i+1)+'">'+(on?"✓":"")+'</button><span><b>День '+(i+1)+'</b> · '+label+'<br><small>'+esc(names)+'</small></span><button class="btn" data-b="'+items[0].b+'" data-c="'+items[0].c+'">Читать</button></li>'; }
+  $("pDays").innerHTML = h; $("pMore").hidden = start + shown >= P.n;
+}
+$("pChips").onclick = e => { const b = e.target.closest("[data-p]"); if (b) { plan = b.dataset.p; shown = 30; renderPlan(); } };
+$("pDays").onclick = e => { const t = e.target.closest("[data-t]"); if (t){ const i=+t.dataset.t; mark(plan, i, !st[PLANS[plan].key].includes(i)); return; } const b = e.target.closest("[data-b]"); if (b) goRead(+b.dataset.b, +b.dataset.c); };
+$("pMore").onclick = () => { shown += 30; renderPlan(); };
+renderPlan();
+
+function bookList(){
+  const g = [["Новый Завет",0,0,1],["Евангелия",0,4],["Деяния и Соборные послания",4,12],["Послания апостола Павла",12,26],["Откровение",26,27],
+    ["Ветхий Завет",0,0,1],["Пятикнижие Моисея",27,32],["Исторические книги",32,44],["Учительные книги",44,49],["Пророческие книги",49,66]];
+  $("bBooks").innerHTML = '<div class="books">'+g.map(([t,a,z,big])=> big ? '<h2 class="testament">'+t+'</h2>' : '<h3>'+t+'</h3>'+META.slice(a,z).map((m,k)=>'<button data-bk="'+(a+k)+'">'+esc(m[0])+'</button>').join("")).join("")+'</div>'
+    + '<p class="note">Ветхий Завет: канонические книги Синодального перевода. Неканонических книг (Товит, Иудифь, Премудрость Соломона, Сирах, Маккавейские и др.) и греческих дополнений к книгам Есфирь и Даниил здесь пока нет.</p>';
+}
+function chapter(){
+  const {b,c} = st.pos, ch = chaptersOf(b);
+  $("bTitle").textContent = nameOf(b) + (b==PS ? ", псалом " : ", глава ") + (c+1);
+  $("bChaps").innerHTML = ch.map((_,i)=>'<button data-c="'+i+'" class="'+(i==c?"cur":"")+'" aria-label="'+(b==PS?"Псалом ":"Глава ")+(i+1)+'">'+(i+1)+'</button>').join("");
+  $("bText").innerHTML = ch[c].map((v,i)=>'<p><sup>'+(i+1)+'</sup>'+esc(v)+'</p>').join("");
+  $("bPrev").disabled = b==0 && c==0; $("bNext").disabled = b==ALL-1 && c==lenOf(b)-1;
+}
+async function showBible(open){
+  if (!$("bBooks").firstChild) bookList();
+  const reading = open !== "list";
+  $("bBooks").hidden = reading; $("bRead").hidden = !reading;
+  if (!reading) { $("bLoad").hidden = true; return; }
+  if (!PARTS[partOf(st.pos.b)]) { $("bLoad").hidden = false; $("bLoad").textContent = "Загружаю текст…"; $("bRead").hidden = true; }
+  try { await loadPart(partOf(st.pos.b)); } catch(e){ $("bLoad").textContent = "Не удалось загрузить текст. Обновите страницу."; return; }
+  $("bLoad").hidden = true; $("bRead").hidden = false; chapter();
+}
+const move = async (b, c) => { st.pos = {b, c}; save(); await showBible(); $("bTitle").scrollIntoView(); };
+$("bBooks").onclick = e => { const b = e.target.closest("[data-bk]"); if (b){ st.pos = {b:+b.dataset.bk, c:0}; save(); showBible(); scrollTo(0,0);} };
+$("bChaps").onclick = e => { const b = e.target.closest("[data-c]"); if (b) move(st.pos.b, +b.dataset.c); };
+$("bBack").onclick = () => showBible("list");
+$("bNext").onclick = () => { const {b,c} = st.pos; if (c+1 < lenOf(b)) move(b, c+1); else if (b < ALL-1) move(b+1, 0); };
+$("bPrev").onclick = () => { const {b,c} = st.pos; if (c>0) move(b, c-1); else if (b>0) move(b-1, lenOf(b-1)-1); };
+
+// Видео: официальные и проверенные каналы, поиск по теме внутри канала
+const CH = [
+  { id: "pravru", n: "Православие.Ru", d: "Канал портала Сретенского монастыря (ссылка с сайта pravoslavie.ru)", u: "https://www.youtube.com/user/PravoslavieRu" },
+  { id: "sretm", n: "Сретенский монастырь", d: "Трансляции богослужений, проповеди, беседы", u: "https://www.youtube.com/channel/UChehtwB_W8DzPIna__igDxQ" },
+  { id: "sretch", n: "Хор Сретенского монастыря", d: "Церковные песнопения", u: "https://www.youtube.com/@sretensky_choir" },
+  { id: "lavra", n: "Свято-Троицкая Сергиева Лавра", d: "Богослужения и акафисты из Лавры", u: "https://www.youtube.com/user/stslavra" },
+  { id: "pck", n: "Православная Церковь Казахстана", d: "Канал по ссылке с сайта pck.kz: новости и праздники Митрополичьего округа", u: "https://www.youtube.com/@Semirechie" }
+];
+const TOPICS = [
+  { t: "Акафисты", s: "Святителю Николаю, святителю Спиридону и другие", q: [["акафист Николаю Чудотворцу", ["lavra", "sretm"]], ["акафист Спиридону Тримифунтскому", ["sretm", "lavra"]], ["акафист", ["lavra", "sretm", "pck"]]] },
+  { t: "Утреннее и вечернее правило", s: "Молитвы вслух, чтобы молиться вместе", q: [["утренние молитвы", ["pravru", "sretm"]], ["вечерние молитвы", ["pravru", "sretm"]]] },
+  { t: "Евангелие и толкования", s: "Беседы священников о Священном Писании", q: [["Евангелие толкование", ["pravru", "sretm"]], ["беседа о Евангелии", ["sretm", "lavra"]]] },
+  { t: "Пост и праздники", s: "Как готовиться и что празднуем", q: [["Рождественский пост", ["pravru", "sretm"]], ["Рождество Христово", ["pravru", "pck"]], ["о посте", ["pravru", "sretm"]]] },
+  { t: "Церковное пение", s: "Хор Сретенского монастыря", q: [["песнопения", ["sretch"]]] }
+];
+const chOf = id => CH.find(c => c.id == id);
+$("vTopics").innerHTML = TOPICS.map(T => '<div class="card"><h2 style="font-size:28px;margin-bottom:4px">'+esc(T.t)+'</h2><p class="note" style="margin:0 0 12px">'+esc(T.s)+'</p>'
+  + T.q.map(([q, ids]) => '<p class="vq">'+esc(q[0].toUpperCase()+q.slice(1))+'</p><div class="row vrow">'+ids.map(id => { const c = chOf(id); return '<a class="btn" href="'+c.u+'/search?query='+encodeURIComponent(q)+'">'+esc(c.n)+' →</a>'; }).join("")+'</div>').join("") + '</div>').join("");
+$("vChannels").innerHTML = CH.map(c => '<li><a href="'+c.u+'">'+esc(c.n)+'</a>: '+esc(c.d)+'</li>').join("");
+
+// Разделы
+function route(){
+  const t = ["today","prayers","bible","plan","video"].includes(location.hash.slice(1)) ? location.hash.slice(1) : "today";
+  for (const s of ["today","prayers","bible","plan","video"]) $(s).hidden = s != t;
+  document.querySelectorAll("nav.tabs a").forEach(a => { if (a.dataset.t == t) a.setAttribute("aria-current","page"); else a.removeAttribute("aria-current"); });
+  if (t == "bible") showBible(st.pos && st.pos.b != null ? undefined : "list");
+}
+addEventListener("hashchange", () => { route(); scrollTo(0,0); });
+route();
+}
+</script>
+<script>if ("serviceWorker" in navigator) addEventListener("load", () => navigator.serviceWorker.register("sw.js").catch(() => {}));</script>
+</body>
+</html>
