@@ -480,9 +480,12 @@ body.lm main>.card{display:none}
     <li><b>Полные утреннее и вечернее правила</b> — традиционный церковнославянский текст гражданским шрифтом, по молитвослову «Азбуки веры» и Синодальному молитвослову 1893 года.</li>
     <li><b>Тропари и кондаки у икон</b> — Минеи (киевское издание 1893 года, переиздание Сретенского монастыря), Псалтирь следованная (1978 и 1993), набранные проектом Ponomar (<a href="https://github.com/slavonic/cu-md-sandbox">slavonic/cu-md-sandbox</a>); сверено с базой Ponomar (<a href="https://github.com/typiconman/ponomar">typiconman/ponomar</a>, GNU GPL v3), тропарь и кондак Ангелу Хранителю и кондак иконе «Всех скорбящих Радость» — также с molitvoslov.org.</li>
     <li><b>Молитвы у икон Пантелеимону, Петру и Февронии, Иоакиму и Анне, Сергию Радонежскому, Анастасии Узорешительнице и перед иконой «Всех скорбящих Радость»</b> — традиционные тексты по молитвослову «Азбуки веры» (<a href="https://azbyka.ru/molitvoslov/">azbyka.ru</a>); у каждой иконы указано, откуда молитва и что в редакции не сверено.</li>
+    <li><b>Молитвы ко Причастию</b> (три канона, Последование, благодарственные молитвы), <b>молитвы на разные случаи</b>, <b>Псалтирь по кафизмам</b>, <b>Часы Пасхи</b> и <b>акафисты</b> Иисусу Сладчайшему, Пресвятой Богородице, великомученику Пантелеимону и преподобному Сергию Радонежскому — по молитвослову <a href="https://azbyka.ru/molitvoslov/">«Азбуки веры»</a>; под каждым текстом ссылка на его страницу. Молитва преподобного Амвросия Оптинского о детях — по изданию на predanie.ru.</li>
+    <li><b>Краткие жития</b> в «Святых дня» и у икон — написаны своими словами по «Азбуке веры» и сайту Православной Церкви Казахстана (<a href="https://pck.kz">pck.kz</a>); у каждого жития ссылка для сверки.</li>
     <li><b>Неканонические книги Ветхого Завета</b> (2-я и 3-я Ездры, Товит, Иудифь, Премудрость Соломона, Сирах, Послание Иеремии, Варух, 1–3-я Маккавейские) — Синодальный перевод по изданию Российского библейского общества 1995 года, цифровой текст открытого проекта <a href="https://github.com/onlydotbible/rst">onlydotbible/rst</a> (проект указывает общественное достояние).</li>
     <li><b>Молитвы старинными буквами</b> — тексты проекта Ponomar (<a href="https://github.com/slavonic/cu-md-sandbox">slavonic/cu-md-sandbox</a>); шрифт Ponomar Unicode, лицензия <a href="fonts/OFL.txt">SIL OFL 1.1</a>.</li>
   </ul>
+  <p class="note">Тексты молитвослова портала <a href="https://azbyka.ru">«Азбука веры»</a> используются с разрешения портала, со ссылкой на источник.</p>
   <p class="note">Календарь святых и чтений — справочный, не официальный месяцеслов Русской Православной Церкви. Перед службой сверяйтесь с храмом.</p>
 </div>
 <div class="card" style="margin-top:10px">
@@ -494,7 +497,7 @@ body.lm main>.card{display:none}
     <li><a href="https://www.pravenc.ru">Православная энциклопедия</a> — под общей редакцией Патриарха</li>
     <li><a href="https://pck.kz">Православная Церковь Казахстана</a> — сайт Митрополичьего округа</li>
   </ul>
-  <p class="note">Тексты в приложении: Библия в Синодальном переводе (Новый Завет и Ветхий Завет, включая неканонические книги и дополнения Синодального издания), молитвы по традиционному молитвослову, сверенные с «Азбукой веры».</p>
+  <p class="note">Тексты в приложении: Библия в Синодальном переводе (Новый Завет и Ветхий Завет, включая неканонические книги и дополнения Синодального издания), молитвы по традиционному молитвослову, в том числе по молитвослову «Азбуки веры» с разрешения портала.</p>
 </div>
   <div class="card" style="margin-top:10px" id="wCard">
     <p class="lbl">Праздники недели</p>
@@ -527,6 +530,7 @@ body.lm main>.card{display:none}
 <script src="widgets.js"></script>
 <script src="meta.js"></script>
 <script src="path.js"></script>
+<script src="packs.js"></script>
 <script>
 {
 const $ = id => document.getElementById(id);
@@ -755,7 +759,7 @@ const prayBody = (id, drop, cu) => {
 };
 const iconTexts = id => { const T = (typeof ICON_TEXTS != "undefined") && ICON_TEXTS[id]; if (!T) return "";
   return T.b.map(b => '<p class="ah">'+esc(b.h)+'</p>' + (b.ref ? P[b.ref].x : b.x).map(p => '<p>'+esc(p)+'</p>').join("")).join("")
-    + '<p class="note">Источник: '+esc(T.src)+'</p>'; };
+    + '<p class="note">Источник: '+esc(T.src)+(T.az ? ' Молитва: <a href="'+esc(T.az)+'">«Азбука веры»</a>.' : '')+'</p>'; };
 const doy = Math.floor((today - new Date(today.getFullYear(),0,0,12)) / DAY);
 let dIdx = doy % DAILY.length;
 function renderDaily(){ const id = DAILY[dIdx]; $("dTitle").textContent = P[id].t; $("dText").innerHTML = prayHTML(id, true); }
@@ -917,7 +921,8 @@ function renderGroup(){
     $("gNote").textContent = R.t + ". Полное правило по домашнему молитвослову; необязательные молитвы и варианты отмечены в тексте." + (grp == "utro" ? " В Светлую седмицу правило заменяют Пасхальными часами, от Фомина воскресенья до Вознесения вместо «Царю Небесный» читают «Христос воскресе» трижды." : "");
     $("gList").innerHTML = (cuMode ? '<li style="padding:12px 20px"><p class="cunone" style="margin:0">Полное правило приводится обычными буквами.</p></li>' : '')
       + secs.map((sc, i) => '<li><details'+(i==0?' open':'')+'><summary><span>'+esc(sc.h)+'</span></summary><div class="pray">'
-        + sc.x.map(([k, l], j) => k == "r" ? '<p class="rub">'+esc(l)+'</p>' : '<p'+(j==0?' class="drop"':'')+'>'+esc(l)+'</p>').join("") + '</div></details></li>').join("");
+        + sc.x.map(([k, l], j) => k == "r" ? '<p class="rub">'+esc(l)+'</p>' : '<p'+(j==0?' class="drop"':'')+'>'+esc(l)+'</p>').join("") + '</div></details></li>').join("")
+      + '<li style="padding:12px 20px"><p class="note" style="margin:0">Источник: <a href="https://azbyka.ru/molitvoslov/">«Азбука веры»</a>, молитвослов, и Синодальный молитвослов 1893 года.</p></li>';
     const cb = $("cuBtn"); if (cb) { cb.hidden = !CU_ON; cb.setAttribute("aria-pressed", cuMode); $("cuNote").hidden = !cuMode; }
     return;
   }
@@ -1158,6 +1163,9 @@ try { const o = JSON.parse(localStorage.getItem("pravapp.steps") || "{}"); if (o
 const lsSave = () => { try { localStorage.setItem("pravapp.steps", JSON.stringify(lsS)); } catch (e) {} };
 const LS_LINKS = { 4: [["vecher","full","Исповедание грехов повседневное","Исповедание грехов повседневное (вечернее правило)"]], 5: [["vecher","full","Исповедание грехов повседневное","Исповедание грехов повседневное (вечернее правило)"]],
   8: [["utro","","","Утренние молитвы"],["vecher","","","Молитвы на сон грядущим"],["osnovnye","","","Основные молитвы"]] };
+if (typeof PACKS_ENABLED != "undefined" && PACKS_ENABLED.some(x => x.id == "p_comm")) { // пакет «Причастие» включён: ссылки из уроков 6 и 7
+  LS_LINKS[6] = [["p_comm","","Последование ко Святому Причащению","Последование ко Святому Причащению"],["p_comm","","Канон покаянный ко Господу Иисусу Христу","Три канона перед причастием"]];
+  LS_LINKS[7] = [["p_comm","","Благодарственные молитвы по Святом Причащении","Благодарственные молитвы по Святом Причащении"]]; }
 const lsCap = t => t.charAt(0).toUpperCase() + t.slice(1);
 function lsSum(){ const n = lsS.r.length; $("lsSum").textContent = n ? (n == 10 ? "Все 10 уроков прочитаны" : "Прочитано " + n + " из 10") + (lsS.c && n < 10 ? " · урок " + lsS.c + " открыт" : "") : "10 коротких уроков: храм, свечи, исповедь, причастие"; }
 lsSum();
@@ -1165,7 +1173,7 @@ let lsCached = false;
 function lsPrecache(){ if (lsCached || APP || !("caches" in window) || !LSN) return; lsCached = true;
   const u = new Set(); for (const x of LSN.lessons) x.h.replace(/src="(lessons\/[^"]+)"/g, (m, f) => u.add(f)); u.forEach(f => fetch(f).catch(() => {})); }
 function goPray(g, mode, sec){ grp = g; if (mode && ruleMode != mode) ruleMode = mode; location.hash = "#prayers"; renderGroup();
-  if (!sec) return; let k = 0; const t = setInterval(() => { const d = [...document.querySelectorAll("#gList details")].find(x => x.querySelector("summary").textContent.trim() == sec);
+  if (!sec) return; let k = 0; const t = setInterval(() => { const d = [...document.querySelectorAll("#gList details")].find(x => x.querySelector("summary").textContent.trim().startsWith(sec));
     if (d) { d.open = true; d.scrollIntoView({ block: "start" }); clearInterval(t); } else if (++k > 40) clearInterval(t); }, 100); }
 let lsTimer = 0;
 addEventListener("scroll", () => { if ($("steps").hidden || $("lsOne").hidden || !lsS.c) return; clearTimeout(lsTimer);
@@ -1210,6 +1218,138 @@ function route(){
   document.querySelectorAll("nav.tabs a").forEach(a => { if (a.dataset.t == (t == "quiz" || t == "steps" ? "today" : t)) a.setAttribute("aria-current","page"); else a.removeAttribute("aria-current"); });
   if (t == "widgets") renderWidgets();
   if (t == "bible") showBible(st.pos && st.pos.b != null ? undefined : "list");
+}
+// Пакеты молитв из packs.js (список PACKS_ENABLED); без этого файла ничего не меняется
+{
+  const PACKS = (typeof PACKS_ENABLED != "undefined" ? PACKS_ENABLED : []);
+  const D = {}, LS = (k, v) => { try { if (v === undefined) return localStorage.getItem(k); localStorage.setItem(k, v); } catch (e) {} };
+  for (const p of PACKS) if (!p.into && !p.kind) GROUPS.push({ id: p.id, t: p.t, ids: [], pack: p.file });
+  const posKey = g => "pravapp.pkpos" + (g == "p_comm" ? "" : "." + g);
+  let lit = +(LS("pravapp.lit") || 0), occCat = LS("pravapp.occ") || "";
+  const plain = s => s.normalize("NFD").replace(/\u0301/g, "");
+  const anchor = (i, j) => "pk-" + i + "-" + j;
+  function para([k, t], i, j){
+    if (k == "h") return '<h3 class="pkh" id="'+anchor(i, j)+'" data-pos="'+i+'-'+j+'">'+esc(t)+'</h3>';
+    if (k == "n") return '<p class="pkn">'+esc(t)+'</p>';
+    if (k == "r") return '<p class="rub">'+esc(t)+'</p>';
+    if (k == "v") { const m = /^(\d+) ([\s\S]*)$/.exec(t); return '<p class="pkv">'+(m ? '<sup>'+m[1]+'</sup> '+esc(m[2]) : esc(t))+'</p>'; }
+    return '<p>'+esc(t).replace(/\n/g, "<br>")+'</p>';
+  }
+  // Благодарственные: три взаимозаменяемые ветви, показывается одна
+  function branches(x){
+    const out = [], br = []; let cur = null;
+    x.forEach((e, j) => { const t = plain(e[1]);
+      if (/^Совершалась Литурги/.test(t)) { cur = { label: t.replace(/:$/, "").replace("Совершалась ", ""), x: [] }; br.push(cur); out.push(["B", br.length - 1, j]); return; }
+      if (cur && e[0] == "n" && /Конец варианта/.test(t)) { cur = null; return; }
+      if (cur) { cur.x.push([e, j]); return; }
+      out.push([e, j]); });
+    return { out, br };
+  }
+  function itemHTML(it, i, x){
+    const heads = x.map((e, j) => e[0] == "h" && !/^Совершалась/.test(plain(e[1])) ? [e[1], j] : null).filter(Boolean);
+    let body;
+    if (x.some(e => /^Совершалась Литурги/.test(plain(e[1])))) {
+      const { out, br } = branches(x);
+      body = out.map(o => o[0] == "B" ? (o[1] == 0 ? '<div class="chips pkbr">'+br.map((b, k) => '<button class="chip sm" data-lit="'+k+'" aria-pressed="'+(k == lit)+'">'+esc(b.label.replace(/^Литургия /i, "").replace(/^Литурги́я /, ""))+'</button>').join("")+'</div>'
+        + '<p class="pkn">Выберите Литургию, на которой вы причащались. Читается одна ветвь, затем общее окончание.</p>' + br[lit].x.map(([e, j]) => para(e, i, j)).join("") : "") : para(o[0], i, o[1])).join("");
+    } else body = x.map((e, j) => para(e, i, j)).join("");
+    return (heads.length > 3 ? '<nav class="pktoc">'+heads.map(([h, j]) => '<a href="#'+anchor(i, j)+'" data-go="'+anchor(i, j)+'">'+esc(plain(h).replace(/,.*$/, ""))+'</a>').join("")+'</nav>' : "") + body
+      + '<p class="note pksrc">Источник: <a href="'+esc(it.url)+'">'+(/(^|\.)azbyka\.ru$/.test(new URL(it.url).hostname) ? "«Азбука веры»" : esc(new URL(it.url).hostname))+'</a>' + (it.o ? '. ' + esc(it.o) : '') + '</p>';
+  }
+  let wantOpen = null;
+  const fill = (P, d) => { if (!d.dataset.lazy) return; delete d.dataset.lazy; const i = +d.dataset.i; d.querySelector(".pray").innerHTML = (P.lang ? '<p class="pkn">'+esc(P.lang)+'</p>' : '') + itemHTML(P.items[i], i, P.items[i].x); };
+  const lazyFill = P => $("gList").querySelectorAll("details[data-lazy]").forEach(d => d.addEventListener("toggle", () => { if (d.open) fill(P, d); }));
+  // Пакеты, которые дополняют существующую группу (акафисты)
+  function addInto(gid){
+    for (const p of PACKS.filter(x => x.into == gid)) {
+      const P = D[p.file]; if (!P) { loadData(p.file).then(d => { D[p.file] = d; if (grp == gid) keepOpen(renderGroup); }).catch(() => {}); continue; }
+      $("gList").insertAdjacentHTML("beforeend", P.items.map((it, i) => '<li><details data-pk="'+p.file+'" data-i="'+i+'"><summary><span>'+esc(it.t)+'<small>'+esc(it.s)+'</small></span></summary><div class="pray">'+itemHTML(it, "a" + i, it.x)+'</div></details></li>').join(""));
+    }
+  }
+  // Краткие жития: в «Святых дня» и у икон
+  const LIVES = PACKS.find(p => p.kind == "lives");
+  const md = d => String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0");
+  const ymd = d => d.getFullYear() + "-" + md(d);
+  const lifeHTML = (L, open) => '<details class="pklife"'+(open?' open':'')+'><summary>Житие: '+esc(L.t)+'</summary><p>'+esc(L.x)+'</p><p class="note pksrc">Источник: <a href="'+esc(L.url)+'">'+(/(^|\.)azbyka\.ru$/.test(new URL(L.url).hostname) ? "«Азбука веры»" : esc(new URL(L.url).hostname))+'</a>. '+esc(D[LIVES.file].src)+'</p></details>';
+  function livesToday(){
+    if (!LIVES || !$("sDay")) return; const V = D[LIVES.file];
+    if (!V) { loadData(LIVES.file).then(d => { D[LIVES.file] = d; livesToday(); }).catch(() => {}); return; }
+    const k = md(today), y = ymd(today), hit = V.items.filter(L => L.d.includes(k) || (today.getFullYear() == 2027 && L.d27.includes(y)));
+    const box = $("sLives") || (() => { const b = document.createElement("div"); b.id = "sLives"; $("sCard").appendChild(b); return b; })();
+    box.innerHTML = hit.map(L => lifeHTML(L, false)).join("");
+  }
+  if (LIVES) { const rs = renderSaints; renderSaints = function(){ rs(); livesToday(); }; livesToday(); }
+  function livesIcons(){
+    if (!LIVES || grp != "ikony") return; const V = D[LIVES.file];
+    if (!V) { loadData(LIVES.file).then(d => { D[LIVES.file] = d; if (grp == "ikony") keepOpen(renderGroup); }).catch(() => {}); return; }
+    $("gList").querySelectorAll("details").forEach(dt => { const f = dt.querySelector(".icon"); if (!f) return;
+      const img = f.querySelector("img"), id = Object.keys(ICONS).find(k => img && img.getAttribute("src") == ICONS[k].f), L = id && V.items.find(x => x.icon == id);
+      if (L && !dt.querySelector(".pklife")) f.insertAdjacentHTML("afterend", lifeHTML(L, false)); });
+  }
+  // Светлая седмица: Часы Пасхи вместо утренних и вечерних молитв (с Пасхи до утра субботы)
+  const PASCH = PACKS.find(p => p.file == "pack-paschal");
+  function brightWeek(){
+    if (!PASCH) return; const now = new Date(), h = now.getHours(), d0 = new Date(now.getFullYear(), now.getMonth(), now.getDate(), 12);
+    const day = h < 4 ? add(d0, -1) : d0, P = pascha(day.getFullYear()), off = Math.round((day - P) / DAY), eve = h >= 17 || h < 4;
+    const show = off >= 0 && off <= 6 && !(off == 6 && eve);
+    let c = $("phCard");
+    if (!show) { if (c) c.hidden = true; return; }
+    if (!c) { c = document.createElement("div"); c.className = "card"; c.id = "phCard"; $("today").insertBefore(c, $("today").firstElementChild); }
+    c.hidden = false;
+    c.innerHTML = '<p class="lbl">Светлая седмица</p><h2>Христос воскресе!</h2><p class="note" style="margin:8px 0 14px">До утра Светлой субботы вместо '+(eve ? 'вечерних' : 'утренних')+' молитв читают Часы Пасхи.</p><div class="row"><a class="btn pri" href="#prayers" id="phGo">'+(eve ? 'Часы Пасхи на вечер' : 'Часы Пасхи на утро')+'</a></div>';
+    $("phGo").onclick = () => { grp = PASCH.id; wantOpen = eve ? "1" : "0"; renderGroup(); };
+  }
+  brightWeek();
+  const base = renderGroup;
+  renderGroup = function(){
+    const g = GROUPS.find(x => x.id == grp);
+    if (!g || !g.pack) { $("gList").classList.remove("pk"); base(); if (g) addInto(g.id); return; }
+    $("gChips").innerHTML = GROUPS.map(g => '<button class="chip" data-g="'+g.id+'" aria-pressed="'+(g.id==grp)+'">'+esc(g.t)+'</button>').join("");
+    $("ruleOpt").hidden = true; $("gList").classList.add("pk");
+    const cb = $("cuBtn"); if (cb) { cb.hidden = true; $("cuNote").hidden = true; }
+    const P = D[g.pack];
+    if (!P) { $("gNote").textContent = ""; $("gList").innerHTML = '<li style="padding:16px 20px">Загружаю…</li>';
+      loadData(g.pack).then(d => { D[g.pack] = d; if (grp == g.id) renderGroup(); }).catch(() => { if (grp == g.id) $("gList").innerHTML = '<li style="padding:16px 20px">Не удалось открыть. Проверьте интернет и откройте ещё раз.</li>'; }); return; }
+    $("gNote").textContent = P.note + " " + P.src;
+    const pos = (() => { try { return JSON.parse(LS(posKey(g.id)) || "null"); } catch (e) { return null; } })();
+    const cont = pos && pos.g == g.id && P.items[pos.i] ? '<li style="padding:12px 20px"><button class="btn" data-cont="'+pos.i+'-'+pos.j+'">Продолжить: '+esc(P.items[pos.i].t)+(pos.h ? ' — '+esc(pos.h) : '')+'</button></li>' : '';
+    let html = "";
+    if (P.id == "communion") {
+      $("ruleOpt").hidden = false;
+      $("ruleOpt").innerHTML = '<div class="chips" style="margin:0">'+[["m","Мужская форма"],["f","Женская форма"]].map(([k,t])=>'<button class="chip sm" data-rf="'+k+'" aria-pressed="'+(ruleForm==k)+'">'+t+'</button>').join("")+'</div>';
+      html = cont + P.items.map((it, i) => '<li><details data-i="'+i+'"><summary><span>'+esc(it.t)+'<small>'+esc(it.s)+'</small></span></summary><div class="pray">'+itemHTML(it, i, it.v[ruleForm] || it.v.m)+'</div></details></li>').join("");
+    } else if (!P.cats) {
+      // Псалтирь, Часы Пасхи: текст раздела вставляется, когда его открывают
+      $("gNote").textContent = P.note + (P.lang ? "" : "") + " " + P.src;
+      html = cont + P.items.map((it, i) => '<li><details data-i="'+i+'" data-lazy="1"><summary><span>'+esc(it.t)+(it.s ? '<small>'+esc(it.s)+'</small>' : '')+'</span></summary><div class="pray"></div></details></li>').join("");
+      $("gList").innerHTML = html; lazyFill(P);
+      if (wantOpen) { const d = $("gList").querySelector('details[data-i="'+wantOpen+'"]'); wantOpen = null; if (d) { d.open = true; fill(P, d); d.scrollIntoView({ block: "start" }); } }
+      return;
+    } else {
+      if (!P.cats.includes(occCat)) occCat = P.cats[0];
+      $("ruleOpt").hidden = false;
+      $("ruleOpt").innerHTML = '<div class="chips" style="margin:0">'+P.cats.map(c => '<button class="chip sm" data-oc="'+esc(c)+'" aria-pressed="'+(c==occCat)+'">'+esc(c)+'</button>').join("")+'</div>';
+      html = P.items.map((it, i) => [it, i]).filter(([it]) => it.c == occCat).map(([it, i], n) => '<li><details'+(n==0?' open':'')+' data-i="'+i+'"><summary><span>'+esc(it.t)+'</span></summary><div class="pray">'+itemHTML(it, i, it.x)+'</div></details></li>').join("");
+    }
+    $("gList").innerHTML = html;
+  };
+  { const rg = renderGroup; renderGroup = function(){ rg(); livesIcons(); }; }
+  $("ruleOpt").addEventListener("click", e => { const o = e.target.closest("[data-oc]"); if (o) { occCat = o.dataset.oc; LS("pravapp.occ", occCat); renderGroup(); } });
+  $("gList").addEventListener("click", e => {
+    const l = e.target.closest("[data-lit]"); if (l) { lit = +l.dataset.lit; LS("pravapp.lit", lit); keepOpen(renderGroup); return; }
+    const a = e.target.closest("[data-go]"); if (a) { e.preventDefault(); const h = document.getElementById(a.dataset.go); if (h) h.scrollIntoView({ block: "start" }); return; }
+    const c = e.target.closest("[data-cont]"); if (c) { const [i, j] = c.dataset.cont.split("-"); const d = $("gList").querySelector('details[data-i="'+i+'"]'); if (d) d.open = true; const h = document.getElementById(anchor(i, j)); (h || d).scrollIntoView({ block: "start" }); }
+  });
+  // Место чтения: последний заголовок, дошедший до верха экрана, в открытом тексте Причастия
+  let tick = 0;
+  addEventListener("scroll", () => { const g = GROUPS.find(x => x.id == grp); if (!g || !g.pack || tick) return; tick = setTimeout(() => { tick = 0;
+    let best = null; for (const h of document.querySelectorAll("#gList details[open] .pkh")) { const r = h.getBoundingClientRect(); if (r.top < 120) best = h; }
+    if (best) { const [i, j] = best.dataset.pos.split("-"); LS(posKey(grp), JSON.stringify({ g: grp, i: +i, j: +j, h: plain(best.textContent).replace(/,.*$/, "") })); }
+  }, 400); }, { passive: true });
+  const st = document.createElement("style");
+  st.textContent = ".pkh{font-size:1em;font-weight:700;color:var(--acc);margin:1.2em 0 .5em}.pkn{color:var(--mute);font-size:.82em;border-left:3px solid var(--line);padding-left:10px}.pktoc{display:flex;flex-wrap:wrap;gap:6px 14px;margin:0 0 14px;font-size:.85em}.pksrc{margin-top:1em}.pkbr{margin:8px 0}.pkv sup{color:var(--red);font-size:.62em;margin-right:2px}.pkv{margin:0 0 .35em}.pklife{margin:10px 0;border-top:1px solid var(--line);padding-top:8px}.pklife summary{cursor:pointer;font-weight:700;color:var(--acc)}.pklife p{margin:8px 0 0}";
+  document.head.appendChild(st);
+  if (PACKS.length) renderGroup();
 }
 addEventListener("hashchange", () => { route(); scrollTo(0,0); });
 route();
