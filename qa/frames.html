@@ -16,11 +16,11 @@ const inj = '<base href="' + base + '"><script>' + (date ? '(function(){const R=
 const doAct = (w) => { const d = w.document; for (const a of acts) { const [k, v] = a.split(":");
   if (k == "open") { const n = +v; const L = d.querySelectorAll("#gList details"); if (L[n]) { L[n].open = true; L[n].dispatchEvent(new Event("toggle")); } }
   if (k == "click" && /^[a-zA-Z][\w-]*$/.test(v)) { const e = d.getElementById(v); if (e) e.click(); }
-  if (k == "sel" && /^[\w\[\]="-]+$/.test(v)) { const e = d.querySelector(v); if (e) e.click(); } } if (scroll) w.scrollTo(0, scroll); };
+  if (k == "sel" && /^[\w\[\]="-]+$/.test(v)) { const e = d.querySelector(v); if (e) e.click(); } } w.scrollTo(0, scroll); };
 fetch(base + "index.html", { cache: "no-store" }).then(r => r.text()).then(t => {
   const url = URL.createObjectURL(new Blob([t.replace("<head>", "<head>" + inj)], { type: "text/html" }));
-  for (const w of ws) { const box = document.createElement("div"); box.className = "f"; box.innerHTML = "<b>" + w + " px · " + theme + " · шрифт " + fs + (date ? " · " + date : "") + "</b>";
+  for (const w of ws) { const box = document.createElement("div"); box.className = "f"; box.setAttribute("aria-hidden", "true"); box.innerHTML = "<b>" + w + " px · " + theme + " · шрифт " + fs + (date ? " · " + date : "") + "</b>";
     const f = document.createElement("iframe"); f.width = w; f.height = h; f.src = url + "#" + hash; box.appendChild(f); document.getElementById("row").appendChild(box);
-    f.onload = () => setTimeout(() => doAct(f.contentWindow), 1200); }
+    f.onload = () => setTimeout(() => doAct(f.contentWindow), +q.get("wait") || 1200); }
 });
 </script></body></html>
