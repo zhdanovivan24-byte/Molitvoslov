@@ -64,7 +64,7 @@ header .wrap{position:relative;z-index:1}
 html:not(.night) .orn{opacity:.55}@media(max-width:600px){html:not(.night) .orn{opacity:.22}}
 .rule{display:block;width:100%;height:14px;color:var(--gold2)}
 main{padding:22px 0 12px}
-section[hidden]{display:none}
+section[hidden]{display:none}.card[hidden]{display:none}
 .lbl{font-size:13px;color:var(--acc);font-weight:700;margin:0 0 8px;display:flex;align-items:center;gap:8px}
 .lbl::before{content:"";width:18px;height:1px;background:var(--acc)}
 .pray{font-family:"Literata","PT Serif",serif;font-size:var(--fs);line-height:1.65}
@@ -300,14 +300,6 @@ body.app nav.tabs{grid-template-columns:repeat(5,1fr)}
     <p class="lbl">Апостол и Евангелие дня</p>
     <div id="rDay"><p class="note">Загружаю…</p></div>
   </div>
-  <div class="card">
-    <p class="lbl">Праздники недели</p>
-    <div class="row" style="margin-bottom:4px"><h2 id="wTitle" style="margin:0">Эта неделя</h2></div>
-    <p class="note" id="wRange" style="margin:2px 0 12px"></p>
-    <ul class="week" id="wList"></ul>
-    <div class="row" style="margin-top:14px"><button class="btn" id="wPrev">← Раньше</button><button class="btn" id="wNow">Эта неделя</button><button class="btn" id="wNext">Дальше →</button></div>
-    <p class="note">Здесь главные праздники, памяти самых почитаемых святых, недели церковного года и пост. Полный список святых каждого дня открывается на «Азбуке веры».</p>
-  </div>
   <div class="card quiz">
     <div class="phead"><h2>Викторина по Евангелию</h2><span class="streak" id="qScore">0 / 0</span></div>
     <p class="pq" id="qQ" style="margin-top:12px"></p>
@@ -384,13 +376,6 @@ body.app nav.tabs{grid-template-columns:repeat(5,1fr)}
     <ul class="srcs" id="vChannels"></ul>
   </div>
 </section>
-<div class="card author">
-  <p class="lbl">Об авторе</p>
-  <h2 style="font-size:30px;margin-bottom:6px">Жданов Иван</h2>
-  <p style="margin:0 0 14px">Автор приложения «Молитвослов и Библия». Вопросы, пожелания и замечания пишите в WhatsApp.</p>
-  <div class="row"><a class="btn wa" href="https://wa.me/77066085040"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20l1.3-3.9A8 8 0 1 1 8 18.8z"/><path d="M9 9.5c0 3 2.5 5.5 5.5 5.5l1-1.5-2-1-1 1c-1-.5-2-1.5-2.5-2.5l1-1-1-2z"/></svg>Написать в WhatsApp</a></div>
-  <p class="note">Телефон: 8 706 608 50 40</p>
-</div>
 <div class="card" style="margin-top:10px" id="licCard">
   <p class="lbl">Тексты в приложении и их источники</p>
   <ul class="srcs">
@@ -399,6 +384,7 @@ body.app nav.tabs{grid-template-columns:repeat(5,1fr)}
     <li><b>Акафист святителю Николаю</b> — цифровая редакция <a href="https://ru.wikisource.org/w/index.php?title=%D0%90%D0%BA%D0%B0%D1%84%D0%B8%D1%81%D1%82_%D0%A1%D0%B2%D1%8F%D1%82%D0%B8%D1%82%D0%B5%D0%BB%D1%8E_%D0%9D%D0%B8%D0%BA%D0%BE%D0%BB%D0%B0%D1%8E&amp;oldid=5668469">Викитеки</a> (<a href="https://ru.wikisource.org/w/index.php?title=%D0%90%D0%BA%D0%B0%D1%84%D0%B8%D1%81%D1%82_%D0%A1%D0%B2%D1%8F%D1%82%D0%B8%D1%82%D0%B5%D0%BB%D1%8E_%D0%9D%D0%B8%D0%BA%D0%BE%D0%BB%D0%B0%D1%8E&amp;action=history">авторы правок</a>), лицензия <a href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA 4.0</a>; повторения кондаков выписаны полностью.</li>
     <li><b>Акафист святителю Спиридону</b> — автор священник Александр Цветков, одобрен Святейшим Синодом в 1886 году; текст по изданию прихода храма святителя Спиридона в Ломоносове (<a href="https://spyridon.spb.ru/2013/03/16/akafist/">spyridon.spb.ru</a>).</li>
     <li><b>Полные утреннее и вечернее правила</b> — традиционный церковнославянский текст гражданским шрифтом, по молитвослову «Азбуки веры» и Синодальному молитвослову 1893 года.</li>
+    <li><b>Тропари и кондаки у икон</b> — Минеи (киевское издание 1893 года, переиздание Сретенского монастыря), Псалтирь следованная (1978 и 1993), набранные проектом Ponomar (<a href="https://github.com/slavonic/cu-md-sandbox">slavonic/cu-md-sandbox</a>); сверено с базой Ponomar (<a href="https://github.com/typiconman/ponomar">typiconman/ponomar</a>, GNU GPL v3), тропарь и кондак Ангелу Хранителю и кондак иконе «Всех скорбящих Радость» — также с molitvoslov.org.</li>
     <li><b>Молитвы старинными буквами</b> — тексты проекта Ponomar (<a href="https://github.com/slavonic/cu-md-sandbox">slavonic/cu-md-sandbox</a>); шрифт Ponomar Unicode, лицензия <a href="fonts/OFL.txt">SIL OFL 1.1</a>.</li>
   </ul>
   <p class="note">Календарь святых и чтений — справочный, не официальный месяцеслов Русской Православной Церкви. Перед службой сверяйтесь с храмом.</p>
@@ -413,6 +399,21 @@ body.app nav.tabs{grid-template-columns:repeat(5,1fr)}
     <li><a href="https://pck.kz">Православная Церковь Казахстана</a> — сайт Митрополичьего округа</li>
   </ul>
   <p class="note">Тексты в приложении: Библия в Синодальном переводе (Новый Завет и канонические книги Ветхого Завета), молитвы по традиционному молитвослову, сверенные с «Азбукой веры».</p>
+</div>
+  <div class="card" style="margin-top:10px" id="wCard">
+    <p class="lbl">Праздники недели</p>
+    <div class="row" style="margin-bottom:4px"><h2 id="wTitle" style="margin:0">Эта неделя</h2></div>
+    <p class="note" id="wRange" style="margin:2px 0 12px"></p>
+    <ul class="week" id="wList"></ul>
+    <div class="row" style="margin-top:14px"><button class="btn" id="wPrev">← Раньше</button><button class="btn" id="wNow">Эта неделя</button><button class="btn" id="wNext">Дальше →</button></div>
+    <p class="note">Здесь главные праздники, памяти самых почитаемых святых, недели церковного года и пост. Полный список святых каждого дня открывается на «Азбуке веры».</p>
+  </div>
+<div class="card author" style="margin-top:10px">
+  <p class="lbl">Об авторе</p>
+  <h2 style="font-size:30px;margin-bottom:6px">Жданов Иван</h2>
+  <p style="margin:0 0 14px">Автор приложения «Молитвослов и Библия». Вопросы, пожелания и замечания пишите в WhatsApp.</p>
+  <div class="row"><a class="btn wa" href="https://wa.me/77066085040"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20l1.3-3.9A8 8 0 1 1 8 18.8z"/><path d="M9 9.5c0 3 2.5 5.5 5.5 5.5l1-1.5-2-1-1 1c-1-.5-2-1.5-2.5-2.5l1-1-1-2z"/></svg>Написать в WhatsApp</a></div>
+  <p class="note">Телефон: 8 706 608 50 40</p>
 </div>
 </main>
 
@@ -556,7 +557,7 @@ function saintsMore(d){
 }
 function renderSaints(){
   const el = $("sDay");
-  if (!Y27(today)) { el.innerHTML = '<p class="note">Список святых в приложении есть на 2027 год. На сегодня: <a href="https://azbyka.ru/days/'+ymdStr(today)+'">все святые дня на «Азбуке веры»</a>.</p>'; return; }
+  if (!Y27(today)) { el.innerHTML = '<p class="note">'+(today < new Date(2027,0,1) ? 'Святые дня появятся с 1 января 2027.' : 'Святые дня есть в приложении только на 2027 год.')+' Сегодня: <a href="https://azbyka.ru/days/'+ymdStr(today)+'">святые на «Азбуке веры»</a>.</p>'; return; }
   if (!SAINTS) { el.innerHTML = '<p class="note">Загружаю…</p>'; return; }
   const x = SAINTS[idx27(today)], o = new Date(x[0] + "T12:00:00");
   const top = 6, more = x[1].length - top;
@@ -569,7 +570,7 @@ function renderSaints(){
 const SVC = { "Лит.": "На литургии", "Утр.": "На утрене", "На веч.:": "На вечерне", "На 6-м часе:": "На шестом часе", "На 1-м часе:": "На первом часе", "На 3-м часе:": "На третьем часе", "На 9-м часе:": "На девятом часе" };
 function renderReadings(){
   const el = $("rDay");
-  if (!Y27(today)) { el.innerHTML = '<p class="note">Чтения дня в приложении есть на 2027 год. На сегодня: <a href="https://azbyka.ru/biblia/days">«Евангелие дня» на «Азбуке веры»</a>.</p>'; return; }
+  if (!Y27(today)) { el.innerHTML = '<p class="note">'+(today < new Date(2027,0,1) ? 'Чтения дня появятся с 1 января 2027.' : 'Чтения дня есть в приложении только на 2027 год.')+' Сегодня: <a href="https://azbyka.ru/biblia/days">«Евангелие дня» на «Азбуке веры»</a>.</p>'; return; }
   if (!READS) { el.innerHTML = '<p class="note">Загружаю…</p>'; return; }
   const [, svcs, review, lnote] = READS[idx27(today)];
   const hasLit = svcs.some(s => s[0] == "Лит.");
@@ -654,8 +655,11 @@ const prayBody = (id, drop, cu) => {
     if (isRub(p)) return '<p class="rub">'+esc(p)+'</p>';
     if (C && C[i]) return '<p class="cu'+(drop&&i==0?' drop':'')+'" lang="cu">'+cuLine(C[i])+'</p>';
     return '<p'+(drop&&i==0?' class="drop"':'')+'>'+esc(p)+'</p>';
-  }).join("");
+  }).join("") + iconTexts(id);
 };
+const iconTexts = id => { const T = (typeof ICON_TEXTS != "undefined") && ICON_TEXTS[id]; if (!T) return "";
+  return T.b.map(b => '<p class="ah">'+esc(b.h)+'</p>' + (b.ref ? P[b.ref].x : b.x).map(p => '<p>'+esc(p)+'</p>').join("")).join("")
+    + '<p class="note">Источник: '+esc(T.src)+'</p>'; };
 const doy = Math.floor((today - new Date(today.getFullYear(),0,0,12)) / DAY);
 let dIdx = doy % DAILY.length;
 function renderDaily(){ const id = DAILY[dIdx]; $("dTitle").textContent = P[id].t; $("dText").innerHTML = prayHTML(id, true); }
@@ -714,7 +718,7 @@ $("dRule").textContent = evening ? "Вечернее правило" : "Утре
 $("dRule").onclick = () => { grp = evening ? "vecher" : "utro"; renderGroup(); };
 let ruleMode = "short", ruleForm = "m";
 try { ruleMode = localStorage.getItem("pravapp.rule") == "full" ? "full" : "short"; ruleForm = localStorage.getItem("pravapp.form") == "f" ? "f" : "m"; } catch (e) {}
-const subOf = id => AKA && AKA[id] ? "13 кондаков и 12 икосов, полный текст" : P[id].s;
+const subOf = id => AKA && AKA[id] ? "13 кондаков и 12 икосов, полный текст" : (typeof ICON_TEXTS != "undefined" && ICON_TEXTS[id] ? P[id].s + " · тропарь, кондак" + ((n => n > 1 ? " и молитвы" : n ? " и молитва" : "")(ICON_TEXTS[id].b.filter(b => /^Молитв/.test(b.h)).length)) : P[id].s);
 function keepOpen(fn){ const open = [...document.querySelectorAll("#gList details")].map(d => d.open); fn(); document.querySelectorAll("#gList details").forEach((d,i) => { if (i < open.length) d.open = open[i]; }); }
 function renderGroup(){
   $("gChips").innerHTML = GROUPS.map(g => '<button class="chip" data-g="'+g.id+'" aria-pressed="'+(g.id==grp)+'">'+esc(g.t)+'</button>').join("");
@@ -917,6 +921,7 @@ function route(){
   const T = ["today","prayers","bible","plan"].concat(APP ? ["widgets"] : []); // «Видео» пока скрыто из меню
   const t = T.includes(location.hash.slice(1)) ? location.hash.slice(1) : "today";
   for (const s of ["today","prayers","bible","plan","video","widgets"]) $(s).hidden = s != t;
+  $("wCard").hidden = t != "today";
   document.querySelectorAll("nav.tabs a").forEach(a => { if (a.dataset.t == t) a.setAttribute("aria-current","page"); else a.removeAttribute("aria-current"); });
   if (t == "widgets") renderWidgets();
   if (t == "bible") showBible(st.pos && st.pos.b != null ? undefined : "list");
