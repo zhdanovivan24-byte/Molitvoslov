@@ -271,7 +271,12 @@ body.lm main>.card{display:none}
 .ictk{line-height:1.6}.lstext p.rub{color:var(--red);font-style:italic;font-size:.9em;margin:.6em 0 .2em}.icap{text-align:center;margin:-6px 0 14px;font-size:13px;line-height:1.45}.icone img{display:block;width:min(360px,100%);height:auto;margin:0 auto 14px;border-radius:12px;border:1px solid var(--line)}
 .icday{display:flex;gap:14px;align-items:center;text-decoration:none;color:var(--ink)}.icday img{flex:none;width:84px;height:112px;object-fit:contain;background:var(--band);border-radius:10px;border:1px solid var(--line)}
 .icday b{display:block;font-family:"Cormorant Garamond","PT Serif",Georgia,serif;font-size:22px;line-height:1.15}.icday small{display:block;color:var(--mute);font-size:14px;margin-top:4px}
-body.im main>.card{display:none}
+body.im main>.card,body.tm main>.card{display:none}
+.tmgrp{margin:0 0 18px}.tmgrp h3{font-family:"Cormorant Garamond","PT Serif",Georgia,serif;font-size:22px;margin:0 0 8px}
+.tmlist{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:10px}.tmlist a{display:block;padding:12px 14px;border:1px solid var(--line);border-radius:14px;background:var(--card);color:var(--ink);text-decoration:none;font-weight:700;line-height:1.3}
+.tmv{margin:0 0 1em}.tmv b{display:block;color:var(--acc);font-family:"PT Sans",sans-serif;font-size:.8em;letter-spacing:.02em;margin:0 0 2px}
+.tmhelp{border-left:3px solid var(--acc);background:var(--band);padding:10px 12px;border-radius:8px;margin:1em 0}
+.tmicon{display:flex;gap:12px;align-items:center;text-decoration:none;color:var(--ink);margin:.4em 0 1em}.tmicon img{width:60px;height:80px;object-fit:contain;background:var(--band);border-radius:8px;border:1px solid var(--line)}
 </style>
 </head>
 <body>
@@ -356,6 +361,9 @@ body.im main>.card{display:none}
     <a class="icday" id="icDay" href="#icons"></a>
     <p class="note" style="margin:12px 0 0"><a href="#icons">Все иконы и тест «Узнай икону»</a></p>
   </div>
+  <div class="card" id="tmCard">
+    <a class="lsent" href="#temy"><span><b>Слово Божие на всякий случай</b><small>Гнев, уныние, страх, болезнь, утрата: стихи и молитвы</small></span><span class="lsgo" aria-hidden="true">›</span></a>
+  </div>
   <div class="card" id="lsCard">
     <a class="lsent" href="#steps"><span><b>Первые шаги в храме</b><small id="lsSum">10 коротких уроков: храм, свечи, исповедь, причастие</small></span><span class="lsgo" aria-hidden="true">›</span></a>
   </div>
@@ -435,6 +443,20 @@ body.im main>.card{display:none}
     <div class="card"><div class="lstext" id="lsBody"></div>
       <div class="lsbtns" id="lsLinks"></div>
       <div class="lsbtns"><button class="btn pri" id="lsMark"></button><a class="btn" id="lsNext" href="#steps"></a></div>
+    </div>
+  </div>
+</section>
+<section id="temy" hidden>
+  <div id="tmHome">
+    <div class="qzbar"><a class="qzback" href="#today" aria-label="Назад">‹</a><h2>Темы</h2></div>
+    <p class="note" style="margin:0 0 12px">Страсти и добродетели, трудные дни: что говорит Писание и как молиться.</p>
+    <div id="tmList"></div>
+  </div>
+  <div id="tmOne" hidden>
+    <div class="qzbar"><a class="qzback" href="#temy" aria-label="Ко всем темам">‹</a><div class="qzhd"><small id="tmOneG"></small><b id="tmOneT"></b></div></div>
+    <div class="card"><div id="tmBody" class="lstext"></div>
+      <div class="lsbtns" id="tmPray"></div>
+      <div class="lsbtns"><a class="btn" id="tmNext" href="#temy"></a></div>
     </div>
   </div>
 </section>
@@ -1054,7 +1076,7 @@ function chapter(){
   const nc = b >= CANON ? PARTS.nc : null, X = PARTS.nc && PARTS.nc.x, gr = b == ESTH || b >= ADD;
   const pro = nc && c == 0 ? nc.pro[b - CANON] : b == ESTH && c == 0 && X ? X.esth_pro : "", hd = nc ? nc.hd[b - CANON][c] : "";
   // В Есфири, Псалме 151 и Молитве Манассии квадратные скобки отмечают текст, который есть только в греческом
-  const tx = v => { let h = esc(v).replace(/\n+/g,"<br>"); return gr ? h.replace(/\[([^\]]*)\]?/g, (m) => '<span class="gr">'+m+'</span>') : h; };
+  const tx = v => { let h = esc(v.replace(/ ?\|\| ?/g, " ")).replace(/\n+/g,"<br>"); return gr ? h.replace(/\[([^\]]*)\]?/g, (m) => '<span class="gr">'+m+'</span>') : h; };
   const ins = b == DAN && X ? X.dan.filter(a => a.c == c) : [];
   const block = a => '<div class="grb"><p class="bhd">'+esc(a.t)+'</p><p class="note">'+esc(a.n)+'</p>'+a.v.map(([n,v])=>'<p><sup>'+n+'</sup><span class="gr">'+esc(v).replace(/\n+/g,"<br>")+'</span></p>').join("")+'</div>';
   const vs = ch[c].map((v,i)=>'<p'+(hl && i+1 >= hl.v1 && i+1 <= hl.v2 ? ' class="hl"' : '')+'><sup>'+(i+1)+'</sup>'+tx(v)+'</p>');
@@ -1312,17 +1334,47 @@ $("icQOpts").onclick = e => { const b = e.target.closest("[data-qo]"); if (!b ||
   if (ok) icQ.ok++; $("icQFb").className = "qzfb " + (ok ? "ok" : "bad"); $("icQFb").textContent = ok ? "Верно" : "Это " + x.t; $("icQNext").hidden = false; };
 $("icQNext").onclick = () => { if (!icQ || icQ.i >= icQ.L.length) return icQStart(); icQ.i++; icQShow(); };
 loadData("icons").then(d => { ICN = d; icDay(); }).catch(() => {});
+// Темы: стихи, молитвы, икона (data/temy.json); пустые блоки (слова отцов) не показываются
+let TMY = null;
+const tmGroupOf = id => { const G = GROUPS.filter(g => g.ids && g.ids.includes(id)); return (G.find(g => g.id == "osnovnye") || G[0] || {}).id; };
+const tmPrayName = s => { if (s[0] == "@") { const [g, sec] = s.slice(1).split(":"), G = GROUPS.find(x => x.id == g); return G ? (sec || G.t) : ""; } return typeof P != "undefined" && P[s] && tmGroupOf(s) ? P[s].t : ""; };
+const tmPrayGo = s => { if (s[0] == "@") { const [g, sec] = s.slice(1).split(":");
+    if (g == "p_occ" && window.pkOcc) return loadData("pack-occasions").then(d => { const it = d.items.find(i => i.t == sec); if (it) pkOcc(it.c); goPray(g, "", sec); }).catch(() => goPray(g, "", sec));
+    return goPray(g, g == "utro" || g == "vecher" ? "full" : "", sec || ""); }
+  const g = tmGroupOf(s); goPray(g, g == "utro" || g == "vecher" ? "short" : "", P[s].t); };
+function showTemy(id){
+  const go = () => {
+    const x = TMY.items.find(i => i.id == id); $("tmHome").hidden = !!x; $("tmOne").hidden = !x;
+    if (!x) { $("tmList").innerHTML = TMY.groups.map(([g, t]) => '<div class="tmgrp"><h3>'+esc(t)+'</h3><div class="tmlist">'+TMY.items.filter(i => i.g == g).map(i => '<a href="#temy-'+i.id+'">'+esc(i.t)+'</a>').join("")+'</div></div>').join(""); return; }
+    $("tmOneG").textContent = (TMY.groups.find(([g]) => g == x.g) || ["", ""])[1]; $("tmOneT").textContent = x.t;
+    const ic = x.icon && ICN ? ICN.items.find(i => i.n == x.icon) : null;
+    $("tmBody").innerHTML = '<h4>Слово Божие</h4>' + x.v.map(v => '<p class="tmv"><b>'+esc(v.r)+'</b>'+esc(v.x)+'</p>').join("")
+      + (x.otcy && x.otcy.length ? '<h4>Святые отцы</h4>' + x.otcy.map(o => '<p class="tmv">'+esc(o.text)+'<br><small class="note">'+esc(o.author)+', «'+esc(o.work)+'»'+(o.url ? ' · <a href="'+esc(o.url)+'">источник</a>' : '')+'</small></p>').join("") : '')
+      + (x.help ? '<p class="tmhelp">'+esc(x.help)+'</p>' : '')
+      + (ic ? '<h4>Икона</h4><a class="tmicon" href="#icons-'+ic.n+'"><img src="'+ic.img+'" alt="" loading="lazy"><span>'+esc(ic.t)+'</span></a>' : '')
+      + (x.lesson ? '<p><a href="#steps-'+x.lesson[0]+'">'+esc(x.lesson[1])+'</a></p>' : '')
+      + '<p class="note">Стихи — Синодальный перевод (нумерация псалмов по нему).</p>';
+    const pr = x.pray.filter(tmPrayName);
+    $("tmPray").innerHTML = pr.length ? '<p class="lbl" style="width:100%;margin:0">Молитвы</p>' + pr.map((s, k) => '<button class="btn" data-tp="'+k+'">'+esc(tmPrayName(s))+'</button>').join("") : "";
+    $("tmPray").hidden = !pr.length; $("tmPray").dataset.ids = JSON.stringify(pr);
+    const L = TMY.items, k = L.indexOf(x), nx = L[k + 1]; $("tmNext").href = nx ? "#temy-" + nx.id : "#temy"; $("tmNext").textContent = nx ? "Следующая: " + nx.t : "Ко всем темам";
+  };
+  const need = [TMY ? null : loadData("temy").then(d => { TMY = d; }), ICN ? null : loadData("icons").then(d => { ICN = d; }).catch(() => {})].filter(Boolean);
+  if (!need.length) go(); else Promise.all(need).then(() => { if (!$("temy").hidden) go(); }).catch(() => { $("tmList").innerHTML = '<p class="note">Не удалось загрузить темы.</p>'; });
+}
+$("tmPray").onclick = e => { const b = e.target.closest("[data-tp]"); if (b) tmPrayGo(JSON.parse($("tmPray").dataset.ids)[+b.dataset.tp]); };
 // Разделы
 function route(){
-  const T = ["today","prayers","bible","plan","quiz","steps","icons"].concat(APP ? ["widgets"] : []); // «Видео» пока скрыто из меню
-  const h = location.hash.slice(1), lsm = /^steps-(\d+)$/.exec(h), icm = /^icons-(\d+|test)$/.exec(h);
-  const t = lsm ? "steps" : icm ? "icons" : T.includes(h) ? h : "today";
-  for (const s of ["today","prayers","bible","plan","video","widgets","quiz","steps","icons"]) $(s).hidden = s != t;
+  const T = ["today","prayers","bible","plan","quiz","steps","icons","temy"].concat(APP ? ["widgets"] : []); // «Видео» пока скрыто из меню
+  const h = location.hash.slice(1), lsm = /^steps-(\d+)$/.exec(h), icm = /^icons-(\d+|test)$/.exec(h), tmm = /^temy-([a-z]+)$/.exec(h);
+  const t = lsm ? "steps" : icm ? "icons" : tmm ? "temy" : T.includes(h) ? h : "today";
+  for (const s of ["today","prayers","bible","plan","video","widgets","quiz","steps","icons","temy"]) $(s).hidden = s != t;
+  document.body.classList.toggle("tm", t == "temy"); if (t == "temy") showTemy(tmm ? tmm[1] : "");
   document.body.classList.toggle("im", t == "icons"); if (t == "icons") showIcons(icm && icm[1] != "test" ? +icm[1] : 0, icm && icm[1] == "test");
   document.body.classList.toggle("qm", t == "quiz"); if (t == "quiz") qzHome();
   document.body.classList.toggle("lm", t == "steps"); if (t == "steps") showSteps(lsm ? +lsm[1] : 0);
   $("wCard").hidden = t != "today";
-  document.querySelectorAll("nav.tabs a").forEach(a => { if (a.dataset.t == (t == "quiz" || t == "steps" || t == "icons" ? "today" : t)) a.setAttribute("aria-current","page"); else a.removeAttribute("aria-current"); });
+  document.querySelectorAll("nav.tabs a").forEach(a => { if (a.dataset.t == (t == "quiz" || t == "steps" || t == "icons" || t == "temy" ? "today" : t)) a.setAttribute("aria-current","page"); else a.removeAttribute("aria-current"); });
   if (t == "widgets") renderWidgets();
   if (t == "bible") showBible(st.pos && st.pos.b != null ? undefined : "list");
 }
@@ -1441,6 +1493,7 @@ function route(){
     $("gList").innerHTML = html;
   };
   { const rg = renderGroup; renderGroup = function(){ rg(); livesIcons(); }; }
+  window.pkOcc = c => { occCat = c; LS("pravapp.occ", c); }; // для перехода из тем к молитве нужной категории
   $("ruleOpt").addEventListener("click", e => { const o = e.target.closest("[data-oc]"); if (o) { occCat = o.dataset.oc; LS("pravapp.occ", occCat); renderGroup(); } });
   $("gList").addEventListener("click", e => {
     const l = e.target.closest("[data-lit]"); if (l) { lit = +l.dataset.lit; LS("pravapp.lit", lit); keepOpen(renderGroup); return; }
