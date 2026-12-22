@@ -1,0 +1,27 @@
+<!doctype html><html lang="ru"><head><meta charset="utf-8"><meta name="robots" content="noindex"><title>Проверка экранов</title>
+<style>body{margin:8px;font:13px sans-serif;background:#888}.row{display:flex;gap:10px;align-items:flex-start}.f{background:#fff}.f b{display:block;padding:2px 4px;font-size:11px}iframe{border:0;display:block}</style></head>
+<body><div class="row" id="row"></div>
+<script>
+// Временная страница для проверки вёрстки: приложение в окнах разной ширины, день/ночь, размер шрифта, дата. Удаляется после проверки.
+const q = new URLSearchParams(location.search);
+const ws = (q.get("ws") || "320,360,390,430").split(",").map(Number).filter(w => w >= 280 && w <= 800);
+const h = Math.min(+q.get("h") || 700, 7000), hash = (q.get("hash") || "today").replace(/[^\w-]/g, "");
+const theme = q.get("theme") == "night" ? "night" : "day", fs = Math.min(Math.max(+q.get("fs") || 19, 15), 30);
+const date = /^\d{4}-\d{2}-\d{2}(T\d{2}:\d{2})?$/.test(q.get("date") || "") ? q.get("date") : "";
+const acts = (q.get("act") || "").split(";").filter(Boolean).slice(0, 6), scroll = Math.max(0, +q.get("scroll") || 0);
+const base = new URL("../", location.href).href;
+localStorage.setItem("pravapp.theme", theme); if (q.get("cu")) localStorage.setItem("pravapp.cu", q.get("cu") == "1" ? "1" : "0");
+try { const s = JSON.parse(localStorage.getItem("pravapp.v1") || "{}"); s.fs = fs; localStorage.setItem("pravapp.v1", JSON.stringify(s)); } catch (e) {}
+const inj = '<base href="' + base + '"><script>' + (date ? '(function(){const R=Date,T=new R("' + date + (date.length == 10 ? 'T10:00' : '') + '").getTime();Date=class extends R{constructor(...a){if(a.length)super(...a);else super(T);}static now(){return T;}};})();' : '') + 'navigator.serviceWorker&&(navigator.serviceWorker.register=()=>Promise.reject());<\/script>';
+const doAct = (w) => { const d = w.document; for (const a of acts) { const [k, v] = a.split(":");
+  if (k == "open") { const n = +v; const L = d.querySelectorAll("#gList details"); if (L[n]) { L[n].open = true; L[n].dispatchEvent(new Event("toggle")); } }
+  if (k == "click" && /^[a-zA-Z][\w-]*$/.test(v)) { const e = d.getElementById(v); if (e) e.click(); }
+  if (k == "sel" && /^[\w\[\]="#.-]+$/.test(v)) { const e = d.querySelector(v); if (e) e.click(); }
+  if (k == "see" && /^[\w\[\]="#.-]+$/.test(v)) { const e = d.querySelector(v); if (e) { e.scrollIntoView(); const S = d.getElementById("scr"); if (S) S.scrollTop -= 70; else w.scrollBy(0, -70); return; } } } const S = d.getElementById("scr"); if (S) S.scrollTop = scroll; else w.scrollTo(0, scroll); };
+setTimeout(() => fetch(base + (/^m\d+\.html$/.test(q.get("page") || "") ? q.get("page") : "index.html"), { cache: "no-store" }).then(r => r.text()).then(t => {
+  const url = URL.createObjectURL(new Blob([t.replace("<head>", "<head>" + inj)], { type: "text/html" }));
+  for (const w of ws) { const box = document.createElement("div"); box.className = "f"; box.setAttribute("aria-hidden", "true"); box.innerHTML = "<b>" + w + " px · " + theme + " · шрифт " + fs + (date ? " · " + date : "") + "</b>";
+    const f = document.createElement("iframe"); f.width = w; f.height = h; f.src = url + "#" + hash; box.appendChild(f); document.getElementById("row").appendChild(box);
+    f.onload = () => setTimeout(() => doAct(f.contentWindow), +q.get("wait") || 1200); }
+}), +q.get("delay") || 3000);
+</script></body></html>
