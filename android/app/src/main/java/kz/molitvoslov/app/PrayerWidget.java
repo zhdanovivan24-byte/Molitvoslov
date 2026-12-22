@@ -27,15 +27,18 @@ public class PrayerWidget extends BaseWidget {
     super.onReceive(ctx, intent);
   }
 
-  @Override RemoteViews build(Context ctx, int size, LocalDate d) {
+  @Override RemoteViews build(Context ctx, int size, LocalDate d, int w, int h) {
     String[] p = Texts.PRAYERS[pick(d, Texts.PRAYERS.length)];
     boolean done = prayedToday(ctx, d);
     RemoteViews v = new RemoteViews(ctx.getPackageName(), layout(size));
     v.setInt(R.id.root, "setBackgroundResource", R.drawable.bg_prayer);
     v.setTextViewText(R.id.label, "МОЛИТВА ДНЯ · " + Cal.dm(d).toUpperCase());
-    v.setTextViewText(R.id.text, size == SMALL ? (p[1].length() <= 70 ? p[1] : p[0]) : size == MEDIUM ? cut(p[1], 150) : p[1]);
-    v.setTextViewText(R.id.src, size == SMALL ? (p[1].length() <= 70 ? p[0] : "") : p[0]);
-    v.setViewVisibility(R.id.src, size == SMALL && p[1].length() > 70 ? View.GONE : View.VISIBLE);
+    int cap = capacity(textW(size, w), textH(size, h, true), size == LARGE ? 14 : size == MEDIUM ? 12 : 11);
+    String text = p[1].length() <= cap ? p[1] : cap >= 30 ? cut(p[1], cap) : p[0];
+    boolean titleOnly = text.equals(p[0]);
+    v.setTextViewText(R.id.text, text);
+    v.setTextViewText(R.id.src, p[0]);
+    v.setViewVisibility(R.id.src, size == SMALL || titleOnly ? View.GONE : View.VISIBLE);
     v.setViewVisibility(R.id.amen, View.VISIBLE);
     v.setTextViewText(R.id.amen, done ? "✓ Аминь" : "✦ Аминь");
     v.setTextColor(R.id.amen, done ? 0xFF1A120A : 0xFFF3EADC);

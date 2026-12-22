@@ -7,10 +7,13 @@
     android:maxLines="1" android:ellipsize="end" android:visibility="gone" />
   <TextView android:id="@+id/text" android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="1"
     android:gravity="center" android:textColor="#F3EADC" android:fontFamily="serif" android:lineSpacingExtra="2dp"
-    android:autoSizeTextType="uniform" android:autoSizeMinTextSize="11sp" android:autoSizeMaxTextSize="18sp" android:autoSizeStepGranularity="1sp" />
-  <TextView android:id="@+id/src" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="6dp"
-    android:gravity="center" android:textColor="#C9B89E" android:textSize="11sp" android:maxLines="2" android:ellipsize="end" />
-  <TextView android:id="@+id/amen" android:layout_width="wrap_content" android:layout_height="32dp" android:layout_marginTop="8dp"
-    android:minWidth="96dp" android:gravity="center" android:paddingLeft="16dp" android:paddingRight="16dp"
-    android:background="@drawable/pill" android:textColor="#F3EADC" android:textSize="14sp" android:textStyle="bold" android:visibility="gone" />
+    android:autoSizeTextType="uniform" android:autoSizeMinTextSize="10sp" android:autoSizeMaxTextSize="18sp" android:autoSizeStepGranularity="1sp" />
+  <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="horizontal"
+    android:gravity="center" android:layout_marginTop="8dp">
+    <TextView android:id="@+id/src" android:layout_width="0dp" android:layout_weight="1" android:layout_height="wrap_content"
+      android:gravity="center" android:textColor="#C9B89E" android:textSize="11sp" android:maxLines="2" android:ellipsize="end" />
+    <TextView android:id="@+id/amen" android:layout_width="wrap_content" android:layout_height="30dp" android:layout_marginLeft="8dp"
+      android:minWidth="88dp" android:gravity="center" android:paddingLeft="16dp" android:paddingRight="16dp"
+      android:background="@drawable/pill" android:textColor="#F3EADC" android:textSize="14sp" android:textStyle="bold" android:visibility="gone" />
+  </LinearLayout>
 </LinearLayout>

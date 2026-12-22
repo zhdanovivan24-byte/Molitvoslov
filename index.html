@@ -148,7 +148,7 @@ section>h2,section .row>h2{font-size:36px!important}
 .qopts button.right{border-color:#5fae7a;background:#1f3a29}.qopts button.wrong{border-color:var(--red);background:#3a1d1a}
 .icon{margin:0 0 14px;text-align:center}.icon img{width:min(300px,100%);height:auto;border-radius:12px;border:1px solid var(--line);display:block;margin:0 auto}.icon figcaption{font-family:"PT Sans",sans-serif;font-size:13px;line-height:1.4;color:var(--mute);margin-top:8px}.icon a{color:var(--gold)}
 .srcs{margin:0;padding-left:1.1em}.srcs li{margin:0 0 8px}.srcs a{color:var(--red);font-weight:700}
-nav.tabs{position:fixed;left:0;right:0;bottom:0;background:var(--wine);display:grid;grid-template-columns:repeat(5,1fr);gap:2px;padding:6px 8px calc(6px + env(safe-area-inset-bottom));z-index:5}
+nav.tabs{position:fixed;left:0;right:0;bottom:0;background:var(--wine);display:grid;grid-template-columns:repeat(4,1fr);gap:2px;padding:6px 8px calc(6px + env(safe-area-inset-bottom));z-index:5}
 nav.tabs a{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;min-height:58px;border-radius:16px;color:#e4d3bb;text-decoration:none;font-size:12px;font-weight:700}
 nav.tabs a svg{width:26px;height:26px;stroke:currentColor;fill:none;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
 nav.tabs a[aria-current=page]{color:var(--goldl);background:rgba(255,246,230,.1)}
@@ -157,16 +157,18 @@ nav.tabs a[aria-current=page]{color:var(--goldl);background:rgba(255,246,230,.1)
 @media(prefers-reduced-motion:reduce){*{scroll-behavior:auto!important}}
 
 /* Виджеты (вкладка видна только в приложении для Android) */
-body.app nav.tabs{grid-template-columns:repeat(6,1fr)}
-body.app nav.tabs a{font-size:11px}
+nav.tabs a[hidden]{display:none}
+body.app nav.tabs{grid-template-columns:repeat(5,1fr)}
 .wsec{margin:26px 0 8px;font-size:26px}
 .wsize{display:flex;justify-content:space-between;align-items:baseline;margin:16px 0 8px;color:var(--mute);font-size:14px;font-weight:700}
 .wp{border-radius:24px;border:1px solid rgba(231,194,122,.28);color:#f3eadc;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;box-sizing:border-box;overflow:hidden;margin:0 auto}
-.wp.s{width:158px;height:158px;padding:12px}.wp.m{width:100%;max-width:340px;height:160px;padding:14px 16px}.wp.l{width:100%;max-width:340px;height:340px;padding:20px}
+.wp.s{width:158px;min-height:158px;padding:12px}.wp.m{width:100%;max-width:340px;min-height:160px;padding:16px}.wp.l{width:100%;max-width:340px;min-height:340px;padding:20px}
 .wp .wl{color:#e2b866;font-size:11px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;margin-bottom:6px}
-.wp .wt{font-family:"Cormorant Garamond",Georgia,serif;font-size:17px;line-height:1.3;flex:0 1 auto;overflow:hidden}
+.wp .wt{font-family:"Cormorant Garamond",Georgia,serif;font-size:17px;line-height:1.3;width:100%;overflow-wrap:break-word}
+.wp .wb{display:flex;align-items:center;justify-content:center;gap:10px;margin-top:8px;width:100%}
+.wp .wb .ws{margin:0}.wp .wb .wa{margin:0;flex:none}
 .wp.s .wt{font-size:16px}.wp.l .wt{font-size:23px}
-.wp .ws{color:#c9b89e;font-size:12px;margin-top:6px}
+.wp .ws{color:#c9b89e;font-size:12px;margin-top:6px;flex:none}
 .wp .wa{margin-top:8px;border:1px solid rgba(231,194,122,.6);background:rgba(255,246,230,.15);border-radius:20px;padding:5px 16px;font-size:13px;font-weight:700;color:#f3eadc}
 .wp .wa.on{background:#e2b866;color:#1a120a;border-color:#e2b866}
 .bgv{background:linear-gradient(180deg,#2a1c12,#17100c 55%,#0d0907)}.bgp{background:linear-gradient(180deg,#5a1a1c,#2a0e0f 55%,#120707)}
@@ -299,7 +301,7 @@ body.app nav.tabs a{font-size:11px}
     </ol>
     <p class="note" style="margin:10px 0 0">Можно и проще: кнопка «Добавить на экран» под каждым виджетом, если ваш телефон это поддерживает.</p>
   </div>
-  <div id="wList"></div>
+  <div id="widList"></div>
 </section>
 <section id="video" hidden>
   <h2 style="font-size:36px;margin-bottom:8px">Видео</h2>
@@ -335,7 +337,7 @@ body.app nav.tabs a{font-size:11px}
   <a href="#prayers" data-t="prayers"><svg viewBox="0 0 24 24"><path d="M12 2.5c-2 2.4-2 4.2 0 5.5 2-1.3 2-3.1 0-5.5zM12 8v2M9 10h6v11H9zM7 21h10"/></svg>Молитвы</a>
   <a href="#bible" data-t="bible"><svg viewBox="0 0 24 24"><path d="M12 6c-2-1.5-5-2-8-1.5v14c3-.5 6 0 8 1.5 2-1.5 5-2 8-1.5v-14c-3-.5-6 0-8 1.5zM12 6v14"/></svg>Библия</a>
   <a href="#plan" data-t="plan"><svg viewBox="0 0 24 24"><path d="M5 6l1.5 1.5L9 5M5 12l1.5 1.5L9 11M5 18l1.5 1.5L9 17M12 6h7M12 12h7M12 18h7"/></svg>План</a>
-  <a href="#video" data-t="video"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="3"/><path d="M10 9l5 3-5 3z"/></svg>Видео</a>
+  <a href="#video" data-t="video" hidden><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="3"/><path d="M10 9l5 3-5 3z"/></svg>Видео</a>
   <a href="#widgets" data-t="widgets" hidden><svg viewBox="0 0 24 24"><rect x="4" y="4" width="7" height="7" rx="2"/><rect x="13" y="4" width="7" height="7" rx="2"/><rect x="4" y="13" width="7" height="7" rx="2"/><rect x="13" y="13" width="7" height="7" rx="2"/></svg>Виджеты</a>
 </nav>
 
@@ -687,7 +689,15 @@ function renderWidgets(){
   const done = APP && APP.prayedToday && APP.prayedToday();
   const amen = '<span class="wa'+(done?' on':'')+'">'+(done?'✓ Аминь':'✦ Аминь')+'</span>';
   const who = s => s.includes(",") ? s.slice(0, s.indexOf(",")) : s;
-  const txt = (cls, bg, lbl, t, src, extra) => '<div class="wp '+cls+' '+bg+'">'+(lbl?'<div class="wl">'+esc(lbl)+'</div>':'')+'<div class="wt">'+esc(t)+'</div>'+(src?'<div class="ws">'+esc(src)+'</div>':'')+(extra||'')+'</div>';
+  // Те же правила, что в виджетах Android: сколько знаков помещается в размер, остальное с многоточием
+  const DIM = { s: [158, 158, 12, 11], m: [340, 160, 16, 12], l: [340, 340, 20, 14] };
+  const cap = (k, amen) => { const [w, h, pd, sp] = DIM[k], tw = w - 2*pd, th = h - 2*pd - (k == "s" ? 0 : 18) - (amen ? 38 : 22);
+    return Math.max(0, Math.floor(Math.floor(th / (sp*1.4)) * Math.floor(tw / (sp*0.58)) * 0.8)); };
+  const fit = (t, k, amen) => cut(t, Math.max(12, cap(k, amen)));
+  const txt = (cls, bg, lbl, t, src, extra) => '<div class="wp '+cls+' '+bg+'">'+(lbl?'<div class="wl">'+esc(lbl)+'</div>':'')+'<div class="wt">'+esc(t)+'</div>'
+    + ((src||extra) ? '<div class="wb">'+(src?'<div class="ws">'+esc(src)+'</div>':'')+(extra||'')+'</div>' : '') + '</div>';
+  const pr = k => { const c = cap(k, true), t = p[1].length <= c ? p[1] : c >= 30 ? cut(p[1], c) : p[0];
+    return txt(k, "bgp", k == "s" ? "" : "Молитва дня · "+dm(today), t, k == "s" || t == p[0] ? "" : p[0], amen); };
   const info = dayInfo(today), old = add(today, -13), wd = WD[today.getDay()];
   const feast = info.list.length ? info.list.slice(0, 2).map(x => x.n).join(". ") : (today.getDay()==0 ? "Воскресный день" : wd[0].toUpperCase()+wd.slice(1));
   const feastL = info.list.length ? info.list.slice(0, 4).map(x => esc(x.n)).join("<br>") : esc(feast);
@@ -702,15 +712,15 @@ function renderWidgets(){
   };
   const list = [
     ["prayer", "Молитва дня", "Короткая молитва на каждый день. Кнопка «Аминь» отмечает, что вы сегодня помолились.",
-      { s: txt("s","bgp","", p[1].length<=70?p[1]:p[0], p[1].length<=70?p[0]:"", amen), m: txt("m","bgp","Молитва дня · "+dm(today), cut(p[1],150), p[0], amen), l: txt("l","bgp","Молитва дня · "+dm(today), p[1], p[0], amen) }],
+      { s: pr("s"), m: pr("m"), l: pr("l") }],
     ["verse", "Стих дня", "Стих из Синодального перевода Библии.",
-      { s: txt("s","bgv","", cut(v[1],70), v[0]), m: txt("m","bgv","Стих дня · "+dm(today), v[1], v[0]), l: txt("l","bgv","Стих дня · "+dm(today), v[1], v[0]) }],
+      { s: txt("s","bgv","", fit(v[1],"s"), v[0]), m: txt("m","bgv","Стих дня · "+dm(today), fit(v[1],"m"), v[0]), l: txt("l","bgv","Стих дня · "+dm(today), fit(v[1],"l"), v[0]) }],
     ["fathers", "Слово святых отцов", "Изречения прп. Серафима Саровского, прп. Амвросия Оптинского и св. прав. Иоанна Кронштадтского, сверенные по их книгам.",
-      { s: txt("s","bgf","", cut(f[0],80), who(f[1])), m: txt("m","bgf","Слово святых отцов", f[0], who(f[1])), l: txt("l","bgf","Слово святых отцов", f[0], f[1]) }],
+      { s: txt("s","bgf","", fit(f[0],"s"), who(f[1])), m: txt("m","bgf","Слово святых отцов", fit(f[0],"m"), who(f[1])), l: txt("l","bgf","Слово святых отцов", fit(f[0],"l"), f[1]) }],
     ["calendar", "Православный календарь", "Дата по новому и старому стилю, праздник или память святых, пост.", cal]
   ];
   const canPin = APP && APP.canPin && APP.canPin();
-  $("wList").innerHTML = list.map(([id, t, d, pv]) => '<div class="card"><h2 class="wsec" style="margin-top:0">'+esc(t)+'</h2><p class="note" style="margin:0 0 4px">'+esc(d)+'</p>'
+  $("widList").innerHTML = list.map(([id, t, d, pv]) => '<div class="card"><h2 class="wsec" style="margin-top:0">'+esc(t)+'</h2><p class="note" style="margin:0 0 4px">'+esc(d)+'</p>'
     + '<div class="wsize"><span>Маленький</span><span>2 × 2</span></div>' + pv.s
     + '<div class="wsize"><span>Средний</span><span>4 × 2</span></div>' + pv.m
     + '<div class="wsize"><span>Большой</span><span>4 × 3</span></div>' + pv.l
@@ -719,7 +729,7 @@ function renderWidgets(){
 }
 // Разделы
 function route(){
-  const T = ["today","prayers","bible","plan","video"].concat(APP ? ["widgets"] : []);
+  const T = ["today","prayers","bible","plan"].concat(APP ? ["widgets"] : []); // «Видео» пока скрыто из меню
   const t = T.includes(location.hash.slice(1)) ? location.hash.slice(1) : "today";
   for (const s of ["today","prayers","bible","plan","video","widgets"]) $(s).hidden = s != t;
   document.querySelectorAll("nav.tabs a").forEach(a => { if (a.dataset.t == t) a.setAttribute("aria-current","page"); else a.removeAttribute("aria-current"); });

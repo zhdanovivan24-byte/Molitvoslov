@@ -18,7 +18,20 @@ public abstract class BaseWidget extends AppWidgetProvider {
   static final int SMALL = 0, MEDIUM = 1, LARGE = 2;
   static final Class<?>[] ALL = {PrayerWidget.class, VerseWidget.class, FathersWidget.class, CalendarWidget.class};
 
-  abstract RemoteViews build(Context ctx, int size, LocalDate today);
+  /** w, h — размер виджета на экране в dp (в книжной ориентации). */
+  abstract RemoteViews build(Context ctx, int size, LocalDate today, int w, int h);
+
+  static int[] dims(AppWidgetManager mgr, int id) {
+    Bundle o = mgr.getAppWidgetOptions(id);
+    return new int[]{o.getInt(AppWidgetManager.OPTION_APPWIDGET_MIN_WIDTH, 250), o.getInt(AppWidgetManager.OPTION_APPWIDGET_MAX_HEIGHT, 110)};
+  }
+
+  /** Сколько знаков поместится в поле текста: ширина и высота поля в dp, размер шрифта в sp. Берём с запасом. */
+  static int capacity(int textW, int textH, float sp) {
+    int lines = (int) Math.floor(textH / (sp * 1.4f));
+    int perLine = (int) Math.floor(textW / (sp * 0.58f));
+    return Math.max(0, (int) (lines * perLine * 0.8f));
+  }
 
   static LocalDate today() { return LocalDate.now(ZoneId.systemDefault()); }
 
@@ -33,7 +46,8 @@ public abstract class BaseWidget extends AppWidgetProvider {
   }
 
   void render(Context ctx, AppWidgetManager mgr, int id) {
-    try { mgr.updateAppWidget(id, build(ctx, sizeOf(mgr, id), today())); } catch (Exception e) { }
+    int[] d = dims(mgr, id);
+    try { mgr.updateAppWidget(id, build(ctx, sizeOf(mgr, id), today(), d[0], d[1])); } catch (Exception e) { }
   }
 
   @Override public void onUpdate(Context ctx, AppWidgetManager mgr, int[] ids) {
@@ -74,6 +88,18 @@ public abstract class BaseWidget extends AppWidgetProvider {
   }
 
   static int pick(LocalDate d, int n) { return (int) Math.floorMod(d.toEpochDay(), (long) n); }
+
+  static int pad(int size) { return size == SMALL ? 12 : size == LARGE ? 20 : 16; }
+  /** Место под текст: вычитаем отступы, строку-заголовок (кроме малого) и нижнюю строку (источник или «Аминь»). */
+  static int textH(int size, int h, boolean amen) {
+    int r = 2 * pad(size) + (size == SMALL ? 0 : 18) + (amen ? 38 : 22);
+    return h - r;
+  }
+  static int textW(int size, int w) { return w - 2 * pad(size); }
+  static String fit(String t, int size, int w, int h, boolean amen) {
+    float sp = size == LARGE ? 14 : size == MEDIUM ? 12 : 11;
+    return cut(t, Math.max(12, capacity(textW(size, w), textH(size, h, amen), sp)));
+  }
 
   static int layout(int size) { return size == SMALL ? R.layout.w_small : size == LARGE ? R.layout.w_large : R.layout.w_medium; }
 

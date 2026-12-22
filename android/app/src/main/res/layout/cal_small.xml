@@ -5,7 +5,7 @@
   <TextView android:id="@+id/wday" android:layout_width="wrap_content" android:layout_height="wrap_content"
     android:textColor="#E2B866" android:textSize="12sp" android:textStyle="bold" android:letterSpacing="0.08" android:maxLines="1" />
   <TextView android:id="@+id/day" android:layout_width="wrap_content" android:layout_height="wrap_content"
-    android:textColor="#F3EADC" android:fontFamily="serif" android:textSize="44sp" android:includeFontPadding="false" />
+    android:textColor="#F3EADC" android:fontFamily="serif" android:textSize="34sp" android:includeFontPadding="false" />
   <TextView android:id="@+id/month" android:layout_width="wrap_content" android:layout_height="wrap_content"
     android:textColor="#F3EADC" android:textSize="14sp" android:maxLines="1" />
   <TextView android:id="@+id/old" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginTop="2dp"
