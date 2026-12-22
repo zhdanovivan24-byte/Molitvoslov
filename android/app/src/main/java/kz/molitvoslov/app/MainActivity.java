@@ -17,7 +17,7 @@ import android.webkit.WebView;
 import android.webkit.WebViewClient;
 import androidx.webkit.WebViewAssetLoader;
 
-/** Приложение «Молитвослов»: сайт из папки assets/www, работает без интернета. */
+/** Приложение «Лампада»: сайт из папки assets/www, работает без интернета. */
 public class MainActivity extends Activity {
   static final String HOST = "appassets.androidplatform.net";
   static final String START = "https://" + HOST + "/assets/www/index.html";

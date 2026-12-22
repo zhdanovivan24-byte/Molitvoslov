@@ -3,16 +3,16 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Молитвослов и Библия</title>
+<title>Лампада · Молитвы, Библия, иконы</title>
 <meta name="theme-color" content="#F8F1E4">
 <script>try{if(localStorage.getItem("pravapp.theme")=="night")document.documentElement.classList.add("night")}catch(e){}</script>
-<meta name="description" content="Молитвослов, Библия в Синодальном переводе, планы чтения и православный календарь.">
+<meta name="description" content="Лампада: православные молитвы, Библия в Синодальном переводе, планы чтения и православный календарь.">
 <meta name="author" content="Жданов Иван">
 <link rel="manifest" href="manifest.json">
 <link rel="icon" href="icon-192.png">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <meta name="apple-mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-title" content="Молитвослов">
+<meta name="apple-mobile-web-app-title" content="Лампада">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500;600;700&family=Literata:ital,opsz,wght@0,7..72,400;0,7..72,600;1,7..72,400&family=PT+Sans:wght@400;700&family=Ruslan+Display&display=swap" rel="stylesheet">
 <style>
@@ -268,7 +268,7 @@ body.lm main>.card{display:none}
 </head>
 <body>
 <header><div class="wrap">
-  <div class="mtop"><div class="mark">Молитвослов</div><button class="dn" id="dayNight" type="button"></button></div>
+  <div class="mtop"><div class="mark">Лампада</div><button class="dn" id="dayNight" type="button"></button></div>
   <div class="date" id="date">Сегодня</div>
   <h1 class="feast" id="feast">Сегодня</h1>
   <div class="fast" id="fast"><i></i><span></span></div>
@@ -392,13 +392,13 @@ body.lm main>.card{display:none}
   <p class="note" style="margin:0 0 16px">Четыре виджета для главного экрана. Каждый можно растянуть до малого, среднего или большого размера. Тексты меняются каждый день в полночь.</p>
   <div class="card">
     <p class="lbl">Экран блокировки</p>
-    <p style="margin:0">На большинстве телефонов Android виджеты на экран блокировки поставить нельзя: эту возможность убрали ещё в Android 5. Поэтому виджеты «Молитвослова» ставятся на главный экран.</p>
+    <p style="margin:0">На большинстве телефонов Android виджеты на экран блокировки поставить нельзя: эту возможность убрали ещё в Android 5. Поэтому виджеты «Лампады» ставятся на главный экран.</p>
   </div>
   <div class="card">
     <p class="lbl">Как добавить на главный экран</p>
     <ol class="wsteps">
       <li>Нажмите и подержите палец на пустом месте главного экрана.</li>
-      <li>Выберите «Виджеты» и найдите «Молитвослов».</li>
+      <li>Выберите «Виджеты» и найдите «Лампада».</li>
       <li>Перетащите нужный виджет на экран.</li>
       <li>Чтобы сменить размер, подержите палец на виджете и потяните за рамку.</li>
     </ol>
@@ -510,7 +510,7 @@ body.lm main>.card{display:none}
 <div class="card author" style="margin-top:10px">
   <p class="lbl">Об авторе</p>
   <h2 style="font-size:30px;margin-bottom:6px">Жданов Иван</h2>
-  <p style="margin:0 0 14px">Автор приложения «Молитвослов и Библия». Вопросы, пожелания и замечания пишите в WhatsApp.</p>
+  <p style="margin:0 0 14px">Автор приложения «Лампада». Вопросы, пожелания и замечания пишите в WhatsApp.</p>
   <div class="row"><a class="btn wa" href="https://wa.me/77066085040"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20l1.3-3.9A8 8 0 1 1 8 18.8z"/><path d="M9 9.5c0 3 2.5 5.5 5.5 5.5l1-1.5-2-1-1 1c-1-.5-2-1.5-2.5-2.5l1-1-1-2z"/></svg>Написать в WhatsApp</a></div>
   <p class="note">Телефон: 8 706 608 50 40</p>
 </div>
@@ -1155,7 +1155,7 @@ function renderWidgets(){
     + '<div class="wsize"><span>Средний</span><span>4 × 2</span></div>' + pv.m
     + '<div class="wsize"><span>Большой</span><span>4 × 3</span></div>' + pv.l
     + (canPin ? '<button class="btn pri wadd" data-pin="'+id+'">Добавить на экран</button>' : '') + '</div>').join("");
-  document.querySelectorAll("[data-pin]").forEach(b => b.onclick = () => { if (!APP.pinWidget(b.dataset.pin)) alert("Телефон не дал добавить виджет из приложения. Добавьте его через главный экран: подержите палец на пустом месте, «Виджеты», «Молитвослов»."); });
+  document.querySelectorAll("[data-pin]").forEach(b => b.onclick = () => { if (!APP.pinWidget(b.dataset.pin)) alert("Телефон не дал добавить виджет из приложения. Добавьте его через главный экран: подержите палец на пустом месте, «Виджеты», «Лампада»."); });
 }
 // Первые шаги в храме: 10 уроков для новичков, отметки «прочитано» и место чтения в pravapp.steps
 let LSN = null, lsS = { r: [], c: 0, y: 0 };
