@@ -6,7 +6,7 @@ const BIBLE_CACHE = "molitvoslov-bible-2";
 const BIBLE = /\/(nt|ot|nc)\.json$/;
 const SHELL = ["./", "index.html", "prayers.js", "cu.js", "meta.js", "path.js", "widgets.js", "packs.js", "manifest.json", "icon-192.png", "fonts/fonts.css"];
 // Небольшие тексты разделов сохраняются заранее, чтобы без интернета открывался любой раздел, а не только уже открытый
-const DATA = ["rules", "akathists", "lessons", "sprosit", "temy", "icons", "memo-nikolski", "saints2027", "readings2027"].map(n => "data/" + n + ".json");
+const DATA = ["rules", "akathists", "lessons", "sprosit", "temy", "icons", "memo-nikolski", "saints2027", "readings2027", "kalendar-2026-12"].map(n => "data/" + n + ".json");
 // Пакеты молитв (data/pack-*.json) хранятся в своём кэше: сначала сохранённое, без него сеть
 const PACK_CACHE = "molitvoslov-packs-1", PACK = /\/data\/pack-[\w-]+\.json$/;
 self.addEventListener("install", e => { e.waitUntil(caches.open(CACHE).then(c => c.addAll(SHELL).then(() => c.addAll(DATA).catch(() => {})))); self.skipWaiting(); });

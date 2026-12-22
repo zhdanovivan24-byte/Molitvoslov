@@ -740,21 +740,22 @@ const DATA = {};
 function loadData(n){ if (!DATA[n]) DATA[n] = Promise.resolve().then(() => fetch("data/" + n + ".json")).then(r => { if (!r.ok) throw new Error(r.status); return r.json(); }).catch(e => { delete DATA[n]; throw e; }); return DATA[n]; }
 const Y27 = d => d.getFullYear() == 2027;
 const idx27 = d => Math.round((Date.UTC(d.getFullYear(), d.getMonth(), d.getDate()) - Date.UTC(2027,0,1)) / DAY);
-let SAINTS = null, READS = null;
+let SAINTS = null, READS = null, XS = null, XR = null; // XS/XR: дни до 1 января 2027 (data/kalendar-2026-12.json), по дате нового стиля
+const sOf = d => Y27(d) ? (SAINTS && SAINTS[idx27(d)]) || null : (XS && XS[ymdStr(d)]) || null;
+const rOf = d => Y27(d) ? (READS && READS[idx27(d)]) || null : (XR && XR[ymdStr(d)]) || null;
 const ymdStr = d => d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());
 const azDay = d => '<a class="wall" href="https://azbyka.ru/days/'+ymdStr(d)+'">Все святые дня →</a>';
 function saintsMore(d){
-  if (!Y27(d) || !SAINTS) return azDay(d);
-  const x = SAINTS[idx27(d)]; if (!x) return azDay(d);
+  const x = sOf(d); if (!x) return azDay(d);
   const all = x[2].concat(x[1]);
   if (!all.length) return '';
   return '<details class="wsaints"><summary>Все святые дня ('+all.length+') ▾</summary><ul>'+all.map(n=>'<li>'+esc(n)+'</li>').join("")+'</ul></details>';
 }
 function renderSaints(){
   const el = $("sDay");
-  if (!Y27(today)) { el.innerHTML = '<p class="note">'+(today < new Date(2027,0,1) ? 'Святые дня появятся с 1 января 2027.' : 'Святые дня есть в приложении только на 2027 год.')+' Сегодня: <a href="https://azbyka.ru/days/'+ymdStr(today)+'">святые на «Азбуке веры»</a>.</p>'; return; }
-  if (!SAINTS) { el.innerHTML = '<p class="note">Загружаю…</p>'; return; }
-  const x = SAINTS[idx27(today)], o = new Date(x[0] + "T12:00:00");
+  if (!Y27(today) && !sOf(today)) { el.innerHTML = '<p class="note">'+(today < new Date(2027,0,1) ? 'Святые дня появятся с 1 января 2027.' : 'Святые дня есть в приложении только на 2027 год.')+' Сегодня: <a href="https://azbyka.ru/days/'+ymdStr(today)+'">святые на «Азбуке веры»</a>.</p>'; return; }
+  if (!sOf(today)) { el.innerHTML = '<p class="note">Загружаю…</p>'; return; }
+  const x = sOf(today), o = new Date(x[0] + "T12:00:00");
   const top = 6, more = x[1].length - top;
   el.innerHTML = '<p class="note" style="margin:0 0 10px">По старому стилю '+o.getDate()+' '+MON[o.getMonth()]+'</p>'
     + x[2].map(n => '<p class="sfeast">'+esc(n)+'</p>').join("")
@@ -765,9 +766,9 @@ function renderSaints(){
 const SVC = { "Лит.": "На литургии", "Утр.": "На утрене", "На веч.:": "На вечерне", "На 6-м часе:": "На шестом часе", "На 1-м часе:": "На первом часе", "На 3-м часе:": "На третьем часе", "На 9-м часе:": "На девятом часе" };
 function renderReadings(){
   const el = $("rDay");
-  if (!Y27(today)) { el.innerHTML = '<p class="note">'+(today < new Date(2027,0,1) ? 'Чтения дня появятся с 1 января 2027.' : 'Чтения дня есть в приложении только на 2027 год.')+' Сегодня: <a href="https://azbyka.ru/biblia/days">«Евангелие дня» на «Азбуке веры»</a>.</p>'; return; }
-  if (!READS) { el.innerHTML = '<p class="note">Загружаю…</p>'; return; }
-  const [, svcs, review, lnote] = READS[idx27(today)];
+  if (!Y27(today) && !rOf(today)) { el.innerHTML = '<p class="note">'+(today < new Date(2027,0,1) ? 'Чтения дня появятся с 1 января 2027.' : 'Чтения дня есть в приложении только на 2027 год.')+' Сегодня: <a href="https://azbyka.ru/biblia/days">«Евангелие дня» на «Азбуке веры»</a>.</p>'; return; }
+  if (!rOf(today)) { el.innerHTML = '<p class="note">Загружаю…</p>'; return; }
+  const [, svcs, review, lnote] = rOf(today);
   const hasLit = svcs.some(s => s[0] == "Лит.");
   let h = hasLit ? '' : '<p class="rdnone">'+esc(lnote || "Апостол и Евангелие на литургии в этот день не назначены.")+'</p>';
   h += svcs.map((s, si) => '<p class="rdsvc">'+esc(SVC[s[0]] || s[0].replace(/:$/,""))+(s[4] ? ' · местное празднование' : '')+'</p><div class="rdrow">'
@@ -778,13 +779,14 @@ function renderReadings(){
   h += '<p class="note">Нажмите на ссылку, чтобы открыть место в Библии. Календарь справочный.</p>';
   el.innerHTML = h;
 }
-$("rDay").onclick = e => { const b = e.target.closest("[data-rd]"); if (!b || !READS) return;
-  const [si, ri] = b.dataset.rd.split(".").map(Number), r = READS[idx27(today)][1][si][1][ri];
+$("rDay").onclick = e => { const b = e.target.closest("[data-rd]"); if (!b || !rOf(today)) return;
+  const [si, ri] = b.dataset.rd.split(".").map(Number), r = rOf(today)[1][si][1][ri];
   HL = { b: r[1], c: r[2]-1, v1: r[3], v2: r[5] }; st.pos = { b: r[1], c: r[2]-1 }; save(); location.hash = "#bible"; showBible(); };
 let HL = null;
 if (today >= new Date(2026,11,1) && today <= new Date(2028,0,31)) {
   loadData("saints2027").then(d => { SAINTS = d; renderSaints(); renderWeek(); }).catch(() => { $("sDay").innerHTML = '<p class="note">Не удалось открыть список святых. <a href="https://azbyka.ru/days/'+ymdStr(today)+'">Святые дня на «Азбуке веры»</a>.</p>'; });
   loadData("readings2027").then(d => { READS = d; renderReadings(); }).catch(() => { $("rDay").innerHTML = '<p class="note">Не удалось открыть чтения. <a href="https://azbyka.ru/biblia/days">«Евангелие дня» на «Азбуке веры»</a>.</p>'; });
+  if (today < new Date(2027,0,1)) loadData("kalendar-2026-12").then(d => { XS = d.saints || {}; XR = d.readings || {}; renderSaints(); renderReadings(); renderWeek(); }).catch(() => {});
 }
 renderSaints(); renderReadings();
 const WS = ["Вс","Пн","Вт","Ср","Чт","Пт","Сб"];
