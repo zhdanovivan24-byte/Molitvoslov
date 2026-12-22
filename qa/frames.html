@@ -5,7 +5,7 @@
 // Временная страница для проверки вёрстки: приложение в окнах разной ширины, день/ночь, размер шрифта, дата. Удаляется после проверки.
 const q = new URLSearchParams(location.search);
 const ws = (q.get("ws") || "320,360,390,430").split(",").map(Number).filter(w => w >= 280 && w <= 800);
-const h = Math.min(+q.get("h") || 700, 1400), hash = (q.get("hash") || "today").replace(/[^\w-]/g, "");
+const h = Math.min(+q.get("h") || 700, 7000), hash = (q.get("hash") || "today").replace(/[^\w-]/g, "");
 const theme = q.get("theme") == "night" ? "night" : "day", fs = Math.min(Math.max(+q.get("fs") || 19, 15), 30);
 const date = /^\d{4}-\d{2}-\d{2}(T\d{2}:\d{2})?$/.test(q.get("date") || "") ? q.get("date") : "";
 const acts = (q.get("act") || "").split(";").filter(Boolean).slice(0, 6), scroll = Math.max(0, +q.get("scroll") || 0);
