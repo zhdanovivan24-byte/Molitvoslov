@@ -44,8 +44,8 @@ self.addEventListener("fetch", e => {
   }
   if (own && PACK.test(u.pathname)) { e.respondWith(cacheFirst(PACK_CACHE, e.request)); return; }
   if (own && MEDIA.test(u.pathname)) { e.respondWith(cacheFirst(MEDIA_CACHE, e.request)); return; }
-  if (own && /\.json$/.test(u.pathname) && !/manifest|offline\.json/.test(u.pathname)) { e.respondWith(cacheFirst(CACHE, e.request)); return; }
-  e.respondWith(fetch(e.request).then(n => { if (n.ok && own && !/offline\.json/.test(u.pathname)) caches.open(CACHE).then(c => c.put(e.request, n.clone())); return n; })
+  if (own && /\.json$/.test(u.pathname) && !/manifest|offline\.json|version\.json/.test(u.pathname)) { e.respondWith(cacheFirst(CACHE, e.request)); return; }
+  e.respondWith(fetch(e.request).then(n => { if (n.ok && own && !/offline\.json|version\.json/.test(u.pathname)) caches.open(CACHE).then(c => c.put(e.request, n.clone())); return n; })
     .catch(() => caches.open(CACHE).then(c => c.match(e.request)).then(r => r || caches.open(MEDIA_CACHE).then(c => c.match(e.request, { ignoreSearch: true })))));
 });
 
