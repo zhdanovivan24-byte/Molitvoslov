@@ -84,7 +84,7 @@ section[hidden]{display:none}.card[hidden]{display:none}
 .rdrow .btn{font-size:15px;min-height:40px;padding:8px 14px}
 .rdctx{font-size:13px;color:var(--mute);align-self:center}
 .rdnone{font-size:15px;padding:8px 0}
-.rdwarn{font-size:13px;color:var(--red);font-weight:700;margin:10px 0 0}
+.rdcond{font-size:14px;color:var(--mute);font-style:italic;margin:0 0 6px}.rdwarn{font-size:13px;color:var(--red);font-weight:700;margin:10px 0 0}
 .slist{margin:0;padding-left:1.1em}.slist li{margin:0 0 6px;line-height:1.45}
 .sfeast{font-family:"Literata",serif;font-weight:600;color:var(--red);font-size:17px;margin:0 0 6px}
 .sld{font-style:italic;color:var(--mute);font-size:14px;margin:6px 0 0}
@@ -116,6 +116,7 @@ section>h2,section .row>h2{font-size:36px!important}
 .plist{list-style:none;margin:0;padding:0;background:var(--card);border:1px solid var(--line);border-radius:22px;overflow:hidden}
 .plist>li{border-top:1px solid var(--line);padding:0 20px}
 .plist>li:first-child{border-top:0}
+.plist>li.plsep{padding:16px 20px 4px;background:var(--band)}.plist>li.plsep .lbl{margin:0}.plist>li.plsep+li{border-top:0}
 .plist summary{list-style:none;display:flex;justify-content:space-between;align-items:center;gap:10px;min-height:60px;padding:12px 0;cursor:pointer;font-family:"Cormorant Garamond",serif;font-size:23px;font-weight:700}
 .plist summary::-webkit-details-marker{display:none}
 .plist summary small{display:block;font-family:"PT Sans",sans-serif;font-weight:400;font-size:14px;color:var(--mute)}
@@ -576,6 +577,7 @@ body.im main>.card,body.tm main>.card,body.sm main>.card{display:none}
   <ul class="srcs">
     <li><b>Святые дня и праздники на 2027 год</b> — по открытой базе <a href="https://github.com/VBog/bg-calendar">VBog/bg-calendar</a> (лицензия GNU GPL v2, <a href="data/GPL-2.0.txt">текст лицензии</a>), с дополнениями по решениям Синода и календарю Казахстанского митрополичьего округа.</li>
     <li><b>Апостол и Евангелие дня на 2027 год</b> — по приходскому календарю храма Рождества Христова в Букишкисе (<a href="https://bukiski-hram.org/ru/calendar-2027.html">bukiski-hram.org</a>), выборочно сверено с «Азбукой веры».</li>
+    <li><b>Святые и чтения на 22–31 декабря 2026 года</b> — по Богослужебным указаниям Московской Патриархии (<a href="https://patriarchia.ru/bu/2026-12-22">patriarchia.ru</a>), сверено с календарём «Азбуки веры»; чтения с условием отмечены, их стоит сверить с храмом.</li>
     <li><b>Акафист святителю Николаю</b> — цифровая редакция <a href="https://ru.wikisource.org/w/index.php?title=%D0%90%D0%BA%D0%B0%D1%84%D0%B8%D1%81%D1%82_%D0%A1%D0%B2%D1%8F%D1%82%D0%B8%D1%82%D0%B5%D0%BB%D1%8E_%D0%9D%D0%B8%D0%BA%D0%BE%D0%BB%D0%B0%D1%8E&amp;oldid=5668469">Викитеки</a> (<a href="https://ru.wikisource.org/w/index.php?title=%D0%90%D0%BA%D0%B0%D1%84%D0%B8%D1%81%D1%82_%D0%A1%D0%B2%D1%8F%D1%82%D0%B8%D1%82%D0%B5%D0%BB%D1%8E_%D0%9D%D0%B8%D0%BA%D0%BE%D0%BB%D0%B0%D1%8E&amp;action=history">авторы правок</a>), лицензия <a href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA 4.0</a>; повторения кондаков выписаны полностью.</li>
     <li><b>Акафист святителю Спиридону</b> — автор священник Александр Цветков, одобрен Святейшим Синодом в 1886 году; текст по изданию прихода храма святителя Спиридона в Ломоносове (<a href="https://spyridon.spb.ru/2013/03/16/akafist/">spyridon.spb.ru</a>).</li>
     <li><b>Полные утреннее и вечернее правила</b> — традиционный церковнославянский текст гражданским шрифтом, по молитвослову «Азбуки веры» и Синодальному молитвослову 1893 года.</li>
@@ -771,7 +773,8 @@ function renderReadings(){
   const [, svcs, review, lnote] = rOf(today);
   const hasLit = svcs.some(s => s[0] == "Лит.");
   let h = hasLit ? '' : '<p class="rdnone">'+esc(lnote || "Апостол и Евангелие на литургии в этот день не назначены.")+'</p>';
-  h += svcs.map((s, si) => '<p class="rdsvc">'+esc(SVC[s[0]] || s[0].replace(/:$/,""))+(s[4] ? ' · местное празднование' : '')+'</p><div class="rdrow">'
+  h += svcs.map((s, si) => '<p class="rdsvc">'+esc(SVC[s[0]] || s[0].replace(/:$/,""))+(s[4] ? ' · местное празднование' : '')+(s[5] ? ' · '+esc(s[5]) : '')+'</p>'
+      + (s[6] ? '<p class="rdcond">Читается не всегда. Условие: '+esc(s[6])+'</p>' : '') + '<div class="rdrow">'
       + s[1].map((r, ri) => (r[7] ? '<span class="rdctx">'+esc(r[7])+'</span>' : '')
         + (r[1] >= 0 ? '<button class="btn" data-rd="'+si+'.'+ri+'">'+esc(r[6])+' →</button>' : '<span class="btn" style="opacity:.75">'+esc(r[6])+' (этой книги нет в Библии приложения)</span>')).join("")
       + '</div>' + (s[2] ? '<p class="note" style="margin:6px 0 0">'+esc(s[2])+'</p>' : '')).join("");
@@ -781,7 +784,7 @@ function renderReadings(){
 }
 $("rDay").onclick = e => { const b = e.target.closest("[data-rd]"); if (!b || !rOf(today)) return;
   const [si, ri] = b.dataset.rd.split(".").map(Number), r = rOf(today)[1][si][1][ri];
-  HL = { b: r[1], c: r[2]-1, v1: r[3], v2: r[5] }; st.pos = { b: r[1], c: r[2]-1 }; save(); location.hash = "#bible"; showBible(); };
+  HL = { b: r[1], c: r[2]-1, v1: r[3], v2: r[5], s: r[8] || null }; st.pos = { b: r[1], c: r[2]-1 }; save(); location.hash = "#bible"; showBible(); };
 let HL = null;
 if (today >= new Date(2026,11,1) && today <= new Date(2028,0,31)) {
   loadData("saints2027").then(d => { SAINTS = d; renderSaints(); renderWeek(); }).catch(() => { $("sDay").innerHTML = '<p class="note">Не удалось открыть список святых. <a href="https://azbyka.ru/days/'+ymdStr(today)+'">Святые дня на «Азбуке веры»</a>.</p>'; });
@@ -1018,7 +1021,8 @@ function renderGroup(){
     secs.push(cur);
     $("gNote").textContent = R.t + ". Полное правило по домашнему молитвослову; необязательные молитвы и варианты отмечены в тексте." + (grp == "utro" ? " В Светлую седмицу правило заменяют Пасхальными часами, от Фомина воскресенья до Вознесения вместо «Царю Небесный» читают «Христос воскресе» трижды." : "");
     $("gList").innerHTML = (cuMode ? '<li style="padding:12px 20px"><p class="cunone" style="margin:0">Полное правило приводится обычными буквами.</p></li>' : '')
-      + secs.map((sc, i) => '<li><details'+(i==0?' open':'')+'><summary><span>'+esc(sc.h)+'</span></summary><div class="pray">'
+      // Заголовок без своего текста («Начало обычное», «Помянник») — разделитель над следующими молитвами, а не пустая карточка
+      + secs.map((sc, i) => !sc.x.length ? '<li class="plsep"><p class="lbl">'+esc(sc.h)+'</p></li>' : '<li><details'+(i==0?' open':'')+'><summary><span>'+esc(sc.h)+'</span></summary><div class="pray">'
         + sc.x.map(([k, l], j) => k == "r" ? '<p class="rub">'+esc(l)+'</p>' : '<p'+(j==0?' class="drop"':'')+'>'+esc(l)+'</p>').join("") + '</div></details></li>').join("")
       + '<li style="padding:12px 20px"><p class="note" style="margin:0">Источник: <a href="https://azbyka.ru/molitvoslov/">«Азбука веры»</a>, молитвослов, и Синодальный молитвослов 1893 года.</p></li>';
     const cb = $("cuBtn"); if (cb) { cb.hidden = !CU_ON; cb.setAttribute("aria-pressed", cuMode); $("cuNote").hidden = !cuMode; }
@@ -1111,14 +1115,16 @@ function chapter(){
   const {b,c} = st.pos, ch = chaptersOf(b);
   $("bTitle").textContent = b >= ADD ? nameOf(b) : nameOf(b) + (b==PS ? ", псалом " : ", глава ") + (c+1);
   $("bChaps").innerHTML = ch.map((_,i)=>'<button data-c="'+i+'" class="'+(i==c?"cur":"")+'" aria-label="'+(b==PS?"Псалом ":"Глава ")+(i+1)+'">'+(i+1)+'</button>').join("");
-  const hl = HL && HL.b == b && HL.c == c ? HL : null;
+  // Подсветка: s — части чтения [гл1, ст1, гл2, ст2] (могут переходить через главу), иначе v1–v2 в главе c
+  const hl = HL && HL.b == b && (HL.s ? HL.s.some(([c1, , c2]) => c+1 >= c1 && c+1 <= c2) : HL.c == c) ? HL : null;
+  const isHl = n => !hl ? false : hl.s ? hl.s.some(([c1, v1, c2, v2]) => c+1 >= c1 && c+1 <= c2 && (c+1 > c1 || n >= v1) && (c+1 < c2 || n <= v2)) : n >= hl.v1 && n <= hl.v2;
   const nc = b >= CANON ? PARTS.nc : null, X = PARTS.nc && PARTS.nc.x, gr = b == ESTH || b >= ADD;
   const pro = nc && c == 0 ? nc.pro[b - CANON] : b == ESTH && c == 0 && X ? X.esth_pro : "", hd = nc ? nc.hd[b - CANON][c] : "";
   // В Есфири, Псалме 151 и Молитве Манассии квадратные скобки отмечают текст, который есть только в греческом
   const tx = v => { let h = esc(v.replace(/ ?\|\| ?/g, " ")).replace(/\n+/g,"<br>"); return gr ? h.replace(/\[([^\]]*)\]?/g, (m) => '<span class="gr">'+m+'</span>') : h; };
   const ins = b == DAN && X ? X.dan.filter(a => a.c == c) : [];
   const block = a => '<div class="grb"><p class="bhd">'+esc(a.t)+'</p><p class="note">'+esc(a.n)+'</p>'+a.v.map(([n,v])=>'<p><sup>'+n+'</sup><span class="gr">'+esc(v).replace(/\n+/g,"<br>")+'</span></p>').join("")+'</div>';
-  const vs = ch[c].map((v,i)=>'<p'+(hl && i+1 >= hl.v1 && i+1 <= hl.v2 ? ' class="hl"' : '')+'><sup>'+(i+1)+'</sup>'+tx(v)+'</p>');
+  const vs = ch[c].map((v,i)=>'<p'+(isHl(i+1) ? ' class="hl"' : '')+'><sup>'+(i+1)+'</sup>'+tx(v)+'</p>');
   for (const a of ins.filter(a => a.after != null).reverse()) vs.splice(a.after, 0, block(a));
   $("bText").innerHTML = (b >= ADD ? '<p class="note ncnote">Дополнение Синодального издания. Квадратные скобки отмечают текст, который есть только в греческом.</p>' : b >= CANON ? '<p class="note ncnote">Неканоническая книга</p>' : b == ESTH && c == 0 ? '<p class="note ncnote">Полный текст. Места в квадратных скобках есть только в греческом тексте книги.</p>' : '')
     + (pro ? '<p class="bpro"><b>Предисловие</b><br>'+tx(pro)+'</p>' : '') + (hd ? '<p class="bhd">'+tx(hd)+'</p>' : '')
@@ -1607,8 +1613,17 @@ addEventListener("popstate", e => { const hs = e.state || {}, keep = y => { let 
   if (location.hash == "#bible" && !$("bible").hidden) { if (hs.bv == "list") { showBible("list"); keep(hs.y || 0); } else if (hs.bv == "read") { showBible(); scrollTo(0,0); } }
   if (location.hash == "#prayers" && !$("prayers").hidden && !hs.pv && pvOpen) { const d = pvOpen; pvOpen = null; if (d.isConnected && d.open) d.open = false; keep(hs.py || 0); } });
 route();
+// Новый день: если страница осталась открытой после полуночи, при возвращении в приложение главная и план перерисовываются на новую дату.
+// В молитвах и Библии ничего не сбрасывается: обновление случится, когда человек сам перейдёт на главную или в план.
+{ const dkey = d => d.getFullYear() + "-" + d.getMonth() + "-" + d.getDate(), LOADED = dkey(today);
+  const refreshDay = () => { if (document.hidden || dkey(new Date()) == LOADED) return; const h = location.hash.slice(1) || "today";
+    if (h != "today" && h != "plan") return; try { sessionStorage.setItem("pravapp.day", JSON.stringify({ h, y: scrollY })); } catch (e) {} location.reload(); };
+  document.addEventListener("visibilitychange", refreshDay); addEventListener("pageshow", refreshDay); addEventListener("focus", refreshDay); addEventListener("hashchange", refreshDay);
+  // таймера нет: телефон, оставленный на ночь, гаснет, и при включении срабатывает visibilitychange
+  try { const k = JSON.parse(sessionStorage.getItem("pravapp.day") || "null"); sessionStorage.removeItem("pravapp.day");
+    if (k && (location.hash.slice(1) || "today") == k.h) setTimeout(() => scrollTo(0, k.y), 300); } catch (e) {} }
 }
 </script>
-<script>if ("serviceWorker" in navigator) addEventListener("load", () => navigator.serviceWorker.register("sw.js").catch(() => {}));</script>
+<script>if ("serviceWorker" in navigator) addEventListener("load", () => { navigator.serviceWorker.register("sw.js").catch(() => {}); setTimeout(() => navigator.serviceWorker.ready.then(r => r.active && r.active.postMessage("fill")).catch(() => {}), 5000); }); /* через 5 с после открытия: докачать молитвы, иконы и картинки для работы без интернета */</script>
 </body>
 </html>
