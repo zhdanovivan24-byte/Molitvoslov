@@ -338,6 +338,7 @@ nav.tabs,body.app nav.tabs{grid-template-columns:repeat(5,1fr)}
 .fsdemo{margin:14px 0 0;font-family:"Literata","PT Serif",Georgia,serif;font-size:var(--fs)}
 #pBody .qzbar h2{font-size:28px}
 [hidden]{display:none!important}
+.upd{position:relative;border-color:var(--acc)}.updt{font-weight:700;font-size:18px;margin:0;padding-right:44px}.updx{position:absolute;top:12px;right:12px;width:40px;height:40px;border-radius:50%;border:1px solid var(--line);background:var(--card);color:var(--mute);font-size:16px;padding:0}
 #settings .size{margin-left:0}
 .calhd b{white-space:nowrap}@media(max-width:374px){.calhd b{font-size:22px}.calgrid{gap:2px}.calgrid button{font-size:15px;border-radius:10px}}
 </style>
@@ -380,6 +381,14 @@ addEventListener("DOMContentLoaded", () => {
 
 <main class="wrap">
 <section id="today">
+  <div class="card upd" id="updCard" hidden>
+    <button class="updx" id="updX" type="button" aria-label="Скрыть: напоминание останется в Настройках">✕</button>
+    <p class="lbl">Обновление</p>
+    <p class="updt" id="updT">Вышла новая версия</p>
+    <p class="note" id="updN" style="margin:4px 0 12px"></p>
+    <div class="row"><button class="btn pri" id="updGo" type="button">Обновить</button></div>
+    <p class="note">Файл скачается через браузер. Откройте его и нажмите «Установить»: отметки и настройки сохранятся.</p>
+  </div>
   <div class="tqb"><a class="tqbtn" href="#prayers" data-rule="utro"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="13" r="4"/><path d="M12 4v2M5.6 7.6l1.4 1.4M18.4 7.6 17 9M3 13h2M19 13h2M3 20h18"/></svg><span>Утренние молитвы</span></a><a class="tqbtn" href="#prayers" data-rule="vecher"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z"/></svg><span>Вечерние молитвы</span></a></div>
   <a class="card tcont" id="tCont" href="#bible"><span><small class="lbl">Продолжить чтение</small><b id="tContT">Библия</b><small id="tContS"></small></span><span class="lsgo" aria-hidden="true">›</span></a>
   <div class="card" id="sumCard">
@@ -552,6 +561,14 @@ addEventListener("DOMContentLoaded", () => {
   <div class="card">
     <p class="lbl">Вид</p>
     <button class="dn" id="dayNight" type="button"></button>
+  </div>
+  <div class="card" id="verCard">
+    <p class="lbl">Версия</p>
+    <p id="verT" style="margin:0">Лампада</p>
+    <div id="verApp" hidden>
+      <div class="row" style="margin-top:12px"><button class="btn" id="verChk" type="button">Проверить обновление</button><button class="btn pri" id="verGo" type="button" hidden>Обновить</button></div>
+      <p class="note" id="verMsg" aria-live="polite"></p>
+    </div>
   </div>
   <div class="card" id="setWid" hidden>
     <a class="lsent" href="#widgets"><span><b>Виджеты</b><small>Молитва, стих, слово святых отцов и календарь на главном экране телефона</small></span><span class="lsgo" aria-hidden="true">›</span></a>
@@ -1494,6 +1511,41 @@ $("vChannels").innerHTML = CH.map(c => '<li><a href="'+c.u+'">'+esc(c.n)+'</a>: 
 // Виджеты Android: превью трёх размеров с сегодняшними текстами (те же правила выбора, что в приложении)
 const APP = window.MolitvoslovApp;
 if (APP) { document.body.classList.add("app"); $("setWid").hidden = false; }
+// Обновление Android-приложения: номер последней версии берётся из apk/version.json на сайте (читает родной код, раз в 6 часов).
+// На сайте и на iPhone строки нет: там новая версия приходит сама; в Настройках показан номер версии сайта.
+{
+  const UK = "pravapp.upd", ud = () => { try { const o = JSON.parse(localStorage.getItem(UK) || "{}"); return o && typeof o == "object" ? o : {}; } catch (e) { return {}; } };
+  const us = o => { try { localStorage.setItem(UK, JSON.stringify(o)); } catch (e) {} };
+  const can = !!(APP && APP.checkUpdate && APP.versionCode), mine = can ? +APP.versionCode() || 0 : 0, myName = can && APP.versionName ? String(APP.versionName() || "") : "";
+  const good = j => j && Number.isInteger(j.versionCode) && j.versionCode > 0 && /^1\.0\.\d{1,5}$/.test(j.versionName || "");
+  let manual = false, tried = 0;
+  function updShow(){
+    const o = ud(), has = can && mine > 0 && +o.c > mine;
+    $("updCard").hidden = !has || +o.d == +o.c;
+    if (has) { $("updT").textContent = "Вышла новая версия " + o.n; $("updN").textContent = o.note || ""; $("updN").hidden = !o.note; }
+    $("verApp").hidden = !can; $("verGo").hidden = !has;
+    if (can) $("verT").textContent = "Установлена версия " + (myName || mine) + (has ? ". Есть новая: " + o.n : "");
+  }
+  window.lampadaUpd = (body, err) => {
+    let j = null; if (!err) { try { j = JSON.parse(body); } catch (e) { err = "bad"; } }
+    if (!err && !good(j)) err = "bad";
+    const o = ud();
+    if (!err) { o.t = Date.now(); o.c = j.versionCode; o.n = j.versionName; o.note = String(j.note || "").slice(0, 200); us(o); }
+    if (manual) $("verMsg").textContent = err == "net" ? "Нет интернета. Проверьте подключение и нажмите ещё раз." : err ? "Не удалось проверить. Попробуйте позже." : +o.c > mine ? "Есть новая версия " + o.n + "." : "У вас последняя версия.";
+    manual = false; updShow();
+  };
+  const updCheck = force => { if (!can) return; const o = ud(), now = Date.now();
+    if (!force && ((o.t && now - o.t < 6 * 3600e3) || now - tried < 15 * 60e3)) return;
+    tried = now; if (force) { manual = true; $("verMsg").textContent = "Проверяю…"; }
+    try { APP.checkUpdate(); } catch (e) { manual = false; } };
+  const go = () => { try { APP.openUpdate(); } catch (e) {} };
+  $("updGo").onclick = go; $("verGo").onclick = go;
+  $("updX").onclick = () => { const o = ud(); o.d = o.c; us(o); updShow(); };
+  $("verChk").onclick = () => updCheck(true);
+  updShow();
+  if (can) { setTimeout(() => updCheck(false), 3000); document.addEventListener("visibilitychange", () => { if (!document.hidden) updCheck(false); }); }
+  else if (!APP) fetch("apk/version.json", { cache: "no-store" }).then(r => r.ok ? r.json() : null).then(j => { if (good(j)) $("verT").textContent = "Версия " + j.versionName + ". На сайте и на iPhone новая версия приходит сама, когда открываете с интернетом."; }).catch(() => {});
+}
 function renderWidgets(){
   if (typeof WIDGET_TEXTS == "undefined") return;
   const W = WIDGET_TEXTS, ep = Math.round(Date.UTC(today.getFullYear(), today.getMonth(), today.getDate()) / DAY);

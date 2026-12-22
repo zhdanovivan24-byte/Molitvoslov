@@ -4,6 +4,7 @@ import android.app.Activity;
 import android.appwidget.AppWidgetManager;
 import android.content.ComponentName;
 import android.content.Intent;
+import android.content.pm.PackageInfo;
 import android.net.Uri;
 import android.os.Build;
 import android.os.Bundle;
@@ -16,12 +17,20 @@ import android.webkit.WebSettings;
 import android.webkit.WebView;
 import android.webkit.WebViewClient;
 import androidx.webkit.WebViewAssetLoader;
+import java.io.IOException;
+import java.io.InputStream;
+import java.net.HttpURLConnection;
+import java.net.URL;
+import org.json.JSONObject;
 
 /** Приложение «Лампада»: сайт из папки assets/www, работает без интернета. */
 public class MainActivity extends Activity {
   static final String HOST = "appassets.androidplatform.net";
   static final String START = "https://" + HOST + "/assets/www/index.html";
   static final String EXTRA_TAB = "tab";
+  /** Обновления: номер последней версии и сам APK лежат только на нашем сайте. */
+  static final String UPD_JSON = "https://zhdanovivan24-byte.github.io/Molitvoslov/apk/version.json";
+  static final String UPD_APK = "https://zhdanovivan24-byte.github.io/Molitvoslov/apk/molitvoslov.apk";
   WebView web;
 
   /** Мост для вкладки «Виджеты»: добавить виджет на главный экран, если телефон это умеет. */
@@ -40,6 +49,31 @@ public class MainActivity extends Activity {
     /** Цвет системных панелей под выбранный вид: день (кремовый) или ночь (тёмный). */
     @JavascriptInterface public void setNight(final boolean night) {
       runOnUiThread(() -> applyBars(night));
+    }
+    /** Номер установленной версии (растёт с каждым выпуском). */
+    @JavascriptInterface public int versionCode() {
+      try { PackageInfo p = getPackageManager().getPackageInfo(getPackageName(), 0); return Build.VERSION.SDK_INT >= 28 ? (int) p.getLongVersionCode() : p.versionCode; } catch (Exception e) { return 0; }
+    }
+    @JavascriptInterface public String versionName() {
+      try { return getPackageManager().getPackageInfo(getPackageName(), 0).versionName; } catch (Exception e) { return ""; }
+    }
+    /** Читает version.json с сайта в фоне (не из WebView: без ограничений CORS и без кэша) и отдаёт ответ странице. */
+    @JavascriptInterface public void checkUpdate() {
+      new Thread(() -> {
+        String body = null, err = null; HttpURLConnection c = null;
+        try {
+          c = (HttpURLConnection) new URL(UPD_JSON + "?t=" + (System.currentTimeMillis() / 60000)).openConnection();
+          c.setConnectTimeout(8000); c.setReadTimeout(8000); c.setUseCaches(false); c.setInstanceFollowRedirects(false);
+          if (c.getResponseCode() != 200) err = "bad";
+          else { InputStream in = c.getInputStream(); byte[] b = new byte[4096]; int n = 0, r; while (n < b.length && (r = in.read(b, n, b.length - n)) > 0) n += r; body = new String(b, 0, n, "UTF-8"); }
+        } catch (IOException e) { err = "net"; } catch (Exception e) { err = "bad"; } finally { if (c != null) c.disconnect(); }
+        final String js = "window.lampadaUpd&&lampadaUpd(" + (body == null ? "null" : JSONObject.quote(body)) + "," + (err == null ? "null" : JSONObject.quote(err)) + ")";
+        runOnUiThread(() -> { if (web != null) web.evaluateJavascript(js, null); });
+      }).start();
+    }
+    /** «Обновить»: APK скачивается браузером телефона только с нашего адреса; установку подтверждает человек. */
+    @JavascriptInterface public void openUpdate() {
+      runOnUiThread(() -> { try { startActivity(new Intent(Intent.ACTION_VIEW, Uri.parse(UPD_APK))); } catch (Exception e) { } });
     }
     @JavascriptInterface public boolean prayedToday() { return PrayerWidget.prayedToday(MainActivity.this, BaseWidget.today()); }
   }
