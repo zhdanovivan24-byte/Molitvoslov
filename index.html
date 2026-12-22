@@ -9,8 +9,8 @@
 <meta name="description" content="Лампада: православные молитвы, Библия в Синодальном переводе, планы чтения и православный календарь.">
 <meta name="author" content="Жданов Иван">
 <link rel="manifest" href="manifest.json">
-<link rel="icon" href="icon-192.png">
-<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="icon" href="icon-192.png?v=2">
+<link rel="apple-touch-icon" href="apple-touch-icon.png?v=2">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Лампада">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -264,6 +264,14 @@ html.night .lsfig .dimg,html:not(.night) .lsfig .nimg{display:none}
 .lstab{width:100%;border-collapse:collapse;margin:0 0 1em;font-size:.92em}.lstab th,.lstab td{text-align:left;vertical-align:top;padding:8px 6px;border-bottom:1px solid var(--line)}.lstab th{color:var(--acc)}.lstab td:first-child{font-weight:700;width:38%}
 .lsbtns{display:grid;gap:10px;margin-top:18px}.lsbtns .btn{width:100%;justify-content:center;display:inline-flex;align-items:center;text-decoration:none}
 body.lm main>.card{display:none}
+.icgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:12px}
+.icgrid a{display:block;text-decoration:none;color:var(--ink);border:1px solid var(--line);border-radius:16px;background:var(--card);overflow:hidden}
+.icgrid img{display:block;width:100%;aspect-ratio:3/4;object-fit:contain;background:var(--band)}
+.icgrid span{display:block;padding:8px 10px 10px;font-size:14px;line-height:1.3;font-weight:700}.icgrid .ok span::before{content:"✓ ";color:var(--ok-line)}
+.icap{text-align:center;margin:-6px 0 14px;font-size:13px;line-height:1.45}.icone img{display:block;width:min(360px,100%);height:auto;margin:0 auto 14px;border-radius:12px;border:1px solid var(--line)}
+.icday{display:flex;gap:14px;align-items:center;text-decoration:none;color:var(--ink)}.icday img{flex:none;width:84px;height:112px;object-fit:contain;background:var(--band);border-radius:10px;border:1px solid var(--line)}
+.icday b{display:block;font-family:"Cormorant Garamond","PT Serif",Georgia,serif;font-size:22px;line-height:1.15}.icday small{display:block;color:var(--mute);font-size:14px;margin-top:4px}
+body.im main>.card{display:none}
 </style>
 </head>
 <body>
@@ -342,6 +350,11 @@ body.lm main>.card{display:none}
     <div class="phead"><h2>Викторина по Евангелию</h2></div>
     <p class="note" id="qSum" style="margin:8px 0 14px"></p>
     <div class="row"><a class="btn pri" href="#quiz" id="qPlay">Играть</a></div>
+  </div>
+  <div class="card" id="icCard" hidden>
+    <p class="lbl">Икона дня</p>
+    <a class="icday" id="icDay" href="#icons"></a>
+    <p class="note" style="margin:12px 0 0"><a href="#icons">Все иконы и тест «Узнай икону»</a></p>
   </div>
   <div class="card" id="lsCard">
     <a class="lsent" href="#steps"><span><b>Первые шаги в храме</b><small id="lsSum">10 коротких уроков: храм, свечи, исповедь, причастие</small></span><span class="lsgo" aria-hidden="true">›</span></a>
@@ -425,6 +438,27 @@ body.lm main>.card{display:none}
     </div>
   </div>
 </section>
+<section id="icons" hidden>
+  <div id="icHome">
+    <div class="qzbar"><a class="qzback" href="#today" aria-label="Назад">‹</a><h2>Иконы</h2></div>
+    <div class="chips" id="icChips" style="margin:0 0 12px"></div>
+    <p class="note" id="icCount" style="margin:0 0 12px"></p>
+    <div class="icgrid" id="icGrid"></div>
+    <div class="lsbtns"><button class="btn pri" id="icQuizGo">Узнай икону</button></div>
+  </div>
+  <div id="icOne" hidden>
+    <div class="qzbar"><a class="qzback" href="#icons" aria-label="Ко всем иконам">‹</a><div class="qzhd"><small id="icOneG"></small><b id="icOneT"></b></div></div>
+    <div class="card icone"><div id="icBody" class="lstext"></div>
+      <div class="lsbtns" id="icPray"></div>
+      <div class="lsbtns"><button class="btn pri" id="icMark"></button><a class="btn" id="icNext" href="#icons"></a></div>
+    </div>
+  </div>
+  <div id="icQuiz" hidden>
+    <div class="qzbar"><a class="qzback" href="#icons" aria-label="Выйти из теста">✕</a><div class="qzhd"><b>Узнай икону</b><small id="icQN"></small></div></div>
+    <div class="card"><div class="icone"><img id="icQImg" alt="Икона для теста"></div><div class="qzfb" id="icQFb"></div><div class="qzopts" id="icQOpts"></div>
+      <div class="lsbtns"><button class="btn pri" id="icQNext" hidden>Дальше</button></div></div>
+  </div>
+</section>
 <section id="quiz" hidden>
   <div id="qzHome">
     <div class="qzbar"><a class="qzback" href="#today" aria-label="Назад">‹</a><h2>Викторина по Евангелию</h2></div>
@@ -481,6 +515,7 @@ body.lm main>.card{display:none}
     <li><b>Тропари и кондаки у икон</b> — Минеи (киевское издание 1893 года, переиздание Сретенского монастыря), Псалтирь следованная (1978 и 1993), набранные проектом Ponomar (<a href="https://github.com/slavonic/cu-md-sandbox">slavonic/cu-md-sandbox</a>); сверено с базой Ponomar (<a href="https://github.com/typiconman/ponomar">typiconman/ponomar</a>, GNU GPL v3), тропарь и кондак Ангелу Хранителю и кондак иконе «Всех скорбящих Радость» — также с molitvoslov.org.</li>
     <li><b>Молитвы у икон Пантелеимону, Петру и Февронии, Иоакиму и Анне, Сергию Радонежскому, Анастасии Узорешительнице и перед иконой «Всех скорбящих Радость»</b> — традиционные тексты по молитвослову «Азбуки веры» (<a href="https://azbyka.ru/molitvoslov/">azbyka.ru</a>); у каждой иконы указано, откуда молитва и что в редакции не сверено.</li>
     <li><b>Молитвы ко Причастию</b> (три канона, Последование, благодарственные молитвы), <b>молитвы на разные случаи</b>, <b>Псалтирь по кафизмам</b>, <b>Часы Пасхи</b> и <b>акафисты</b> Иисусу Сладчайшему, Пресвятой Богородице, великомученику Пантелеимону и преподобному Сергию Радонежскому — по молитвослову <a href="https://azbyka.ru/molitvoslov/">«Азбуки веры»</a>; под каждым текстом ссылка на его страницу. Молитва преподобного Амвросия Оптинского о детях — по изданию на predanie.ru.</li>
+    <li><b>Раздел «Иконы»</b> — изображения старинных икон с <a href="https://commons.wikimedia.org/">Wikimedia Commons</a>, уменьшенные для работы без интернета; автор или школа, время, место хранения, лицензия и ссылка на источник указаны под каждой иконой. Тексты карточек написаны своими словами по «Азбуке веры» и другим источникам, названным в карточке.</li>
     <li><b>Краткие жития</b> в «Святых дня» и у икон — написаны своими словами по «Азбуке веры» и сайту Православной Церкви Казахстана (<a href="https://pck.kz">pck.kz</a>); у каждого жития ссылка для сверки.</li>
     <li><b>Неканонические книги Ветхого Завета</b> (2-я и 3-я Ездры, Товит, Иудифь, Премудрость Соломона, Сирах, Послание Иеремии, Варух, 1–3-я Маккавейские) — Синодальный перевод по изданию Российского библейского общества 1995 года, цифровой текст открытого проекта <a href="https://github.com/onlydotbible/rst">onlydotbible/rst</a> (проект указывает общественное достояние).</li>
     <li><b>Молитвы старинными буквами</b> — тексты проекта Ponomar (<a href="https://github.com/slavonic/cu-md-sandbox">slavonic/cu-md-sandbox</a>); шрифт Ponomar Unicode, лицензия <a href="fonts/OFL.txt">SIL OFL 1.1</a>.</li>
@@ -912,6 +947,7 @@ function renderGroup(){
   $("ruleOpt").hidden = !isRule;
   $("ruleOpt").innerHTML = isRule ? '<div class="chips" style="margin:0 0 8px">'+[["short","Краткое"],["full","Полное"]].map(([k,t])=>'<button class="chip sm" data-rm="'+k+'" aria-pressed="'+(ruleMode==k)+'">'+t+'</button>').join("")+'</div>'
     + (ruleMode == "full" ? '<div class="chips" style="margin:0">'+[["m","Мужская форма"],["f","Женская форма"]].map(([k,t])=>'<button class="chip sm" data-rf="'+k+'" aria-pressed="'+(ruleForm==k)+'">'+t+'</button>').join("")+'</div>' : '') : '';
+  if (grp == "ikony") { $("ruleOpt").hidden = false; $("ruleOpt").innerHTML = '<a class="btn" href="#icons" style="margin:0 0 8px">Изучать иконы и тест «Узнай икону»</a>'; }
   if (grp == "akafisty" && !AKA) loadData("akathists").then(d => { AKA = d; keepOpen(renderGroup); }).catch(() => {});
   if (isRule && ruleMode == "full") {
     if (!RULES) { $("gList").innerHTML = '<li style="padding:16px 20px">Загружаю…</li>'; loadData("rules").then(d => { RULES = d; renderGroup(); }).catch(() => { $("gList").innerHTML = '<li style="padding:16px 20px">Не удалось открыть полное правило.</li>'; }); return; }
@@ -1206,16 +1242,84 @@ function showSteps(n){
 }
 $("lsMark").onclick = () => { const n = lsS.c; if (!n) return; const i = lsS.r.indexOf(n); if (i < 0) lsS.r.push(n); else lsS.r.splice(i, 1); lsS.r.sort((a, b) => a - b); lsSave(); lsSum(); showSteps(n); };
 $("lsLinks").onclick = e => { const b = e.target.closest("[data-lk]"); if (!b) return; const a = LS_LINKS[lsS.c][+b.dataset.lk]; goPray(a[0], a[1], a[2]); };
+// Иконы: карточки с картинками (без картинки карточку не показываем), «изучено», «Икона дня», тест «Узнай икону»
+let ICN = null, icS = { s: [], best: 0 }, icGrp = "", icQ = null;
+try { const o = JSON.parse(localStorage.getItem("pravapp.icons") || "{}"); if (o && Array.isArray(o.s)) icS = { s: o.s.filter(x => typeof x == "string"), best: +o.best || 0 }; } catch (e) {}
+const icSave = () => { try { localStorage.setItem("pravapp.icons", JSON.stringify(icS)); } catch (e) {} };
+const icShown = () => ICN ? ICN.items.filter(x => x.img) : [];
+// Даты: "MM-DD" — каждый год; "P+N" — от Пасхи; "YYYY-MM-DD" — один раз; "S<MM-DD" — воскресенье перед этим числом
+const icDate = (d, y) => { if (d[0] == "P") return add(pascha(y), +d.slice(1)); if (d[0] == "S") { const t = icDate(d.slice(2), y); return add(t, -(t.getDay() || 7)); } if (/^\d{4}-/.test(d)) return new Date(d + "T12:00:00"); const [m, dd] = d.split("-").map(Number); return new Date(y, m - 1, dd, 12); };
+const icToday = x => x.d.filter(([d]) => same(icDate(d, today.getFullYear()), today));
+const icHit = x => x.d.findIndex(([d]) => same(icDate(d, today.getFullYear()), today));
+function icDay(){
+  const L = icShown(); if (!L.length) { $("icCard").hidden = true; return; }
+  // сначала икона, чей главный праздник сегодня (первая дата карточки), затем остальные совпадения
+  const H = L.filter(x => icHit(x) >= 0).sort((a, b) => icHit(a) - icHit(b) || a.n - b.n), hit = H[0], x = hit || L[doy % L.length], why = hit ? hit.d[icHit(hit)][1] : "";
+  $("icCard").hidden = false;
+  $("icDay").href = "#icons-" + x.n;
+  $("icDay").innerHTML = '<img src="'+x.img+'" alt="" loading="lazy"><span><b>'+esc(x.t)+'</b><small>'+esc(why ? "Сегодня: " + why : x.who)+'</small></span>';
+}
+const icPrayName = id => id == "akathist_sergius" ? "Акафист преподобному Сергию" : id == "p_pasch" ? (GROUPS.some(g => g.id == "p_pasch") ? "Часы Пасхи" : "") : (typeof P != "undefined" && P[id] ? P[id].t : "");
+function showIcons(n, quiz){
+  const go = () => {
+    const L = icShown(), x = L.find(i => i.n == n);
+    $("icHome").hidden = !!x || quiz; $("icOne").hidden = !x; $("icQuiz").hidden = !quiz;
+    if (quiz) return icQStart();
+    if (!x) {
+      const G = ICN.groups.filter(([g]) => L.some(i => i.g == g));
+      if (icGrp && !G.some(([g]) => g == icGrp)) icGrp = "";
+      $("icChips").innerHTML = '<button class="chip sm" data-ig="" aria-pressed="'+(!icGrp)+'">Все</button>' + G.map(([g, t]) => '<button class="chip sm" data-ig="'+g+'" aria-pressed="'+(icGrp == g)+'">'+esc(t)+'</button>').join("");
+      const V = L.filter(i => !icGrp || i.g == icGrp);
+      $("icCount").textContent = "Изучено " + L.filter(i => icS.s.includes(i.id)).length + " из " + L.length;
+      $("icGrid").innerHTML = V.map(i => '<a href="#icons-'+i.n+'" class="'+(icS.s.includes(i.id) ? "ok" : "")+'"><img src="'+i.img+'" alt="'+esc(i.t)+'" loading="lazy"><span>'+esc(i.t)+'</span></a>').join("");
+      $("icQuizGo").disabled = L.length < 4; return;
+    }
+    $("icOneG").textContent = (ICN.groups.find(([g]) => g == x.g) || ["", ""])[1]; $("icOneT").textContent = x.t;
+    const D = x.d.map(([d, l]) => { const t = icDate(d, today.getFullYear()); return '<li>'+(d[0] == "P" || d[0] == "S" ? "в " + today.getFullYear() + " году " : "")+t.getDate()+" "+MON[t.getMonth()]+" — "+esc(l)+'</li>'; }).join("");
+    const C = x.cap, licA = (t, u) => u ? '<a href="'+esc(u)+'">'+esc(t)+'</a>' : esc(t);
+    $("icBody").innerHTML = '<img src="'+x.img+'" alt="'+esc(x.t)+'">'
+      + (C ? '<p class="note icap">'+esc(C.by)+'. '+esc(C.age)+'. '+esc(C.at)+'.<br>Лицензия: '+licA(C.lic, C.licUrl)+'. Размер уменьшен. <a href="'+esc(C.src)+'">Источник: Wikimedia Commons</a></p>'
+        : x.ik && ICONS[x.ik] ? '<p class="note icap">'+esc(ICONS[x.ik].cap)+' '+esc(ICONS[x.ik].lic)+'. <a href="'+ICONS[x.ik].src+'">Источник: Wikimedia Commons</a></p>' : '')
+      + '<h4>Кто на иконе</h4><p>'+esc(x.who)+'</p><h4>Как узнать</h4><p>'+esc(x.look)+'</p><h4>История</h4><p>'+esc(x.hist)+'</p>'
+      + '<h4>Дни памяти</h4>' + (D ? '<ul>'+D+'</ul>' : '<p>Особого дня празднования нет.</p>')
+      + '<p class="note">Источник: ' + x.src.map(u => '<a href="'+esc(u)+'">'+(/azbyka\.(ru|org)$/.test(new URL(u).hostname) ? "«Азбука веры»" : esc(new URL(u).hostname))+'</a>').join(", ") + '. Текст карточки написан своими словами.</p>';
+    const pr = x.pray.filter(id => icPrayName(id));
+    $("icPray").innerHTML = pr.length ? pr.map((id, k) => '<button class="btn" data-ip="'+k+'">'+esc(icPrayName(id))+'</button>').join("") : "";
+    $("icPray").dataset.ids = pr.join(",");
+    const ok = icS.s.includes(x.id); $("icMark").textContent = ok ? "✓ Изучено" : "Отметить как изученную"; $("icMark").setAttribute("aria-pressed", ok); $("icMark").dataset.id = x.id;
+    const k = L.indexOf(x), nx = L[k + 1]; $("icNext").href = nx ? "#icons-" + nx.n : "#icons"; $("icNext").textContent = nx ? "Следующая: " + nx.t : "Ко всем иконам";
+  };
+  if (ICN) go(); else loadData("icons").then(d => { ICN = d; icDay(); if (!$("icons").hidden) go(); }).catch(() => { $("icGrid").innerHTML = '<p class="note">Не удалось загрузить иконы.</p>'; });
+}
+$("icChips").onclick = e => { const b = e.target.closest("[data-ig]"); if (b) { icGrp = b.dataset.ig; showIcons(0); } };
+$("icMark").onclick = () => { const id = $("icMark").dataset.id, i = icS.s.indexOf(id); if (i < 0) icS.s.push(id); else icS.s.splice(i, 1); icSave(); showIcons(+location.hash.split("-")[1]); };
+$("icPray").onclick = e => { const b = e.target.closest("[data-ip]"); if (!b) return; const id = $("icPray").dataset.ids.split(",")[+b.dataset.ip];
+  if (id == "p_pasch") goPray("p_pasch", "", ""); else if (/^n_/.test(id)) goPray("ikony", "", P[id].t); else if (/^akafist_|^tropar_/.test(id)) goPray("akafisty", "", P[id].t); else if (id == "akathist_sergius") goPray("akafisty", "", "Акафист преподобному Сергию"); else goPray(/^angel_/.test(id) ? (id == "angel_utro" ? "utro" : "vecher") : "osnovnye", "", P[id].t); };
+$("icQuizGo").onclick = () => { location.hash = "#icons-test"; };
+function icQStart(){ const L = icShown().slice(); for (let i = L.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [L[i], L[j]] = [L[j], L[i]]; } icQ = { L: L.slice(0, Math.min(5, L.length)), i: 0, ok: 0 }; icQShow(); }
+function icQShow(){
+  const Q = icQ, x = Q.L[Q.i], all = icShown();
+  if (!x) { $("icQN").textContent = ""; $("icQImg").hidden = true; $("icQOpts").innerHTML = ""; $("icQFb").className = "qzfb ok"; $("icQFb").textContent = "Верно " + Q.ok + " из " + Q.L.length + "."; icS.best = Math.max(icS.best, Q.ok); icSave(); $("icQNext").hidden = false; $("icQNext").textContent = "Ещё раз"; return; }
+  $("icQImg").hidden = false; $("icQImg").src = x.img; $("icQN").textContent = "Икона " + (Q.i + 1) + " из " + Q.L.length; $("icQFb").textContent = ""; $("icQFb").className = "qzfb"; $("icQNext").hidden = true; $("icQNext").textContent = "Дальше";
+  const others = all.filter(i => i != x).sort(() => Math.random() - .5).slice(0, 3), opts = others.concat([x]).sort(() => Math.random() - .5);
+  $("icQOpts").innerHTML = opts.map((o, k) => '<button data-qo="'+o.n+'"><span class="qzl">'+QLET[k]+'</span><span class="qzt">'+esc(o.t)+'</span><span class="qzi"></span></button>').join("");
+}
+$("icQOpts").onclick = e => { const b = e.target.closest("[data-qo]"); if (!b || !icQ || $("icQOpts").dataset.done == "1") return; const x = icQ.L[icQ.i], ok = +b.dataset.qo == x.n;
+  $("icQOpts").querySelectorAll("button").forEach(o => { if (+o.dataset.qo == x.n) o.classList.add("ok"); else if (o == b) o.classList.add("bad"); else o.classList.add("dim"); o.disabled = true; });
+  if (ok) icQ.ok++; $("icQFb").className = "qzfb " + (ok ? "ok" : "bad"); $("icQFb").textContent = ok ? "Верно" : "Это " + x.t; $("icQNext").hidden = false; };
+$("icQNext").onclick = () => { if (!icQ || icQ.i >= icQ.L.length) return icQStart(); icQ.i++; icQShow(); };
+loadData("icons").then(d => { ICN = d; icDay(); }).catch(() => {});
 // Разделы
 function route(){
-  const T = ["today","prayers","bible","plan","quiz","steps"].concat(APP ? ["widgets"] : []); // «Видео» пока скрыто из меню
-  const h = location.hash.slice(1), lsm = /^steps-(\d+)$/.exec(h);
-  const t = lsm ? "steps" : T.includes(h) ? h : "today";
-  for (const s of ["today","prayers","bible","plan","video","widgets","quiz","steps"]) $(s).hidden = s != t;
+  const T = ["today","prayers","bible","plan","quiz","steps","icons"].concat(APP ? ["widgets"] : []); // «Видео» пока скрыто из меню
+  const h = location.hash.slice(1), lsm = /^steps-(\d+)$/.exec(h), icm = /^icons-(\d+|test)$/.exec(h);
+  const t = lsm ? "steps" : icm ? "icons" : T.includes(h) ? h : "today";
+  for (const s of ["today","prayers","bible","plan","video","widgets","quiz","steps","icons"]) $(s).hidden = s != t;
+  document.body.classList.toggle("im", t == "icons"); if (t == "icons") showIcons(icm && icm[1] != "test" ? +icm[1] : 0, icm && icm[1] == "test");
   document.body.classList.toggle("qm", t == "quiz"); if (t == "quiz") qzHome();
   document.body.classList.toggle("lm", t == "steps"); if (t == "steps") showSteps(lsm ? +lsm[1] : 0);
   $("wCard").hidden = t != "today";
-  document.querySelectorAll("nav.tabs a").forEach(a => { if (a.dataset.t == (t == "quiz" || t == "steps" ? "today" : t)) a.setAttribute("aria-current","page"); else a.removeAttribute("aria-current"); });
+  document.querySelectorAll("nav.tabs a").forEach(a => { if (a.dataset.t == (t == "quiz" || t == "steps" || t == "icons" ? "today" : t)) a.setAttribute("aria-current","page"); else a.removeAttribute("aria-current"); });
   if (t == "widgets") renderWidgets();
   if (t == "bible") showBible(st.pos && st.pos.b != null ? undefined : "list");
 }
