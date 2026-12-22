@@ -264,7 +264,7 @@ html.night .lsfig .dimg,html:not(.night) .lsfig .nimg{display:none}
 .lstab{width:100%;border-collapse:collapse;margin:0 0 1em;font-size:.92em}.lstab th,.lstab td{text-align:left;vertical-align:top;padding:8px 6px;border-bottom:1px solid var(--line)}.lstab th{color:var(--acc)}.lstab td:first-child{font-weight:700;width:38%}
 .lsbtns{display:grid;gap:10px;margin-top:18px}.lsbtns .btn{width:100%;justify-content:center;display:inline-flex;align-items:center;text-decoration:none}
 body.lm main>.card{display:none}
-.icgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:12px}
+.icgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(120px,1fr));gap:12px}
 .icgrid a{display:block;text-decoration:none;color:var(--ink);border:1px solid var(--line);border-radius:16px;background:var(--card);overflow:hidden}
 .icgrid img{display:block;width:100%;aspect-ratio:3/4;object-fit:contain;background:var(--band)}
 .icgrid span{display:block;padding:8px 10px 10px;font-size:14px;line-height:1.3;font-weight:700}.icgrid .ok span::before{content:"✓ ";color:var(--ok-line)}
@@ -469,7 +469,7 @@ body.im main>.card,body.tm main>.card,body.sm main>.card{display:none}
 <section id="sprosit" hidden>
   <div id="spHome">
     <div class="qzbar"><a class="qzback" href="#today" aria-label="Назад">‹</a><h2>Спросить</h2></div>
-    <input type="search" id="spFind" class="spfind" placeholder="Найти вопрос: исповедь, пост, крёстный…" aria-label="Поиск по вопросам">
+    <input type="search" id="spFind" class="spfind" placeholder="Найти вопрос: исповедь, пост…" aria-label="Поиск по вопросам">
     <div class="chips" id="spChips" style="margin:10px 0 12px"></div>
     <ol class="splist" id="spList"></ol>
     <p class="note" id="spNone" hidden>Такого вопроса пока нет. Попробуйте другое слово или спросите священника.</p>
@@ -708,7 +708,7 @@ function movable(y){
   const P = pascha(y), o = [
     [-77,"Неделя о Закхее"],[-70,"Неделя о мытаре и фарисее"],[-63,"Неделя о блудном сыне"],[-57,"Вселенская родительская (мясопустная) суббота"],
     [-56,"Неделя о Страшном Суде"],[-42,"Неделя Торжества Православия"],[-35,"Неделя свт. Григория Паламы"],[-28,"Неделя Крестопоклонная"],
-    [-21,"Неделя прп. Иоанна Лествичника"],[-14,"Неделя прп. Марии Египетской"],[-8,"Лазарева суббота"],[-3,"Великий Четверг"],[-2,"Великая Пятница"],[-1,"Великая Суббота"],
+    [-21,"Неделя прп. Иоанна Лествичника"],[-14,"Неделя прп. Марии Египетской"],[-8,"Лазарева суббота"],[-6,"Великий Понедельник"],[-5,"Великий Вторник"],[-4,"Великая Среда"],[-3,"Великий Четверг"],[-2,"Великая Пятница"],[-1,"Великая Суббота"],
     [7,"Антипасха. Неделя апостола Фомы"],[9,"Радоница"],[14,"Неделя жен-мироносиц"],[21,"Неделя о расслабленном"],[24,"Преполовение Пятидесятницы"],
     [28,"Неделя о самаряныне"],[35,"Неделя о слепом"],[42,"Неделя святых отцов I Вселенского Собора"],[48,"Троицкая родительская суббота"],
     [50,"День Святого Духа"],[56,"Неделя всех святых"],[63,"Неделя всех святых, в земле Русской просиявших"]
@@ -720,6 +720,9 @@ function movable(y){
   { let x = md(11, 7, y); while (x.getDay() != 6) x = add(x, -1); add2(x, "Дмитриевская родительская суббота"); }
   return o;
 }
+// Шапка: если в этот день нет большого праздника, называем день по церковному году (Великая Пятница, Неделя Торжества Православия, родительская суббота)
+{ const t = $("feast").textContent, w = WD[today.getDay()];
+  if (t == "Воскресный день" || t == w[0].toUpperCase() + w.slice(1)) { const m = movable(today.getFullYear()).find(x => same(x.d, today)); if (m) $("feast").textContent = m.n; } }
 const pad = n => String(n).padStart(2, "0");
 function dayInfo(d){
   const y = d.getFullYear(), list = [];
