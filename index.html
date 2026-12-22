@@ -271,7 +271,10 @@ body.lm main>.card{display:none}
 .ictk{line-height:1.6}.lstext p.rub{color:var(--red);font-style:italic;font-size:.9em;margin:.6em 0 .2em}.icap{text-align:center;margin:-6px 0 14px;font-size:13px;line-height:1.45}.icone img{display:block;width:min(360px,100%);height:auto;margin:0 auto 14px;border-radius:12px;border:1px solid var(--line)}
 .icday{display:flex;gap:14px;align-items:center;text-decoration:none;color:var(--ink)}.icday img{flex:none;width:84px;height:112px;object-fit:contain;background:var(--band);border-radius:10px;border:1px solid var(--line)}
 .icday b{display:block;font-family:"Cormorant Garamond","PT Serif",Georgia,serif;font-size:22px;line-height:1.15}.icday small{display:block;color:var(--mute);font-size:14px;margin-top:4px}
-body.im main>.card,body.tm main>.card{display:none}
+body.im main>.card,body.tm main>.card,body.sm main>.card{display:none}
+.spfind{width:100%;box-sizing:border-box;padding:12px 14px;border:1px solid var(--line);border-radius:12px;background:var(--card);color:var(--ink);font:inherit}
+.splist{list-style:none;padding:0;margin:0;display:grid;gap:8px}.splist a{display:block;padding:11px 14px;border:1px solid var(--line);border-radius:12px;background:var(--card);color:var(--ink);text-decoration:none;line-height:1.35}.splist small{display:block;color:var(--mute);font-size:.8em;margin-top:2px}
+.spsrc{font-size:.85em}.spn{color:var(--acc)}
 .tmgrp{margin:0 0 18px}.tmgrp h3{font-family:"Cormorant Garamond","PT Serif",Georgia,serif;font-size:22px;margin:0 0 8px}
 .tmlist{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:10px}.tmlist a{display:block;padding:12px 14px;border:1px solid var(--line);border-radius:14px;background:var(--card);color:var(--ink);text-decoration:none;font-weight:700;line-height:1.3}
 .tmv{margin:0 0 1em}.tmv b{display:block;color:var(--acc);font-family:"PT Sans",sans-serif;font-size:.8em;letter-spacing:.02em;margin:0 0 2px}
@@ -363,6 +366,9 @@ body.im main>.card,body.tm main>.card{display:none}
   </div>
   <div class="card" id="tmCard">
     <a class="lsent" href="#temy"><span><b>Слово Божие на всякий случай</b><small>Гнев, уныние, страх, болезнь, утрата: стихи и молитвы</small></span><span class="lsgo" aria-hidden="true">›</span></a>
+  </div>
+  <div class="card" id="spCard">
+    <a class="lsent" href="#sprosit"><span><b>Спросить</b><small>50 вопросов о вере, храме, молитве и жизни: короткие ответы</small></span><span class="lsgo" aria-hidden="true">›</span></a>
   </div>
   <div class="card" id="lsCard">
     <a class="lsent" href="#steps"><span><b>Первые шаги в храме</b><small id="lsSum">10 коротких уроков: храм, свечи, исповедь, причастие</small></span><span class="lsgo" aria-hidden="true">›</span></a>
@@ -460,6 +466,24 @@ body.im main>.card,body.tm main>.card{display:none}
     </div>
   </div>
 </section>
+<section id="sprosit" hidden>
+  <div id="spHome">
+    <div class="qzbar"><a class="qzback" href="#today" aria-label="Назад">‹</a><h2>Спросить</h2></div>
+    <input type="search" id="spFind" class="spfind" placeholder="Найти вопрос: исповедь, пост, крёстный…" aria-label="Поиск по вопросам">
+    <div class="chips" id="spChips" style="margin:10px 0 12px"></div>
+    <ol class="splist" id="spList"></ol>
+    <p class="note" id="spNone" hidden>Такого вопроса пока нет. Попробуйте другое слово или спросите священника.</p>
+    <p class="note" style="margin-top:16px">Ответы составлены по указанным источникам. За советом о своей жизни обращайтесь к священнику.</p>
+  </div>
+  <div id="spOne" hidden>
+    <div class="qzbar"><a class="qzback" href="#sprosit" aria-label="Ко всем вопросам">‹</a><div class="qzhd"><small id="spOneG"></small><b id="spOneT"></b></div></div>
+    <div class="card"><div id="spBody" class="lstext"></div>
+      <div class="lsbtns" id="spLinks"></div>
+      <div class="lsbtns"><a class="btn" id="spNext" href="#sprosit"></a></div>
+      <p class="note" style="margin-top:14px">Ответы составлены по указанным источникам. За советом о своей жизни обращайтесь к священнику.</p>
+    </div>
+  </div>
+</section>
 <section id="icons" hidden>
   <div id="icHome">
     <div class="qzbar"><a class="qzback" href="#today" aria-label="Назад">‹</a><h2>Иконы</h2></div>
@@ -537,6 +561,7 @@ body.im main>.card,body.tm main>.card{display:none}
     <li><b>Тропари и кондаки у икон</b> — Минеи (киевское издание 1893 года, переиздание Сретенского монастыря), Псалтирь следованная (1978 и 1993), набранные проектом Ponomar (<a href="https://github.com/slavonic/cu-md-sandbox">slavonic/cu-md-sandbox</a>); сверено с базой Ponomar (<a href="https://github.com/typiconman/ponomar">typiconman/ponomar</a>, GNU GPL v3), тропарь и кондак Ангелу Хранителю и кондак иконе «Всех скорбящих Радость» — также с molitvoslov.org.</li>
     <li><b>Молитвы у икон Пантелеимону, Петру и Февронии, Иоакиму и Анне, Сергию Радонежскому, Анастасии Узорешительнице и перед иконой «Всех скорбящих Радость»</b> — традиционные тексты по молитвослову «Азбуки веры» (<a href="https://azbyka.ru/molitvoslov/">azbyka.ru</a>); у каждой иконы указано, откуда молитва и что в редакции не сверено.</li>
     <li><b>Молитвы ко Причастию</b> (три канона, Последование, благодарственные молитвы), <b>молитвы на разные случаи</b>, <b>Псалтирь по кафизмам</b>, <b>Часы Пасхи</b> и <b>акафисты</b> Иисусу Сладчайшему, Пресвятой Богородице, великомученику Пантелеимону и преподобному Сергию Радонежскому — по молитвослову <a href="https://azbyka.ru/molitvoslov/">«Азбуки веры»</a>; под каждым текстом ссылка на его страницу. Молитва преподобного Амвросия Оптинского о детях — по изданию на predanie.ru.</li>
+    <li><b>Раздел «Спросить»</b> — 50 ответов, написанных своими словами по страницам «Азбуки веры», журнала «Фома» и официальных документов Русской Православной Церкви; под каждым ответом источник со ссылкой. Священник ответы пока не проверял.</li>
     <li><b>Раздел «Темы»</b> — стихи по Синодальному переводу; слова святых отцов — раздел «Святоотеческое наследие» «Азбуки веры», под каждой цитатой автор, книга, место и ссылка.</li>
     <li><b>«Ещё молитвы»</b> (молитва святого Ефрема Сирина, молитва Оптинских старцев на начало дня, тропарь и кондак о умножении любви, благодарственная молитва святого праведного Иоанна Кронштадтского) — молитвослов «Азбуки веры», ссылка под каждым текстом.</li>
     <li><b>Памятка к исповеди и Причастию в уроках 4 и 6</b> — «Никольский Благовест», <a href="https://nikolski.kz/prikhozhaninu.html">www.nikolski.kz</a>, Никольский собор г. Алматы; это порядок одного собора.</li>
@@ -1348,7 +1373,7 @@ const tmGroupOf = id => { const G = GROUPS.filter(g => g.ids && g.ids.includes(i
 const tmPrayName = s => { if (s[0] == "@") { const [g, sec] = s.slice(1).split(":"), G = GROUPS.find(x => x.id == g); return G ? (sec || G.t) : ""; } return typeof P != "undefined" && P[s] && tmGroupOf(s) ? P[s].t : ""; };
 const tmPrayGo = s => { if (s[0] == "@") { const [g, sec] = s.slice(1).split(":");
     if (g == "p_occ" && window.pkOcc) return loadData("pack-occasions").then(d => { const it = d.items.find(i => i.t == sec); if (it) pkOcc(it.c); goPray(g, "", sec); }).catch(() => goPray(g, "", sec));
-    return goPray(g, g == "utro" || g == "vecher" ? "full" : "", sec || ""); }
+    return goPray(g, (g == "utro" || g == "vecher") && sec ? "full" : "", sec || ""); }
   const g = tmGroupOf(s); goPray(g, g == "utro" || g == "vecher" ? "short" : "", P[s].t); };
 function showTemy(id){
   const go = () => {
@@ -1371,18 +1396,46 @@ function showTemy(id){
   if (!need.length) go(); else Promise.all(need).then(() => { if (!$("temy").hidden) go(); }).catch(() => { $("tmList").innerHTML = '<p class="note">Не удалось загрузить темы.</p>'; });
 }
 $("tmPray").onclick = e => { const b = e.target.closest("[data-tp]"); if (b) tmPrayGo(JSON.parse($("tmPray").dataset.ids)[+b.dataset.tp]); };
+// «Спросить»: готовые ответы (data/sprosit.json), поиск по вопросам и ответам, переходы внутри приложения
+let SPR = null, spGrp = "";
+const spNorm = t => t.toLowerCase().replace(/ё/g, "е").replace(/\u0301/g, "");
+function spRender(){
+  const f = spNorm($("spFind").value.trim()), W = f.split(/\s+/).filter(Boolean).map(w => w.length > 5 ? w.slice(0, -2) : w); // грубая основа слова: «исповедь» найдёт и «исповеди»
+  $("spChips").innerHTML = '<button class="chip sm" data-sg="" aria-pressed="'+(!spGrp)+'">Все</button>' + SPR.groups.map(([g, t]) => '<button class="chip sm" data-sg="'+g+'" aria-pressed="'+(spGrp == g)+'">'+esc(t)+'</button>').join("");
+  const L = SPR.items.filter(i => (!spGrp || i.g == spGrp) && W.every(w => spNorm(i.q + " " + i.a.join(" ")).includes(w)));
+  $("spList").innerHTML = L.map(i => '<li><a href="#sprosit-'+i.n+'"><b class="spn">'+i.n+'.</b> '+esc(i.q)+'<small>'+esc((SPR.groups.find(([g]) => g == i.g) || ["", ""])[1])+'</small></a></li>').join("");
+  $("spNone").hidden = L.length > 0;
+}
+function showSprosit(n){
+  const go = () => {
+    const x = SPR.items.find(i => i.n == n); $("spHome").hidden = !!x; $("spOne").hidden = !x;
+    if (!x) return spRender();
+    $("spOneG").textContent = (SPR.groups.find(([g]) => g == x.g) || ["", ""])[1]; $("spOneT").textContent = x.n + ". " + x.q;
+    $("spBody").innerHTML = x.a.map(p => '<p>'+esc(p)+'</p>').join("") + x.w.map(w => '<p class="tmhelp">'+esc(w)+'</p>').join("")
+      + '<p class="note spsrc">Источник: ' + x.s.map(s => esc(s.a)+', <a href="'+esc(s.u)+'">«'+esc(s.t)+'»</a>').join("; ") + '. Ответ написан своими словами по этим страницам.</p>';
+    const L = x.l.filter(([, h]) => !/^pray:/.test(h) || tmPrayName(h.slice(5)));
+    $("spLinks").innerHTML = L.length ? '<p class="lbl" style="width:100%;margin:0">В приложении</p>' + L.map(([t, h], k) => /^pray:/.test(h) ? '<button class="btn" data-sp="'+k+'">'+esc(t)+'</button>' : '<a class="btn" href="'+esc(h)+'">'+esc(t)+'</a>').join("") : "";
+    $("spLinks").hidden = !L.length; $("spLinks").dataset.l = JSON.stringify(L);
+    const I = SPR.items, k = I.indexOf(x), nx = I[k + 1]; $("spNext").href = nx ? "#sprosit-" + nx.n : "#sprosit"; $("spNext").textContent = nx ? "Следующий вопрос" : "Ко всем вопросам";
+  };
+  if (SPR) go(); else loadData("sprosit").then(d => { SPR = d; if (!$("sprosit").hidden) go(); }).catch(() => { $("spList").innerHTML = '<li class="note">Не удалось загрузить вопросы.</li>'; });
+}
+$("spFind").addEventListener("input", () => SPR && spRender());
+$("spChips").onclick = e => { const b = e.target.closest("[data-sg]"); if (b) { spGrp = b.dataset.sg; spRender(); } };
+$("spLinks").onclick = e => { const b = e.target.closest("[data-sp]"); if (b) tmPrayGo(JSON.parse($("spLinks").dataset.l)[+b.dataset.sp][1].slice(5)); };
 // Разделы
 function route(){
-  const T = ["today","prayers","bible","plan","quiz","steps","icons","temy"].concat(APP ? ["widgets"] : []); // «Видео» пока скрыто из меню
-  const h = location.hash.slice(1), lsm = /^steps-(\d+)$/.exec(h), icm = /^icons-(\d+|test)$/.exec(h), tmm = /^temy-([a-z]+)$/.exec(h);
-  const t = lsm ? "steps" : icm ? "icons" : tmm ? "temy" : T.includes(h) ? h : "today";
-  for (const s of ["today","prayers","bible","plan","video","widgets","quiz","steps","icons","temy"]) $(s).hidden = s != t;
+  const T = ["today","prayers","bible","plan","quiz","steps","icons","temy","sprosit"].concat(APP ? ["widgets"] : []); // «Видео» пока скрыто из меню
+  const h = location.hash.slice(1), lsm = /^steps-(\d+)$/.exec(h), icm = /^icons-(\d+|test)$/.exec(h), tmm = /^temy-([a-z]+)$/.exec(h), spm = /^sprosit-(\d+)$/.exec(h);
+  const t = lsm ? "steps" : icm ? "icons" : tmm ? "temy" : spm ? "sprosit" : T.includes(h) ? h : "today";
+  for (const s of ["today","prayers","bible","plan","video","widgets","quiz","steps","icons","temy","sprosit"]) $(s).hidden = s != t;
+  document.body.classList.toggle("sm", t == "sprosit"); if (t == "sprosit") showSprosit(spm ? +spm[1] : 0);
   document.body.classList.toggle("tm", t == "temy"); if (t == "temy") showTemy(tmm ? tmm[1] : "");
   document.body.classList.toggle("im", t == "icons"); if (t == "icons") showIcons(icm && icm[1] != "test" ? +icm[1] : 0, icm && icm[1] == "test");
   document.body.classList.toggle("qm", t == "quiz"); if (t == "quiz") qzHome();
   document.body.classList.toggle("lm", t == "steps"); if (t == "steps") showSteps(lsm ? +lsm[1] : 0);
   $("wCard").hidden = t != "today";
-  document.querySelectorAll("nav.tabs a").forEach(a => { if (a.dataset.t == (t == "quiz" || t == "steps" || t == "icons" || t == "temy" ? "today" : t)) a.setAttribute("aria-current","page"); else a.removeAttribute("aria-current"); });
+  document.querySelectorAll("nav.tabs a").forEach(a => { if (a.dataset.t == (t == "quiz" || t == "steps" || t == "icons" || t == "temy" || t == "sprosit" ? "today" : t)) a.setAttribute("aria-current","page"); else a.removeAttribute("aria-current"); });
   if (t == "widgets") renderWidgets();
   if (t == "bible") showBible(st.pos && st.pos.b != null ? undefined : "list");
 }
