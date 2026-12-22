@@ -1573,7 +1573,15 @@ function route(){
   document.head.appendChild(st);
   if (PACKS.length) renderGroup();
 }
-addEventListener("hashchange", () => { route(); scrollTo(0,0); });
+// «Назад» возвращает страницу, с которой пришли (список вопросов, тем, икон, уроков или главную), на то же место, а не в начало
+const SCR = {}, FROM = {}; let prevHash = null;
+addEventListener("hashchange", e => { const o = (e.oldURL || "").split("#")[1] || "today", n = location.hash.slice(1) || "today";
+  SCR[o] = scrollY; prevHash = o; const back = FROM[o] === n; if (!back) FROM[n] = o; route();
+  const y = back ? SCR[n] : null; if (y == null) { scrollTo(0,0); return; }
+  let k = 0; const t = () => { scrollTo(0, y); if (Math.abs(scrollY - y) > 2 && ++k < 20) setTimeout(t, 50); }; t(); });
+// Стрелка «‹»: если пришли с той страницы, куда она ведёт, это шаг назад по истории, чтобы кнопка «Назад» телефона потом не возвращала в вопрос
+document.addEventListener("click", e => { const a = e.target.closest("a.qzback"); if (!a) return; const h = (a.getAttribute("href") || "").slice(1);
+  if (h && prevHash === h) { e.preventDefault(); history.back(); } });
 route();
 }
 </script>
