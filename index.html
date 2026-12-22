@@ -78,6 +78,22 @@ section[hidden]{display:none}
 .cubtn{min-height:44px;padding:8px 14px;border-radius:14px;border:1px solid var(--line);background:var(--card);font-weight:700;font-size:15px;color:var(--ink)}
 .cubtn[aria-pressed=true]{background:var(--acc);border-color:var(--acc);color:var(--on-acc)}
 .cubtn span{font-family:"Ponomar Unicode",serif;font-weight:400;font-size:1.25em;margin-right:6px}
+.text p.hl{background:var(--band);border-left:3px solid var(--acc);margin-left:-12px;padding-left:9px;border-radius:4px}
+.rdsvc{margin:12px 0 4px;font-weight:700;font-size:15px;color:var(--acc)}
+.rdrow{display:flex;flex-wrap:wrap;gap:8px}
+.rdrow .btn{font-size:15px;min-height:40px;padding:8px 14px}
+.rdctx{font-size:13px;color:var(--mute);align-self:center}
+.rdnone{font-size:15px;padding:8px 0}
+.rdwarn{font-size:13px;color:var(--red);font-weight:700;margin:10px 0 0}
+.slist{margin:0;padding-left:1.1em}.slist li{margin:0 0 6px;line-height:1.45}
+.sfeast{font-family:"Literata",serif;font-weight:600;color:var(--red);font-size:17px;margin:0 0 6px}
+.sld{font-style:italic;color:var(--mute);font-size:14px;margin:6px 0 0}
+details.wsaints{margin-top:4px}details.wsaints summary{cursor:pointer;font-size:13px;font-weight:700;color:var(--red);padding:4px 0;list-style:none}
+details.wsaints summary::-webkit-details-marker{display:none}
+details.wsaints ul{margin:4px 0 0;padding-left:1.1em;font-size:14px;line-height:1.45}
+.ah{font-family:"Cormorant Garamond",serif;font-weight:700;font-size:22px;color:var(--acc);margin:18px 0 6px}
+.ruleopt{margin:-6px 0 14px}
+.chip.sm{min-height:40px;font-size:14px;padding:6px 14px}
 .drop::first-letter{float:left;font-family:"Cormorant Garamond",serif;font-size:3.9em;line-height:.8;padding:.06em .12em 0 0;color:var(--red);font-weight:700}
 .card{background:var(--card);border:1px solid var(--line);border-radius:22px;padding:24px 22px;margin:0 0 18px}
 .card h2{font-size:32px;margin-bottom:14px;font-weight:700}
@@ -276,6 +292,14 @@ body.app nav.tabs{grid-template-columns:repeat(5,1fr)}
       <div class="row"><button class="btn pri" data-mk="2">Помолился</button><button class="btn" id="dOther">Другая молитва</button><a class="btn" href="#prayers" id="dRule" style="text-decoration:none;display:inline-flex;align-items:center">Утреннее правило</a></div>
     </div>
   </div>
+  <div class="card" id="sCard">
+    <p class="lbl">Святые дня</p>
+    <div id="sDay"><p class="note">Загружаю…</p></div>
+  </div>
+  <div class="card" id="rCard">
+    <p class="lbl">Апостол и Евангелие дня</p>
+    <div id="rDay"><p class="note">Загружаю…</p></div>
+  </div>
   <div class="card">
     <p class="lbl">Праздники недели</p>
     <div class="row" style="margin-bottom:4px"><h2 id="wTitle" style="margin:0">Эта неделя</h2></div>
@@ -294,7 +318,7 @@ body.app nav.tabs{grid-template-columns:repeat(5,1fr)}
   <div class="card">
     <p class="lbl">Чтение дня по плану</p>
     <div id="tPlans"></div>
-    <p class="note">Евангелие и Апостол дня по церковному календарю: <a href="https://days.pravoslavie.ru/Days/today.html">календарь «Православие.Ru»</a> или <a href="https://azbyka.ru/biblia/days">«Евангелие дня» на «Азбуке веры»</a>. В приложение эти чтения пока не встроены: скачать проверенный календарь на весь год не получилось.</p>
+    <p class="note">Апостол и Евангелие дня по церковному календарю — в карточке выше.</p>
   </div>
 </section>
 
@@ -303,6 +327,7 @@ body.app nav.tabs{grid-template-columns:repeat(5,1fr)}
     <div class="size"><button id="fMinus" aria-label="Мельче">А−</button><button id="fPlus" aria-label="Крупнее">А+</button></div></div>
   <div class="row" style="margin:-4px 0 14px"><button class="cubtn" id="cuBtn" type="button" aria-pressed="false"><span>Ѻ҆́ч҃е</span>Старинные буквы</button></div>
   <div class="chips" id="gChips"></div>
+  <div class="ruleopt" id="ruleOpt" hidden></div>
   <p class="note" id="gNote" style="margin:-8px 0 12px"></p>
   <p class="note" id="cuNote" style="margin:-4px 0 12px" hidden>Церковнославянские тексты взяты из изданий Часослова, Псалтири следованной, Служебника и Минеи, набранных проектом Ponomar. Шрифт Ponomar Unicode, свободная лицензия SIL OFL.</p>
   <ul class="plist" id="gList"></ul>
@@ -365,6 +390,18 @@ body.app nav.tabs{grid-template-columns:repeat(5,1fr)}
   <p style="margin:0 0 14px">Автор приложения «Молитвослов и Библия». Вопросы, пожелания и замечания пишите в WhatsApp.</p>
   <div class="row"><a class="btn wa" href="https://wa.me/77066085040"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20l1.3-3.9A8 8 0 1 1 8 18.8z"/><path d="M9 9.5c0 3 2.5 5.5 5.5 5.5l1-1.5-2-1-1 1c-1-.5-2-1.5-2.5-2.5l1-1-1-2z"/></svg>Написать в WhatsApp</a></div>
   <p class="note">Телефон: 8 706 608 50 40</p>
+</div>
+<div class="card" style="margin-top:10px" id="licCard">
+  <p class="lbl">Тексты в приложении и их источники</p>
+  <ul class="srcs">
+    <li><b>Святые дня и праздники на 2027 год</b> — по открытой базе <a href="https://github.com/VBog/bg-calendar">VBog/bg-calendar</a> (лицензия GNU GPL v2, <a href="data/GPL-2.0.txt">текст лицензии</a>), с дополнениями по решениям Синода и календарю Казахстанского митрополичьего округа.</li>
+    <li><b>Апостол и Евангелие дня на 2027 год</b> — по приходскому календарю храма Рождества Христова в Букишкисе (<a href="https://bukiski-hram.org/ru/calendar-2027.html">bukiski-hram.org</a>), выборочно сверено с «Азбукой веры».</li>
+    <li><b>Акафист святителю Николаю</b> — цифровая редакция <a href="https://ru.wikisource.org/w/index.php?title=%D0%90%D0%BA%D0%B0%D1%84%D0%B8%D1%81%D1%82_%D0%A1%D0%B2%D1%8F%D1%82%D0%B8%D1%82%D0%B5%D0%BB%D1%8E_%D0%9D%D0%B8%D0%BA%D0%BE%D0%BB%D0%B0%D1%8E&amp;oldid=5668469">Викитеки</a> (<a href="https://ru.wikisource.org/w/index.php?title=%D0%90%D0%BA%D0%B0%D1%84%D0%B8%D1%81%D1%82_%D0%A1%D0%B2%D1%8F%D1%82%D0%B8%D1%82%D0%B5%D0%BB%D1%8E_%D0%9D%D0%B8%D0%BA%D0%BE%D0%BB%D0%B0%D1%8E&amp;action=history">авторы правок</a>), лицензия <a href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA 4.0</a>; повторения кондаков выписаны полностью.</li>
+    <li><b>Акафист святителю Спиридону</b> — автор священник Александр Цветков, одобрен Святейшим Синодом в 1886 году; текст по изданию прихода храма святителя Спиридона в Ломоносове (<a href="https://spyridon.spb.ru/2013/03/16/akafist/">spyridon.spb.ru</a>).</li>
+    <li><b>Полные утреннее и вечернее правила</b> — традиционный церковнославянский текст гражданским шрифтом, по молитвослову «Азбуки веры» и Синодальному молитвослову 1893 года.</li>
+    <li><b>Молитвы старинными буквами</b> — тексты проекта Ponomar (<a href="https://github.com/slavonic/cu-md-sandbox">slavonic/cu-md-sandbox</a>); шрифт Ponomar Unicode, лицензия <a href="fonts/OFL.txt">SIL OFL 1.1</a>.</li>
+  </ul>
+  <p class="note">Календарь святых и чтений — справочный, не официальный месяцеслов Русской Православной Церкви. Перед службой сверяйтесь с храмом.</p>
 </div>
 <div class="card" style="margin-top:10px">
   <p class="lbl">Надёжные источники</p>
@@ -502,6 +539,58 @@ function dayInfo(d){
   const m = MENO[pad(d.getMonth()+1) + "-" + pad(d.getDate())]; if (m) list.push({ n: m, g: 0 });
   return { list, fast: fastOf(d) };
 }
+// Офлайн-данные: святые и чтения 2027 года, полные правила и акафисты (грузятся по требованию)
+const DATA = {};
+function loadData(n){ if (!DATA[n]) DATA[n] = Promise.resolve().then(() => fetch("data/" + n + ".json")).then(r => { if (!r.ok) throw new Error(r.status); return r.json(); }).catch(e => { delete DATA[n]; throw e; }); return DATA[n]; }
+const Y27 = d => d.getFullYear() == 2027;
+const idx27 = d => Math.round((Date.UTC(d.getFullYear(), d.getMonth(), d.getDate()) - Date.UTC(2027,0,1)) / DAY);
+let SAINTS = null, READS = null;
+const ymdStr = d => d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());
+const azDay = d => '<a class="wall" href="https://azbyka.ru/days/'+ymdStr(d)+'">Все святые дня →</a>';
+function saintsMore(d){
+  if (!Y27(d) || !SAINTS) return azDay(d);
+  const x = SAINTS[idx27(d)]; if (!x) return azDay(d);
+  const all = x[2].concat(x[1]);
+  if (!all.length) return '';
+  return '<details class="wsaints"><summary>Все святые дня ('+all.length+') ▾</summary><ul>'+all.map(n=>'<li>'+esc(n)+'</li>').join("")+'</ul></details>';
+}
+function renderSaints(){
+  const el = $("sDay");
+  if (!Y27(today)) { el.innerHTML = '<p class="note">Список святых в приложении есть на 2027 год. На сегодня: <a href="https://azbyka.ru/days/'+ymdStr(today)+'">все святые дня на «Азбуке веры»</a>.</p>'; return; }
+  if (!SAINTS) { el.innerHTML = '<p class="note">Загружаю…</p>'; return; }
+  const x = SAINTS[idx27(today)], o = new Date(x[0] + "T12:00:00");
+  const top = 6, more = x[1].length - top;
+  el.innerHTML = '<p class="note" style="margin:0 0 10px">По старому стилю '+o.getDate()+' '+MON[o.getMonth()]+'</p>'
+    + x[2].map(n => '<p class="sfeast">'+esc(n)+'</p>').join("")
+    + (x[1].length ? '<ul class="slist">'+x[1].slice(0, top).map(n=>'<li>'+esc(n)+'</li>').join("")+'</ul>' : '')
+    + (more > 0 ? '<details class="wsaints"><summary>Ещё '+more+' ▾</summary><ul>'+x[1].slice(top).map(n=>'<li>'+esc(n)+'</li>').join("")+'</ul></details>' : '')
+    + x[3].map(n => '<p class="sld">'+esc(n)+'</p>').join("");
+}
+const SVC = { "Лит.": "На литургии", "Утр.": "На утрене", "На веч.:": "На вечерне", "На 6-м часе:": "На шестом часе", "На 1-м часе:": "На первом часе", "На 3-м часе:": "На третьем часе", "На 9-м часе:": "На девятом часе" };
+function renderReadings(){
+  const el = $("rDay");
+  if (!Y27(today)) { el.innerHTML = '<p class="note">Чтения дня в приложении есть на 2027 год. На сегодня: <a href="https://azbyka.ru/biblia/days">«Евангелие дня» на «Азбуке веры»</a>.</p>'; return; }
+  if (!READS) { el.innerHTML = '<p class="note">Загружаю…</p>'; return; }
+  const [, svcs, review, lnote] = READS[idx27(today)];
+  const hasLit = svcs.some(s => s[0] == "Лит.");
+  let h = hasLit ? '' : '<p class="rdnone">'+esc(lnote || "Апостол и Евангелие на литургии в этот день не назначены.")+'</p>';
+  h += svcs.map((s, si) => '<p class="rdsvc">'+esc(SVC[s[0]] || s[0].replace(/:$/,""))+(s[4] ? ' · местное празднование' : '')+'</p><div class="rdrow">'
+      + s[1].map((r, ri) => (r[7] ? '<span class="rdctx">'+esc(r[7])+'</span>' : '')
+        + (r[1] >= 0 ? '<button class="btn" data-rd="'+si+'.'+ri+'">'+esc(r[6])+' →</button>' : '<span class="btn" style="opacity:.75">'+esc(r[6])+' (этой книги нет в Библии приложения)</span>')).join("")
+      + '</div>' + (s[2] ? '<p class="note" style="margin:6px 0 0">'+esc(s[2])+'</p>' : '')).join("");
+  if (review) h += '<p class="rdwarn">Чтения на этот день стоит сверить с храмом: в календаре возможны другие варианты.</p>';
+  h += '<p class="note">Нажмите на ссылку, чтобы открыть место в Библии. Календарь справочный.</p>';
+  el.innerHTML = h;
+}
+$("rDay").onclick = e => { const b = e.target.closest("[data-rd]"); if (!b || !READS) return;
+  const [si, ri] = b.dataset.rd.split(".").map(Number), r = READS[idx27(today)][1][si][1][ri];
+  HL = { b: r[1], c: r[2]-1, v1: r[3], v2: r[5] }; st.pos = { b: r[1], c: r[2]-1 }; save(); location.hash = "#bible"; showBible(); };
+let HL = null;
+if (today >= new Date(2026,11,1) && today <= new Date(2028,0,31)) {
+  loadData("saints2027").then(d => { SAINTS = d; renderSaints(); renderWeek(); }).catch(() => { $("sDay").innerHTML = '<p class="note">Не удалось открыть список святых. <a href="https://azbyka.ru/days/'+ymdStr(today)+'">Святые дня на «Азбуке веры»</a>.</p>'; });
+  loadData("readings2027").then(d => { READS = d; renderReadings(); }).catch(() => { $("rDay").innerHTML = '<p class="note">Не удалось открыть чтения. <a href="https://azbyka.ru/biblia/days">«Евангелие дня» на «Азбуке веры»</a>.</p>'; });
+}
+renderSaints(); renderReadings();
 const WS = ["Вс","Пн","Вт","Ср","Чт","Пт","Сб"];
 let weekOff = 0;
 function renderWeek(){
@@ -513,7 +602,7 @@ function renderWeek(){
     const items = i.list.length ? i.list.map(x => '<div class="'+(x.g ? "wf big" : "wf")+'">'+esc(x.n)+'</div>').join("") : '';
     h += '<li class="'+(isT ? "today" : "")+(d.getDay()==0 ? " sun" : "")+'"><div class="wd"><b>'+WS[d.getDay()]+'</b><span>'+d.getDate()+'</span><small>'+old.getDate()+' '+MON[old.getMonth()].slice(0,3)+'</small></div>'
       + '<div class="wb">'+(isT ? '<span class="tag">Сегодня</span>' : '')+items+'<div class="wfast'+(i.fast[0] ? "" : " no")+'">'+esc(i.fast[1])+'</div>'
-      + '<a class="wall" href="https://azbyka.ru/days/'+d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate())+'">Все святые дня →</a></div></li>'; }
+      + saintsMore(d) + '</div></li>'; }
   $("wList").innerHTML = h;
 }
 $("wPrev").onclick = () => { weekOff--; renderWeek(); };
@@ -550,9 +639,14 @@ let cuMode = false; try { cuMode = CU_ON && localStorage.getItem("pravapp.cu") =
 const isRub = p => /^\(.*\)$|^Отче наш\.\.\./.test(p);
 const cuLine = t => esc(t).replace(/\(([^)]*)\)/g, '<span class="rbr">($1)</span>');
 const NO_CU_NOTE = { img_src: 1, kak_ikona: 1 };
-const linkHTML = id => P[id].link ? '<p><a class="btn" style="display:inline-flex;align-items:center;text-decoration:none" href="'+P[id].link+'">Читать полностью на «Азбуке веры» →</a></p>' : "";
+const linkHTML = id => P[id].link && !(AKA && AKA[id]) ? '<p><a class="btn" style="display:inline-flex;align-items:center;text-decoration:none" href="'+P[id].link+'">Читать полностью на «Азбуке веры» →</a></p>' : "";
 const prayHTML = (id, drop, cu) => prayBody(id, drop, cu) + linkHTML(id);
+let AKA = null, RULES = null;
+const akaHTML = id => { const a = AKA[id]; let first = true;
+  return a.s.map(([h, ls]) => !ls.length ? '<p class="rub">'+esc(h)+'</p>'
+    : '<p class="ah">'+esc(h)+'</p>' + ls.map(l => { const c = first ? ' class="drop"' : ''; first = false; return '<p'+c+'>'+esc(l)+'</p>'; }).join("")).join(""); };
 const prayBody = (id, drop, cu) => {
+  if (AKA && AKA[id]) return (cu ? '<p class="cunone">Акафист приводится обычными буквами.</p>' : '') + akaHTML(id);
   const head = (P[id].srcs ? srcsHTML() : "") + iconHTML(id);
   const C = cu && CU_ON ? CU[id] : null;
   if (cu && CU_ON && !C && !NO_CU_NOTE[id] && !/^n_/.test(id)) return head + '<p class="cunone">Старинными буквами этого текста пока нет, он показан обычными.</p>' + P[id].x.map((p,i) => isRub(p) ? '<p class="rub">'+esc(p)+'</p>' : '<p'+(drop&&i==0?' class="drop"':'')+'>'+esc(p)+'</p>').join("");
@@ -618,17 +712,41 @@ const evening = today && (new Date().getHours() >= 17 || new Date().getHours() <
 let grp = evening ? "vecher" : "utro";
 $("dRule").textContent = evening ? "Вечернее правило" : "Утреннее правило";
 $("dRule").onclick = () => { grp = evening ? "vecher" : "utro"; renderGroup(); };
+let ruleMode = "short", ruleForm = "m";
+try { ruleMode = localStorage.getItem("pravapp.rule") == "full" ? "full" : "short"; ruleForm = localStorage.getItem("pravapp.form") == "f" ? "f" : "m"; } catch (e) {}
+const subOf = id => AKA && AKA[id] ? "13 кондаков и 12 икосов, полный текст" : P[id].s;
+function keepOpen(fn){ const open = [...document.querySelectorAll("#gList details")].map(d => d.open); fn(); document.querySelectorAll("#gList details").forEach((d,i) => { if (i < open.length) d.open = open[i]; }); }
 function renderGroup(){
   $("gChips").innerHTML = GROUPS.map(g => '<button class="chip" data-g="'+g.id+'" aria-pressed="'+(g.id==grp)+'">'+esc(g.t)+'</button>').join("");
   const g = GROUPS.find(x => x.id == grp);
   $("gNote").textContent = g.note || "";
+  const isRule = grp == "utro" || grp == "vecher";
+  $("ruleOpt").hidden = !isRule;
+  $("ruleOpt").innerHTML = isRule ? '<div class="chips" style="margin:0 0 8px">'+[["short","Краткое"],["full","Полное"]].map(([k,t])=>'<button class="chip sm" data-rm="'+k+'" aria-pressed="'+(ruleMode==k)+'">'+t+'</button>').join("")+'</div>'
+    + (ruleMode == "full" ? '<div class="chips" style="margin:0">'+[["m","Мужская форма"],["f","Женская форма"]].map(([k,t])=>'<button class="chip sm" data-rf="'+k+'" aria-pressed="'+(ruleForm==k)+'">'+t+'</button>').join("")+'</div>' : '') : '';
+  if (grp == "akafisty" && !AKA) loadData("akathists").then(d => { AKA = d; keepOpen(renderGroup); }).catch(() => {});
+  if (isRule && ruleMode == "full") {
+    if (!RULES) { $("gList").innerHTML = '<li style="padding:16px 20px">Загружаю…</li>'; loadData("rules").then(d => { RULES = d; renderGroup(); }).catch(() => { $("gList").innerHTML = '<li style="padding:16px 20px">Не удалось открыть полное правило.</li>'; }); return; }
+    const R = RULES[grp][ruleForm], secs = []; let cur = { h: "Начало", x: [] };
+    for (const [k, l] of R.x) { if (k == "h") { if (cur.x.length || cur.h != "Начало") secs.push(cur); cur = { h: l, x: [] }; } else cur.x.push([k, l]); }
+    secs.push(cur);
+    $("gNote").textContent = R.t + ". Полное правило по домашнему молитвослову; необязательные молитвы и варианты отмечены в тексте." + (grp == "utro" ? " В Светлую седмицу правило заменяют Пасхальными часами, от Фомина воскресенья до Вознесения вместо «Царю Небесный» читают «Христос воскресе» трижды." : "");
+    $("gList").innerHTML = (cuMode ? '<li style="padding:12px 20px"><p class="cunone" style="margin:0">Полное правило приводится обычными буквами.</p></li>' : '')
+      + secs.map((sc, i) => '<li><details'+(i==0?' open':'')+'><summary><span>'+esc(sc.h)+'</span></summary><div class="pray">'
+        + sc.x.map(([k, l], j) => k == "r" ? '<p class="rub">'+esc(l)+'</p>' : '<p'+(j==0?' class="drop"':'')+'>'+esc(l)+'</p>').join("") + '</div></details></li>').join("");
+    const cb = $("cuBtn"); if (cb) { cb.hidden = !CU_ON; cb.setAttribute("aria-pressed", cuMode); $("cuNote").hidden = !cuMode; }
+    return;
+  }
   const items = (g.nach ? [{nach:1}] : []).concat(g.ids.map(id => ({id})));
   $("gList").innerHTML = items.map((it,i) => it.nach
     ? '<li><details'+(i==0?' open':'')+'><summary><span>Начальные молитвы<small>Во имя Отца · Царю Небесный · Трисвятое · Отче наш</small></span></summary><div class="pray">'+NACHALO.map(id=>prayHTML(id, false, cuMode)).join("")+'</div></details></li>'
-    : '<li><details'+(i==0?' open':'')+'><summary><span>'+esc(P[it.id].t)+(P[it.id].s?'<small>'+esc(P[it.id].s)+'</small>':'')+'</span></summary><div class="pray">'+prayHTML(it.id, true, cuMode)+'</div></details></li>').join("");
+    : '<li><details'+(i==0?' open':'')+'><summary><span>'+esc(P[it.id].t)+(subOf(it.id)?'<small>'+esc(subOf(it.id))+'</small>':'')+'</span></summary><div class="pray">'+prayHTML(it.id, true, cuMode)+'</div></details></li>').join("");
   const cb = $("cuBtn"); if (cb) { cb.hidden = !CU_ON; cb.setAttribute("aria-pressed", cuMode); $("cuNote").hidden = !cuMode; }
 }
 $("cuBtn").onclick = () => { const open = [...document.querySelectorAll("#gList details")].map(d => d.open); cuMode = !cuMode; try { localStorage.setItem("pravapp.cu", cuMode ? "1" : "0"); } catch (e) {} renderGroup(); document.querySelectorAll("#gList details").forEach((d,i) => d.open = !!open[i]); };
+$("ruleOpt").onclick = e => { const m = e.target.closest("[data-rm]"), f = e.target.closest("[data-rf]");
+  if (m) { ruleMode = m.dataset.rm; try { localStorage.setItem("pravapp.rule", ruleMode); } catch (x) {} renderGroup(); }
+  if (f) { ruleForm = f.dataset.rf; try { localStorage.setItem("pravapp.form", ruleForm); } catch (x) {} renderGroup(); } };
 $("gChips").onclick = e => { const b = e.target.closest("[data-g]"); if (b) { grp = b.dataset.g; renderGroup(); } };
 renderGroup();
 
@@ -701,7 +819,9 @@ function chapter(){
   const {b,c} = st.pos, ch = chaptersOf(b);
   $("bTitle").textContent = nameOf(b) + (b==PS ? ", псалом " : ", глава ") + (c+1);
   $("bChaps").innerHTML = ch.map((_,i)=>'<button data-c="'+i+'" class="'+(i==c?"cur":"")+'" aria-label="'+(b==PS?"Псалом ":"Глава ")+(i+1)+'">'+(i+1)+'</button>').join("");
-  $("bText").innerHTML = ch[c].map((v,i)=>'<p><sup>'+(i+1)+'</sup>'+esc(v)+'</p>').join("");
+  const hl = HL && HL.b == b && HL.c == c ? HL : null;
+  $("bText").innerHTML = ch[c].map((v,i)=>'<p'+(hl && i+1 >= hl.v1 && i+1 <= hl.v2 ? ' class="hl"' : '')+'><sup>'+(i+1)+'</sup>'+esc(v)+'</p>').join("");
+  if (hl) { const f = $("bText").querySelector("p.hl"); if (f) setTimeout(() => f.scrollIntoView({block:"center"}), 50); }
   $("bPrev").disabled = b==0 && c==0; $("bNext").disabled = b==ALL-1 && c==lenOf(b)-1;
 }
 async function showBible(open){
