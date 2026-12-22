@@ -41,7 +41,7 @@ public class PrayerWidget extends BaseWidget {
     v.setViewVisibility(R.id.src, size == SMALL || titleOnly ? View.GONE : View.VISIBLE);
     v.setViewVisibility(R.id.amen, View.VISIBLE);
     v.setTextViewText(R.id.amen, done ? "✓ Аминь" : "✦ Аминь");
-    v.setTextColor(R.id.amen, done ? 0xFF1A120A : 0xFFF3EADC);
+    v.setTextColor(R.id.amen, done ? 0xFFFFFFFF : 0xFF8A2F2B);
     v.setInt(R.id.amen, "setBackgroundResource", done ? R.drawable.pill_done : R.drawable.pill);
     v.setContentDescription(R.id.amen, done ? "Молитва прочитана сегодня. Нажмите, чтобы снять отметку" : "Аминь: отметить, что молитва прочитана");
     Intent amen = new Intent(ctx, PrayerWidget.class).setAction(AMEN);

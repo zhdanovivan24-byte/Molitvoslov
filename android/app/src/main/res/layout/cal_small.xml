@@ -3,13 +3,13 @@
   android:layout_width="match_parent" android:layout_height="match_parent" android:orientation="vertical"
   android:gravity="center" android:background="@drawable/bg_cal" android:padding="12dp">
   <TextView android:id="@+id/wday" android:layout_width="wrap_content" android:layout_height="wrap_content"
-    android:textColor="#E2B866" android:textSize="12sp" android:textStyle="bold" android:letterSpacing="0.08" android:maxLines="1" />
+    android:textColor="#8A2F2B" android:textSize="12sp" android:textStyle="bold" android:letterSpacing="0.08" android:maxLines="1" />
   <TextView android:id="@+id/day" android:layout_width="wrap_content" android:layout_height="wrap_content"
-    android:textColor="#F3EADC" android:fontFamily="serif" android:textSize="34sp" android:includeFontPadding="false" />
+    android:textColor="#33271C" android:fontFamily="serif" android:textSize="34sp" android:includeFontPadding="false" />
   <TextView android:id="@+id/month" android:layout_width="wrap_content" android:layout_height="wrap_content"
-    android:textColor="#F3EADC" android:textSize="14sp" android:maxLines="1" />
+    android:textColor="#33271C" android:textSize="14sp" android:maxLines="1" />
   <TextView android:id="@+id/old" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginTop="2dp"
-    android:textColor="#C9B89E" android:textSize="12sp" android:maxLines="1" />
+    android:textColor="#6B5A48" android:textSize="12sp" android:maxLines="1" />
   <TextView android:id="@+id/fast" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="6dp"
-    android:gravity="center" android:textColor="#E7C27A" android:textSize="12sp" android:maxLines="1" android:ellipsize="end" />
+    android:gravity="center" android:textColor="#8A2F2B" android:textSize="12sp" android:maxLines="1" android:ellipsize="end" />
 </LinearLayout>
