@@ -226,7 +226,7 @@ body.app nav.tabs{grid-template-columns:repeat(5,1fr)}
 .wp .cfast{color:#8A2F2B;font-size:12px;margin-top:6px}
 .wsteps{margin:10px 0 0;padding-left:20px}.wsteps li{margin:4px 0}
 .wadd{margin-top:14px;width:100%}
-.ncb{display:block;font-size:12px;font-weight:400;color:var(--mute)}.bpro{font-style:italic;color:var(--mute)}.bhd{font-weight:700;text-align:center;margin:14px 0}.ncnote{margin:0 0 12px}
+.ncb{display:block;font-size:12px;font-weight:400;color:var(--mute)}.bpro{font-style:italic;color:var(--mute)}.bhd{font-weight:700;text-align:center;margin:14px 0}.ncnote{margin:0 0 12px}.gr{color:var(--gold2)}.grb{border-left:3px solid var(--line);padding-left:12px;margin:14px 0}
 .qzbar{display:flex;align-items:center;gap:12px;margin:0 0 14px}.qzbar h2{font-size:30px}
 .qzback{flex:none;width:44px;height:44px;border-radius:50%;border:1px solid var(--line);background:var(--card);display:inline-flex;align-items:center;justify-content:center;font-size:24px;line-height:1;color:var(--ink);text-decoration:none}
 .qzhd{display:flex;flex-direction:column;flex:1;text-align:center;margin-right:56px}.qzhd b{font-family:"Cormorant Garamond","PT Serif",Georgia,serif;font-size:26px;line-height:1.1}.qzhd small{color:var(--mute);font-size:14px}
@@ -898,15 +898,15 @@ $("ruleOpt").onclick = e => { const m = e.target.closest("[data-rm]"), f = e.tar
 $("gChips").onclick = e => { const b = e.target.closest("[data-g]"); if (b) { grp = b.dataset.g; renderGroup(); } };
 renderGroup();
 
-// Библия: книги из META (0–26 Новый Завет, 27–65 Ветхий Завет, 66–76 неканонические книги), тексты грузятся частями
-const PS = 45; // индекс Псалтири
+// Библия: книги из META (0–26 Новый Завет, 27–65 Ветхий Завет, 66–76 неканонические книги, 77–78 Псалом 151 и Молитва Манассии), тексты грузятся частями
+const PS = 45, ESTH = 43, DAN = 53; // индексы Псалтири, Есфири и Даниила
 const NTB = 27, ALL = META.length;
 const PARTS = {}; // "nt", "ot", "nc": массивы глав
 const partOf = b => b < NTB ? "nt" : b < CANON ? "ot" : "nc";
 async function loadPart(p){ if (!PARTS[p]) { const r = await fetch(p + ".json"); if (!r.ok) throw new Error(r.status); PARTS[p] = await r.json(); } return PARTS[p]; }
 const chaptersOf = b => { const p = PARTS[partOf(b)]; return p ? (b < NTB ? p[b] : b < CANON ? p[b - NTB] : p.b[b - CANON]) : null; };
 // Порядок книг для показа и листания: неканонические книги стоят на своих местах в Ветхом Завете
-const OT_ORDER = [27,28,29,30,31,32,33,34,35,36,37,38,39,40,41,42,66,67,68,43,44,45,46,47,48,69,70,49,50,51,71,72,52,53,54,55,56,57,58,59,60,61,62,63,64,65,73,74,75,76];
+const OT_ORDER = [27,28,29,30,31,32,33,34,35,36,37,38,39,40,78,41,42,66,67,68,43,44,45,77,46,47,48,69,70,49,50,51,71,72,52,53,54,55,56,57,58,59,60,61,62,63,64,65,73,74,75,76];
 const ORDER = [...Array(NTB).keys(), ...OT_ORDER], ORD_POS = Object.fromEntries(ORDER.map((b, i) => [b, i]));
 const nameOf = b => META[b][0], shortOf = b => META[b][1], lenOf = b => META[b][2];
 function goRead(b, c){ st.pos = {b, c}; save(); location.hash = "#bible"; showBible(); }
@@ -962,20 +962,28 @@ renderPlan();
 
 function bookList(){
   const g = [["Новый Завет",0,0,1],["Евангелия",[0,1,2,3]],["Деяния и Соборные послания",[4,5,6,7,8,9,10,11]],["Послания апостола Павла",[12,13,14,15,16,17,18,19,20,21,22,23,24,25]],["Откровение",[26]],
-    ["Ветхий Завет",0,0,1],["Пятикнижие Моисея",[27,28,29,30,31]],["Исторические книги",[32,33,34,35,36,37,38,39,40,41,42,66,67,68,43]],["Учительные книги",[44,45,46,47,48,69,70]],["Пророческие книги",[49,50,51,71,72,52,53,54,55,56,57,58,59,60,61,62,63,64,65]],["Книги Маккавейские и Третья книга Ездры",[73,74,75,76]]];
+    ["Ветхий Завет",0,0,1],["Пятикнижие Моисея",[27,28,29,30,31]],["Исторические книги",[32,33,34,35,36,37,38,39,40,78,41,42,66,67,68,43]],["Учительные книги",[44,45,77,46,47,48,69,70]],["Пророческие книги",[49,50,51,71,72,52,53,54,55,56,57,58,59,60,61,62,63,64,65]],["Книги Маккавейские и Третья книга Ездры",[73,74,75,76]]];
   $("bBooks").innerHTML = (window.MolitvoslovApp ? '' : '<div class="card" id="bOff"><p class="lbl">Библия без интернета</p><p class="note" id="bOffT" style="margin:0 0 10px"></p><div class="qzprog" id="bOffP" hidden><i id="bOffBar"></i></div><button class="btn pri" id="bOffGo" hidden>Скачать всю Библию</button></div>')
-    + '<div class="books">'+g.map(([t,ids,_,big])=> big ? '<h2 class="testament">'+t+'</h2>' : '<h3>'+t+'</h3>'+ids.map(b=>'<button data-bk="'+b+'">'+esc(META[b][0])+(b >= CANON ? '<small class="ncb">неканоническая</small>' : '')+'</button>').join("")).join("")+'</div>'
-    + '<p class="note">Синодальный перевод. Книги с пометкой «неканоническая» Православная Церковь читает как назидательные; они не входят в канон Священного Писания. Греческие дополнения к книгам Есфири и Даниила, Псалом 151 и Молитва Манассии пока не добавлены.</p>';
+    + '<div class="books">'+g.map(([t,ids,_,big])=> big ? '<h2 class="testament">'+t+'</h2>' : '<h3>'+t+'</h3>'+ids.map(b=>'<button data-bk="'+b+'">'+esc(META[b][0])+(b >= ADD ? '<small class="ncb">дополнение</small>' : b >= CANON ? '<small class="ncb">неканоническая</small>' : '')+'</button>').join("")).join("")+'</div>'
+    + '<p class="note">Синодальный перевод. Книги с пометкой «неканоническая» Православная Церковь читает как назидательные; они не входят в канон Священного Писания. Книга Есфири дана полностью: места в квадратных скобках есть только в греческом тексте. Греческие дополнения к книге Даниила показаны отдельными вставками со своей нумерацией. Псалом 151 и Молитва Манассии — дополнения Синодального издания.</p>';
   offInit();
 }
 function chapter(){
   const {b,c} = st.pos, ch = chaptersOf(b);
-  $("bTitle").textContent = nameOf(b) + (b==PS ? ", псалом " : ", глава ") + (c+1);
+  $("bTitle").textContent = b >= ADD ? nameOf(b) : nameOf(b) + (b==PS ? ", псалом " : ", глава ") + (c+1);
   $("bChaps").innerHTML = ch.map((_,i)=>'<button data-c="'+i+'" class="'+(i==c?"cur":"")+'" aria-label="'+(b==PS?"Псалом ":"Глава ")+(i+1)+'">'+(i+1)+'</button>').join("");
   const hl = HL && HL.b == b && HL.c == c ? HL : null;
-  const nc = b >= CANON ? PARTS.nc : null, pro = nc && c == 0 ? nc.pro[b - CANON] : "", hd = nc ? nc.hd[b - CANON][c] : "";
-  $("bText").innerHTML = (b >= CANON ? '<p class="note ncnote">Неканоническая книга</p>' : '') + (pro ? '<p class="bpro"><b>Предисловие</b><br>'+esc(pro).replace(/\n+/g,"<br>")+'</p>' : '') + (hd ? '<p class="bhd">'+esc(hd)+'</p>' : '')
-    + ch[c].map((v,i)=>'<p'+(hl && i+1 >= hl.v1 && i+1 <= hl.v2 ? ' class="hl"' : '')+'><sup>'+(i+1)+'</sup>'+esc(v).replace(/\n+/g,"<br>")+'</p>').join("");
+  const nc = b >= CANON ? PARTS.nc : null, X = PARTS.nc && PARTS.nc.x, gr = b == ESTH || b >= ADD;
+  const pro = nc && c == 0 ? nc.pro[b - CANON] : b == ESTH && c == 0 && X ? X.esth_pro : "", hd = nc ? nc.hd[b - CANON][c] : "";
+  // В Есфири, Псалме 151 и Молитве Манассии квадратные скобки отмечают текст, который есть только в греческом
+  const tx = v => { let h = esc(v).replace(/\n+/g,"<br>"); return gr ? h.replace(/\[([^\]]*)\]?/g, (m) => '<span class="gr">'+m+'</span>') : h; };
+  const ins = b == DAN && X ? X.dan.filter(a => a.c == c) : [];
+  const block = a => '<div class="grb"><p class="bhd">'+esc(a.t)+'</p><p class="note">'+esc(a.n)+'</p>'+a.v.map(([n,v])=>'<p><sup>'+n+'</sup><span class="gr">'+esc(v).replace(/\n+/g,"<br>")+'</span></p>').join("")+'</div>';
+  const vs = ch[c].map((v,i)=>'<p'+(hl && i+1 >= hl.v1 && i+1 <= hl.v2 ? ' class="hl"' : '')+'><sup>'+(i+1)+'</sup>'+tx(v)+'</p>');
+  for (const a of ins.filter(a => a.after != null).reverse()) vs.splice(a.after, 0, block(a));
+  $("bText").innerHTML = (b >= ADD ? '<p class="note ncnote">Дополнение Синодального издания. Квадратные скобки отмечают текст, который есть только в греческом.</p>' : b >= CANON ? '<p class="note ncnote">Неканоническая книга</p>' : b == ESTH && c == 0 ? '<p class="note ncnote">Полный текст. Места в квадратных скобках есть только в греческом тексте книги.</p>' : '')
+    + (pro ? '<p class="bpro"><b>Предисловие</b><br>'+tx(pro)+'</p>' : '') + (hd ? '<p class="bhd">'+tx(hd)+'</p>' : '')
+    + vs.join("") + ins.filter(a => a.after == null).map(block).join("");
   if (hl) { const f = $("bText").querySelector("p.hl"); if (f) setTimeout(() => f.scrollIntoView({block:"center"}), 50); }
   $("bPrev").disabled = ORD_POS[b]==0 && c==0; $("bNext").disabled = ORD_POS[b]==ORDER.length-1 && c==lenOf(b)-1;
 }
@@ -986,6 +994,7 @@ async function showBible(open){
   if (!reading) { $("bLoad").hidden = true; return; }
   if (!PARTS[partOf(st.pos.b)]) { $("bLoad").hidden = false; $("bLoad").textContent = "Загружаю текст…"; $("bRead").hidden = true; }
   try { await loadPart(partOf(st.pos.b)); } catch(e){ $("bLoad").textContent = "Не удалось загрузить текст. Обновите страницу."; return; }
+  if (st.pos.b == ESTH || st.pos.b == DAN) try { await loadPart("nc"); } catch(e){} // предисловие Есфири и вставки Даниила
   $("bLoad").hidden = true; $("bRead").hidden = false; chapter();
 }
 const move = async (b, c) => { st.pos = {b, c}; save(); await showBible(); $("bTitle").scrollIntoView(); };
@@ -995,31 +1004,44 @@ $("bBack").onclick = () => showBible("list");
 $("bNext").onclick = () => { const {b,c} = st.pos, i = ORD_POS[b]; if (c+1 < lenOf(b)) move(b, c+1); else if (i < ORDER.length-1) move(ORDER[i+1], 0); };
 $("bPrev").onclick = () => { const {b,c} = st.pos, i = ORD_POS[b]; if (c>0) move(b, c-1); else if (i>0) move(ORDER[i-1], lenOf(ORDER[i-1])-1); };
 // Сайт: вся Библия в отдельном хранилище браузера, обновление страницы его не стирает
-const BIBLE_CACHE = "molitvoslov-bible-1", BIBLE_FILES = [["nt.json", 1405512], ["ot.json", 4752290], ["nc.json", 1116904]];
+const BIBLE_CACHE = "molitvoslov-bible-2", BIBLE_FILES = [["nt.json", 1405512], ["ot.json", 4772598], ["nc.json", 1156159]];
 const offMB = () => (BIBLE_FILES.reduce((a, f) => a + f[1], 0) / 1048576).toFixed(1).replace(".", ",");
 async function offReady(){ if (!("caches" in window)) return false; try { const c = await caches.open(BIBLE_CACHE); for (const [f] of BIBLE_FILES) if (!(await c.match(f))) return false; return true; } catch (e) { return false; } }
 async function offInit(){ const box = $("bOff"); if (!box) return;
   if (!("caches" in window) || !("serviceWorker" in navigator)) { box.hidden = true; return; }
   const ok = await offReady();
-  $("bOffT").textContent = ok ? "✓ Доступна без интернета: все 77 книг сохранены в этом браузере. Браузер может удалить сохранённое, если на устройстве мало места; тогда скачайте снова." : "Чтобы читать любую книгу без интернета, скачайте Библию целиком (" + offMB() + " МБ). Нужен интернет только на время загрузки.";
+  $("bOffT").textContent = ok ? "✓ Доступна без интернета: все 77 книг и дополнения сохранены в этом браузере. Браузер может удалить сохранённое, если на устройстве мало места; тогда скачайте снова." : "Чтобы читать любую книгу без интернета, скачайте Библию целиком (" + offMB() + " МБ). Нужен интернет только на время загрузки.";
   $("bOffGo").hidden = ok; $("bOffGo").textContent = "Скачать всю Библию"; $("bOffGo").disabled = false; $("bOffP").hidden = true; }
+// Загрузка всех частей в новый набор; прежний набор удаляется только после полной проверки нового
+async function offFetch(prog){ const total = BIBLE_FILES.reduce((a, f) => a + f[1], 0); let done = 0;
+  const c = await caches.open(BIBLE_CACHE);
+  for (const [f, size] of BIBLE_FILES) {
+    const r = await fetch(f, { cache: "no-cache" }); if (!r.ok || !r.body) throw new Error(r.status);
+    const rd = r.body.getReader(), parts = []; let got = 0;
+    for (;;) { const { done: end, value } = await rd.read(); if (end) break; parts.push(value); got += value.length; if (prog) prog((done + got) / total); }
+    const blob = new Blob(parts, { type: "application/json" }); JSON.parse(await blob.text());
+    await c.put(f, new Response(blob, { headers: { "Content-Type": "application/json" } })); done += size;
+  }
+  if (!(await offReady())) throw new Error("check");
+  for (const k of await caches.keys()) if (k.startsWith("molitvoslov-bible-") && k != BIBLE_CACHE) await caches.delete(k); }
+let offBusy = false;
 async function offGet(){
-  const btn = $("bOffGo"), total = BIBLE_FILES.reduce((a, f) => a + f[1], 0); let done = 0;
+  const btn = $("bOffGo"); if (offBusy) return; offBusy = true;
   btn.disabled = true; $("bOffP").hidden = false; $("bOffBar").style.width = "0%";
-  try {
-    const c = await caches.open(BIBLE_CACHE);
-    for (const [f, size] of BIBLE_FILES) {
-      const r = await fetch(f, { cache: "no-cache" }); if (!r.ok || !r.body) throw new Error(r.status);
-      const rd = r.body.getReader(), parts = []; let got = 0;
-      for (;;) { const { done: end, value } = await rd.read(); if (end) break; parts.push(value); got += value.length;
-        $("bOffBar").style.width = Math.min(100, (done + got) / total * 100).toFixed(1) + "%"; $("bOffT").textContent = "Загружаю… " + Math.round((done + got) / total * 100) + "%"; }
-      const blob = new Blob(parts, { type: "application/json" }); JSON.parse(await blob.text());
-      await c.put(f, new Response(blob, { headers: { "Content-Type": "application/json" } })); done += size;
-    }
-    if (!(await offReady())) throw new Error("check");
-    for (const k of await caches.keys()) if (k.startsWith("molitvoslov-bible-") && k != BIBLE_CACHE) await caches.delete(k);
-  } catch (e) { $("bOffT").textContent = "Не удалось загрузить: проверьте интернет и попробуйте ещё раз. Уже сохранённое не удалено."; btn.disabled = false; btn.textContent = "Попробовать снова"; $("bOffP").hidden = true; return; }
-  offInit(); }
+  try { await offFetch(p => { $("bOffBar").style.width = Math.min(100, p * 100).toFixed(1) + "%"; $("bOffT").textContent = "Загружаю… " + Math.round(p * 100) + "%"; }); }
+  catch (e) { offBusy = false; $("bOffT").textContent = "Не удалось загрузить: проверьте интернет и попробуйте ещё раз. Уже сохранённое не удалено."; btn.disabled = false; btn.textContent = "Попробовать снова"; $("bOffP").hidden = true; return; }
+  offBusy = false; offInit(); }
+// Если Библия уже была скачана целиком прежней версией, новая версия скачивается сама, в фоне
+async function offAuto(){
+  if (window.MolitvoslovApp || !("caches" in window) || !("serviceWorker" in navigator) || !navigator.onLine || offBusy) return;
+  try { if (await offReady()) return;
+    let had = false;
+    for (const k of await caches.keys()) { if (!k.startsWith("molitvoslov-bible-") || k == BIBLE_CACHE) continue;
+      const c = await caches.open(k); let all = true; for (const [f] of BIBLE_FILES) if (!(await c.match(f))) all = false; if (all) had = true; }
+    if (!had) return;
+    offBusy = true; await offFetch(null); offBusy = false; if ($("bOff")) offInit();
+  } catch (e) { offBusy = false; } }
+addEventListener("load", () => setTimeout(offAuto, 4000));
 document.addEventListener("click", e => { if (e.target.closest("#bOffGo")) offGet(); });
 
 // Видео: официальные и проверенные каналы, поиск по теме внутри канала
