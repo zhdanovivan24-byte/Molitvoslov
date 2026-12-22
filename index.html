@@ -302,6 +302,7 @@ body.app nav.tabs{grid-template-columns:repeat(5,1fr)}
   </div>
   <div class="card quiz">
     <div class="phead"><h2>Викторина по Евангелию</h2><span class="streak" id="qScore">0 / 0</span></div>
+    <p class="note" id="qStat" style="margin:6px 0 0"></p>
     <p class="pq" id="qQ" style="margin-top:12px"></p>
     <div class="qopts" id="qOpts"></div>
     <p class="note" id="qRes"></p>
@@ -698,19 +699,33 @@ renderPath();
 // Викторина по Евангелию
 let qAns = null;
 function shuffle(a, seed){ a = a.slice(); for (let i = a.length - 1; i > 0; i--) { seed = (seed * 16807) % 2147483647; const j = seed % (i + 1); [a[i], a[j]] = [a[j], a[i]]; } return a; }
+function quizOrd(avoid){ const a = QUIZ.map((_, i) => i);
+  for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; }
+  if (a.length > 1 && a[0] === avoid) [a[0], a[1]] = [a[1], a[0]]; return a; }
+function quizQ(){ const z = st.quiz;
+  if (!Array.isArray(z.ord) || z.ord.length != QUIZ.length || z.ord.some(x => !(x >= 0 && x < QUIZ.length))) { z.ord = quizOrd(z.i % 14); z.p = 0; save(); }
+  if (!(z.p >= 0 && z.p < z.ord.length)) z.p = 0;
+  return QUIZ[z.ord[z.p]]; }
+const QB = { "Мф": 0, "Мк": 1, "Лк": 2, "Ин": 3 };
+const qRef = r => { const m = /^(Мф|Мк|Лк|Ин)\. (\d+)(?::(\d+)(?:[–-](\d+))?)?$/.exec(r); return m ? { b: QB[m[1]], c: +m[2] - 1, v1: m[3] ? +m[3] : 0, v2: m[4] ? +m[4] : m[3] ? +m[3] : 0 } : null; };
+function quizScore(){ $("qScore").textContent = "Верно " + st.quiz.ok + " из " + st.quiz.n; $("qStat").textContent = "Вопрос " + (st.quiz.p + 1) + " из " + QUIZ.length; }
 function renderQuiz(){
-  const q = QUIZ[st.quiz.i % QUIZ.length];
-  $("qScore").textContent = "Верно " + st.quiz.ok + " из " + st.quiz.n;
+  const q = quizQ(); quizScore();
   $("qQ").textContent = q.q;
   $("qOpts").innerHTML = shuffle(q.o, st.quiz.i + 7).map(o => '<button data-o="'+esc(o)+'">'+esc(o)+'</button>').join("");
   $("qRes").textContent = ""; $("qNext").hidden = true; qAns = null;
 }
-$("qOpts").onclick = e => { const b = e.target.closest("[data-o]"); if (!b || qAns) return; const q = QUIZ[st.quiz.i % QUIZ.length]; qAns = b.dataset.o;
+$("qOpts").onclick = e => { const b = e.target.closest("[data-o]"); if (!b || qAns) return; const q = quizQ(); qAns = b.dataset.o;
   const ok = qAns == q.o[0]; st.quiz.n++; if (ok) st.quiz.ok++;
   $("qOpts").querySelectorAll("button").forEach(x => { if (x.dataset.o == q.o[0]) x.classList.add("right"); else if (x == b) x.classList.add("wrong"); });
-  $("qRes").textContent = (ok ? "Верно! " : "Правильный ответ: " + q.o[0] + ". ") + "Евангелие: " + q.r + ".";
-  $("qScore").textContent = "Верно " + st.quiz.ok + " из " + st.quiz.n; $("qNext").hidden = false; save(); };
-$("qNext").onclick = () => { st.quiz.i++; save(); renderQuiz(); };
+  $("qRes").innerHTML = esc(ok ? "Верно! " : "Правильный ответ: " + q.o[0] + ". ") + (qRef(q.r) ? 'Евангелие: <a href="#bible" data-qr="1">' + esc(q.r) + ' →</a>' : esc("Евангелие: " + q.r + "."));
+  quizScore(); $("qNext").hidden = false; save(); };
+$("qRes").onclick = e => { if (!e.target.closest("[data-qr]")) return; e.preventDefault(); const r = qRef(quizQ().r); if (!r) return;
+  if (typeof HL != "undefined") HL = r.v1 ? { b: r.b, c: r.c, v1: r.v1, v2: r.v2 } : null;
+  goRead(r.b, r.c); };
+$("qNext").onclick = () => { const z = st.quiz; z.i++; z.p++;
+  if (z.p >= z.ord.length) { z.ord = quizOrd(z.ord[z.ord.length - 1]); z.p = 0; }
+  save(); renderQuiz(); };
 renderQuiz();
 const evening = today && (new Date().getHours() >= 17 || new Date().getHours() < 4);
 let grp = evening ? "vecher" : "utro";
