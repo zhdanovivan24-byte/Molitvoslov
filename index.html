@@ -146,6 +146,7 @@ section>h2,section .row>h2{font-size:36px!important}
 .qopts{display:grid;gap:8px;margin:12px 0 4px}
 .qopts button{min-height:50px;text-align:left;padding:10px 16px;border-radius:14px;border:1px solid var(--line);background:var(--band);font-size:16px}
 .qopts button.right{border-color:#5fae7a;background:#1f3a29}.qopts button.wrong{border-color:var(--red);background:#3a1d1a}
+.icon{margin:0 0 14px;text-align:center}.icon img{width:min(300px,100%);height:auto;border-radius:12px;border:1px solid var(--line);display:block;margin:0 auto}.icon figcaption{font-family:"PT Sans",sans-serif;font-size:13px;line-height:1.4;color:var(--mute);margin-top:8px}.icon a{color:var(--gold)}
 .srcs{margin:0;padding-left:1.1em}.srcs li{margin:0 0 8px}.srcs a{color:var(--red);font-weight:700}
 nav.tabs{position:fixed;left:0;right:0;bottom:0;background:var(--wine);display:grid;grid-template-columns:repeat(5,1fr);gap:2px;padding:6px 8px calc(6px + env(safe-area-inset-bottom));z-index:5}
 nav.tabs a{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;min-height:58px;border-radius:16px;color:#e4d3bb;text-decoration:none;font-size:12px;font-weight:700}
@@ -447,7 +448,10 @@ const fsBy = n => { st.fs = Math.max(15, Math.min(30, st.fs + n)); applyFs(); sa
 for (const [a,b] of [["fMinus",-2],["fPlus",2],["bMinus",-2],["bPlus",2]]) $(a).onclick = () => fsBy(b);
 
 // Молитвы
-const prayHTML = (id, drop) => P[id].x.map((p,i) => /^\(.*\)$|^Отче наш\.\.\./.test(p) ? '<p class="rub">'+esc(p)+'</p>' : '<p'+(drop&&i==0?' class="drop"':'')+'>'+esc(p)+'</p>').join("")
+const iconHTML = id => { const I = (typeof ICONS != "undefined") && ICONS[id]; if (!I) return "";
+  return '<figure class="icon"><img src="'+I.f+'" alt="'+esc(I.cap)+'" loading="lazy" width="300"><figcaption>'+esc(I.cap)+'<br>'+esc(I.lic)+(I.licUrl ? ' (<a href="'+I.licUrl+'">условия</a>)' : '')+'. <a href="'+I.src+'">Источник: Wikimedia Commons</a></figcaption></figure>'; };
+const srcsHTML = () => '<ul class="srcs">'+Object.values(ICONS).map(I => '<li><a href="'+I.src+'">'+esc(I.cap)+'</a> — '+esc(I.lic)+'</li>').join("")+'</ul>';
+const prayHTML = (id, drop) => (P[id].srcs ? srcsHTML() : "") + iconHTML(id) + P[id].x.map((p,i) => /^\(.*\)$|^Отче наш\.\.\./.test(p) ? '<p class="rub">'+esc(p)+'</p>' : '<p'+(drop&&i==0?' class="drop"':'')+'>'+esc(p)+'</p>').join("")
   + (P[id].link ? '<p><a class="btn" style="display:inline-flex;align-items:center;text-decoration:none" href="'+P[id].link+'">Читать полностью на «Азбуке веры» →</a></p>' : "");
 const doy = Math.floor((today - new Date(today.getFullYear(),0,0,12)) / DAY);
 let dIdx = doy % DAILY.length;
