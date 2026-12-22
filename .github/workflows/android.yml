@@ -19,7 +19,7 @@ jobs:
         run: |
           W=android/app/src/main/assets/www
           mkdir -p $W
-          cp index.html prayers.js cu.js meta.js path.js widgets.js nt.json ot.json manifest.json icon-192.png $W/
+          cp index.html prayers.js cu.js meta.js path.js widgets.js nt.json ot.json nc.json manifest.json icon-192.png $W/
           cp -r icons fonts data $W/
           sed -i '/serviceWorker/d' $W/index.html
       - name: Build unsigned release APK
