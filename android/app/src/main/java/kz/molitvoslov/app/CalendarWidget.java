@@ -35,7 +35,7 @@ public class CalendarWidget extends BaseWidget {
       Cal.Item nx = Cal.nextGreat(d);
       v.setTextViewText(R.id.next, nx == null ? "" : "До праздника «" + nx.n + "» " + Cal.days(ChronoUnit.DAYS.between(d, nx.d)) + ", " + Cal.dm(nx.d));
     }
-    v.setOnClickPendingIntent(R.id.root, open(ctx, "today", 13));
+    v.setOnClickPendingIntent(R.id.root, open(ctx, "calendar", 13));
     return v;
   }
 }

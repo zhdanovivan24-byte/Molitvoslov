@@ -283,11 +283,64 @@ body.im main>.card,body.tm main>.card,body.sm main>.card{display:none}
 .tmv{margin:0 0 1em}.tmv b{display:block;color:var(--acc);font-family:"PT Sans",sans-serif;font-size:.8em;letter-spacing:.02em;margin:0 0 2px}
 .lsmemo{margin:1.2em 0;border:1px solid var(--line);border-radius:12px;padding:10px 14px;background:var(--band)}.lsmemo summary{cursor:pointer;font-weight:700;color:var(--acc)}.tmo{font-style:italic}.tmo small{display:block;font-style:normal;color:var(--mute);font-size:.8em;margin-top:4px}.tmhelp{border-left:3px solid var(--acc);background:var(--band);padding:10px 12px;border-radius:8px;margin:1em 0}
 .tmicon{display:flex;gap:12px;align-items:center;text-decoration:none;color:var(--ink);margin:.4em 0 1em}.tmicon img{width:60px;height:80px;object-fit:contain;background:var(--band);border-radius:8px;border:1px solid var(--line)}
+/* Пять вкладок: Сегодня, Молитвы, Библия, Календарь, Вера; настройки под значком справа вверху */
+nav.tabs,body.app nav.tabs{grid-template-columns:repeat(5,1fr)}
+@media(max-width:374px){nav.tabs{padding-left:4px;padding-right:4px;gap:0}nav.tabs a{font-size:11px;letter-spacing:-.2px}nav.tabs a svg{width:24px;height:24px}}
+.gear{flex:none;width:44px;height:44px;border-radius:50%;border:1px solid var(--fast-line);background:var(--fast-bg);color:var(--hd-ink);display:inline-flex;align-items:center;justify-content:center}
+.gear svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+.pgh{font-size:30px;margin:0 0 14px}
+.more{margin:14px 0 0;font-size:15px;font-weight:700}.more a{color:var(--acc);text-decoration:none}
+.tqb{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:0 0 18px}
+.tqbtn{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;min-height:92px;padding:14px 8px;border-radius:22px;border:1px solid var(--line);background:var(--card);color:var(--ink);text-decoration:none;font-weight:700;font-size:16px;text-align:center;line-height:1.2}
+.tqbtn svg{width:30px;height:30px;fill:none;stroke:var(--acc);stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+.tcont{display:flex;align-items:center;gap:14px;text-decoration:none;color:var(--ink)}.tcont>span:first-child{flex:1;min-width:0}
+.tcont b{display:block;font-family:"Cormorant Garamond","PT Serif",Georgia,serif;font-size:24px;line-height:1.15}.tcont small:not(.lbl){display:block;color:var(--mute);font-size:14px;margin-top:4px}
+.tcont .lsgo,.tile .lsgo{flex:none;font-size:26px;color:var(--acc)}
+.sumf{font-weight:700;margin:0 0 6px}.sums{margin:0 0 10px}.sumr{margin:0;font-size:15px}.sumr b{color:var(--acc)}
+.near{list-style:none;margin:0;padding:0}.near li+li{border-top:1px solid var(--line)}
+.near button{display:flex;gap:14px;align-items:center;width:100%;text-align:left;background:none;border:0;padding:12px 0;color:var(--ink);font:inherit}
+.near .nd{flex:none;width:52px;text-align:center;line-height:1.1}.near .nd b{display:block;font-size:24px;font-family:"Cormorant Garamond","PT Serif",Georgia,serif}.near .nd small{font-size:13px;color:var(--mute)}
+.near .nt{flex:1;min-width:0;font-size:16px}.near .nt small{display:block;color:var(--mute);font-size:14px;margin-top:2px}
+.tiles{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:14px 0 18px}
+.tile{display:flex;flex-direction:column;gap:6px;min-height:118px;padding:16px 14px;border-radius:20px;border:1px solid var(--line);background:var(--card);color:var(--ink);text-decoration:none;text-align:left;font:inherit}
+.tile b{font-family:"Cormorant Garamond","PT Serif",Georgia,serif;font-size:21px;line-height:1.1}.tile small{color:var(--mute);font-size:13px;line-height:1.3}
+.tile svg{width:28px;height:28px;fill:none;stroke:var(--acc);stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+@media(max-width:374px){.tiles{gap:8px}.tile{padding:14px 10px}.tile b{font-size:19px}}
+.sres{list-style:none;margin:10px 0 0;padding:0}.sres li+li{border-top:1px solid var(--line)}
+.sres button,.sres a{display:block;width:100%;text-align:left;background:none;border:0;padding:12px 2px;color:var(--ink);font:inherit;text-decoration:none}
+.sres small{display:block;color:var(--mute);font-size:14px;margin-top:2px}.sres mark{background:var(--band);color:var(--acc);font-weight:700}
+#pRes{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:0 14px;margin:10px 0 14px}
+.bfind{margin:0 0 6px}.bduo{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:0 0 18px}.bduo .btn{text-decoration:none;display:inline-flex;align-items:center;justify-content:center;text-align:center}
+#bRes{margin:0 0 14px}#bRes .card{padding:16px 18px}
+.bmrow{display:flex;align-items:center;gap:8px}.bmrow button:first-child{flex:1}.bmrow .bmx{flex:none;width:40px;height:40px;border-radius:12px;border:1px solid var(--line);background:var(--card);color:var(--mute);padding:0;text-align:center}
+#bMark[aria-pressed=true]{color:var(--acc);border-color:var(--acc)}
+.calhd{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:0 0 12px}.calhd b{font-family:"Cormorant Garamond","PT Serif",Georgia,serif;font-size:26px}
+.calnav{width:44px;height:44px;border-radius:50%;border:1px solid var(--line);background:var(--card);color:var(--ink);font-size:24px;line-height:1}
+.calgrid{display:grid;grid-template-columns:repeat(7,1fr);gap:4px}
+.calgrid .wh{text-align:center;font-size:12px;font-weight:700;color:var(--mute);padding:2px 0 6px}
+.calgrid button{position:relative;aspect-ratio:1;min-height:36px;border-radius:12px;border:1px solid transparent;background:none;color:var(--ink);font:inherit;font-size:16px;font-weight:600;padding:0}
+.calgrid button.sun{color:var(--red)}.calgrid button.ot{opacity:.38}
+.calgrid button.td{border-color:var(--acc)}
+.calgrid button[aria-pressed=true]{background:var(--acc);color:var(--on-acc)}
+.calgrid button i{position:absolute;left:50%;bottom:4px;width:6px;height:6px;margin-left:-3px;border-radius:50%;background:var(--red)}
+.calgrid button[aria-pressed=true] i{background:var(--on-acc)}
+.cdot,.cring{display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--red);vertical-align:middle}.cring{background:none;border:1.5px solid var(--acc);width:10px;height:10px}
+.calleg{margin:12px 0 0}
+#cdT{font-size:28px;margin:0 0 4px}.cdfast{margin:0 0 10px;font-weight:700;font-size:15px}.cdfast i{display:inline-block;width:9px;height:9px;border-radius:50%;background:var(--acc);margin-right:8px}.cdfast.no i{background:var(--line)}
+.cdl{margin:0 0 4px}.cdl.big{font-weight:700;color:var(--red)}
+.icth{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:14px 0 0}.icth a{display:block}.icth img{display:block;width:100%;aspect-ratio:3/4;object-fit:contain;background:var(--band);border-radius:8px;border:1px solid var(--line)}
+.vnote{margin:0 4px 18px}
+.card .dn{border-color:var(--line);background:var(--band);color:var(--ink);min-height:44px;font-size:15px}
+.fsdemo{margin:14px 0 0;font-family:"Literata","PT Serif",Georgia,serif;font-size:var(--fs)}
+#pBody .qzbar h2{font-size:28px}
+[hidden]{display:none!important}
+#settings .size{margin-left:0}
+.calhd b{white-space:nowrap}@media(max-width:374px){.calhd b{font-size:22px}.calgrid{gap:2px}.calgrid button{font-size:15px;border-radius:10px}}
 </style>
 </head>
 <body>
 <header><div class="wrap">
-  <div class="mtop"><div class="mark">Лампада</div><button class="dn" id="dayNight" type="button"></button></div>
+  <div class="mtop"><div class="mark">Лампада</div><a class="gear" href="#settings" aria-label="Настройки"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg></a></div>
   <div class="date" id="date">Сегодня</div>
   <h1 class="feast" id="feast">Сегодня</h1>
   <div class="fast" id="fast"><i></i><span></span></div>
@@ -304,23 +357,30 @@ body.im main>.card,body.tm main>.card,body.sm main>.card{display:none}
 </header>
 <script>
 // День / Ночь: светлый вид по умолчанию, выбор запоминается
-(() => {
+addEventListener("DOMContentLoaded", () => {
   const b = document.getElementById("dayNight"), root = document.documentElement, meta = document.querySelector('meta[name="theme-color"]');
   const MOON = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z"/></svg>';
   const SUN = '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>';
   const apply = () => { const n = root.classList.contains("night");
-    b.innerHTML = n ? SUN + "День" : MOON + "Ночь";
+    b.innerHTML = n ? SUN + "Включить дневной вид" : MOON + "Включить ночной вид";
     b.setAttribute("aria-label", n ? "Включить дневной вид" : "Включить ночной вид");
     if (meta) meta.content = n ? "#4a1216" : "#F8F1E4";
     try { window.MolitvoslovApp && MolitvoslovApp.setNight && MolitvoslovApp.setNight(n); } catch (e) {} };
   b.onclick = () => { root.classList.toggle("night"); try { localStorage.setItem("pravapp.theme", root.classList.contains("night") ? "night" : "day"); } catch (e) {} apply(); };
   apply();
-})();
+});
 </script>
 <svg class="rule" viewBox="0 0 400 14" preserveAspectRatio="none" aria-hidden="true"><path d="M0 7h180M220 7h180" stroke="currentColor" stroke-width="1"/><path d="M200 1l6 6-6 6-6-6z" fill="currentColor"/></svg>
 
 <main class="wrap">
 <section id="today">
+  <div class="tqb"><a class="tqbtn" href="#prayers" data-rule="utro"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="13" r="4"/><path d="M12 4v2M5.6 7.6l1.4 1.4M18.4 7.6 17 9M3 13h2M19 13h2M3 20h18"/></svg><span>Утренние молитвы</span></a><a class="tqbtn" href="#prayers" data-rule="vecher"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z"/></svg><span>Вечерние молитвы</span></a></div>
+  <a class="card tcont" id="tCont" href="#bible"><span><small class="lbl">Продолжить чтение</small><b id="tContT">Библия</b><small id="tContS"></small></span><span class="lsgo" aria-hidden="true">›</span></a>
+  <div class="card" id="sumCard">
+    <p class="lbl">Святые и чтения дня</p>
+    <div id="sumDay"><p class="note">Загружаю…</p></div>
+    <p class="more"><a href="#calendar">Святые, жития и чтения в календаре ›</a></p>
+  </div>
   <div class="card path">
     <div class="phead"><h2>Сегодняшний путь</h2><span class="streak" id="pStreak" title="Дней подряд"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2c1 3.5 4.5 5.5 4.5 10a4.5 4.5 0 0 1-9 0c0-2 1-3.5 2-4.5 0 2 1 3 2 3-1-3 .5-6 .5-8.5z"/></svg><b id="pStreakN">0</b></span></div>
     <div class="pweek" id="pWeek"></div>
@@ -349,53 +409,26 @@ body.im main>.card,body.tm main>.card,body.sm main>.card{display:none}
       <div class="row"><button class="btn pri" data-mk="2">Помолился</button><button class="btn" id="dOther">Другая молитва</button><a class="btn" href="#prayers" id="dRule" style="text-decoration:none;display:inline-flex;align-items:center">Утреннее правило</a></div>
     </div>
   </div>
-  <div class="card" id="sCard">
-    <p class="lbl">Святые дня</p>
-    <div id="sDay"><p class="note">Загружаю…</p></div>
+  <div class="card" id="nearCard">
+    <p class="lbl">Ближайшие дни</p>
+    <ul class="near" id="nearList"></ul>
+    <p class="more"><a href="#calendar">Весь календарь ›</a></p>
   </div>
-  <div class="card" id="rCard">
-    <p class="lbl">Апостол и Евангелие дня</p>
-    <div id="rDay"><p class="note">Загружаю…</p></div>
-  </div>
-  <div class="card" id="wCard">
-    <p class="lbl">Праздники недели</p>
-    <div class="row" style="margin-bottom:4px"><h2 id="wTitle" style="margin:0">Эта неделя</h2></div>
-    <p class="note" id="wRange" style="margin:2px 0 12px"></p>
-    <ul class="week" id="wList"></ul>
-    <div class="row" style="margin-top:14px"><button class="btn" id="wPrev">← Раньше</button><button class="btn" id="wNow">Эта неделя</button><button class="btn" id="wNext">Дальше →</button></div>
-    <p class="note">Здесь главные праздники, памяти самых почитаемых святых, недели церковного года и пост. Полный список святых каждого дня открывается на «Азбуке веры».</p>
-  </div>
-  <div class="card">
-    <p class="lbl">Чтение дня по плану</p>
-    <div id="tPlans"></div>
-    <p class="note">Апостол и Евангелие дня по церковному календарю — в карточке выше.</p>
-  </div>
-  <div class="card" id="icCard" hidden>
-    <p class="lbl">Икона дня</p>
-    <a class="icday" id="icDay" href="#icons"></a>
-    <p class="note" style="margin:12px 0 0"><a href="#icons">Все иконы и тест «Узнай икону»</a></p>
-  </div>
-  <div class="card" id="learnCard">
-    <p class="lbl">Учиться и искать ответ</p>
-    <div class="lrn" id="lsCard">
-      <a class="lsent" href="#steps"><span><b>Первые шаги в храме</b><small id="lsSum">10 коротких уроков: храм, свечи, исповедь, причастие</small></span><span class="lsgo" aria-hidden="true">›</span></a>
-    </div>
-    <div class="lrn" id="spCard">
-      <a class="lsent" href="#sprosit"><span><b>Спросить</b><small>50 вопросов о вере, храме, молитве и жизни: короткие ответы</small></span><span class="lsgo" aria-hidden="true">›</span></a>
-    </div>
-    <div class="lrn" id="tmCard">
-      <a class="lsent" href="#temy"><span><b>Слово Божие на всякий случай</b><small>Гнев, уныние, страх, болезнь, утрата: стихи и молитвы</small></span><span class="lsgo" aria-hidden="true">›</span></a>
-    </div>
-  </div>
-  <div class="card quiz" id="qCard">
-    <div class="phead"><h2>Викторина по Евангелию</h2></div>
-    <p class="note" id="qSum" style="margin:8px 0 14px"></p>
-    <div class="row"><a class="btn pri" href="#quiz" id="qPlay">Играть</a></div>
+  <div class="card" id="begCard">
+    <a class="lsent" href="#steps"><span><small class="lbl" style="margin:0 0 4px">Начинающим</small><b>Первые шаги в храме</b><small>10 коротких уроков: храм, свечи, исповедь, причастие</small></span><span class="lsgo" aria-hidden="true">›</span></a>
   </div>
 </section>
 
 <section id="prayers" hidden>
-  <div class="row" style="margin-bottom:14px"><h2 style="font-size:28px">Молитвы</h2>
+  <div id="pHome">
+    <h2 class="pgh">Молитвы</h2>
+    <input type="search" id="pFind" class="spfind" placeholder="Найти молитву или святого" aria-label="Поиск молитвы или святого" autocomplete="off">
+    <ul class="sres" id="pRes" hidden></ul>
+    <div class="tiles" id="pCats"></div>
+    <a class="card tcont" id="pCont" href="#prayers" hidden><span><small class="lbl">Продолжить с места</small><b id="pContT"></b><small id="pContS"></small></span><span class="lsgo" aria-hidden="true">›</span></a>
+  </div>
+  <div id="pBody" hidden>
+  <div class="row" style="margin-bottom:14px"><div class="qzbar" style="margin:0"><button class="qzback" id="pBack" type="button" aria-label="Ко всем разделам молитв">‹</button><h2 id="pCatT">Молитвы</h2></div>
     <div class="size"><button id="fMinus" aria-label="Мельче">А−</button><button id="fPlus" aria-label="Крупнее">А+</button></div></div>
   <div class="row" style="margin:-4px 0 14px"><button class="cubtn" id="cuBtn" type="button" aria-pressed="false"><span>Ѻ҆́ч҃е</span>Старинные буквы</button></div>
   <div class="chips" id="gChips"></div>
@@ -403,13 +436,22 @@ body.im main>.card,body.tm main>.card,body.sm main>.card{display:none}
   <p class="note" id="gNote" style="margin:-8px 0 12px"></p>
   <p class="note" id="cuNote" style="margin:-4px 0 12px" hidden>Церковнославянские тексты взяты из изданий Часослова, Псалтири следованной, Служебника и Минеи, набранных проектом Ponomar. Шрифт Ponomar Unicode, свободная лицензия SIL OFL.</p>
   <ul class="plist" id="gList"></ul>
+  </div>
 </section>
 
 <section id="bible" hidden>
+  <div id="bHub" hidden>
+    <h2 class="pgh">Библия</h2>
+    <form id="bFind" class="bfind" role="search"><input type="search" id="bQ" class="spfind" placeholder="Ин 3:16 или слово" aria-label="Поиск по Библии: место или слово" autocomplete="off"></form>
+    <div id="bRes"></div>
+    <a class="card tcont" id="bCont" href="#bible"><span><small class="lbl">Продолжить чтение</small><b id="bContT"></b><small id="bContS"></small></span><span class="lsgo" aria-hidden="true">›</span></a>
+    <div class="bduo"><a class="btn" href="#plan" id="bPlanBtn">План чтения</a><button class="btn" id="bBmBtn" type="button" aria-expanded="false">Закладки</button></div>
+    <div class="card" id="bBm" hidden><p class="lbl">Закладки</p><ul class="sres" id="bBmList"></ul></div>
+  </div>
   <div id="bLoad" class="note">Загружаю текст Библии…</div>
   <div id="bBooks" hidden></div>
   <div id="bRead" hidden>
-    <div class="row"><button class="btn" id="bBack">← Книги</button>
+    <div class="row"><button class="btn" id="bBack">← Книги</button><button class="btn" id="bMark" type="button" aria-pressed="false">☆ В закладки</button>
       <div class="size"><button id="bMinus" aria-label="Мельче">А−</button><button id="bPlus" aria-label="Крупнее">А+</button></div></div>
     <h2 id="bTitle" style="font-size:30px;margin:16px 0 0"></h2>
     <div class="chaps" id="bChaps"></div>
@@ -419,7 +461,12 @@ body.im main>.card,body.tm main>.card,body.sm main>.card{display:none}
 </section>
 
 <section id="plan" hidden>
-  <h2 style="font-size:28px;margin-bottom:14px">План чтения</h2>
+  <div class="qzbar"><a class="qzback" href="#bible" aria-label="К Библии">‹</a><h2>План чтения</h2></div>
+  <div class="card">
+    <p class="lbl">Чтение дня по плану</p>
+    <div id="tPlans"></div>
+    <p class="note">Апостол и Евангелие дня по церковному календарю — в разделе «Календарь».</p>
+  </div>
   <div class="chips" id="pChips"></div>
   <p id="pIntro" style="margin:0"></p>
   <div class="bar"><span id="pBar" style="width:0%"></span></div>
@@ -428,8 +475,128 @@ body.im main>.card,body.tm main>.card,body.sm main>.card{display:none}
   <div class="row" style="margin-top:14px"><button class="btn" id="pMore">Показать ещё</button></div>
   <p class="saved" id="saved">Отметки сохраняются на этом устройстве, в этом браузере.</p>
 </section>
+<section id="calendar" hidden>
+  <h2 class="pgh">Календарь</h2>
+  <div class="card cal" id="calCard">
+    <div class="calhd"><button class="calnav" id="calPrev" type="button" aria-label="Предыдущий месяц">‹</button><b id="calT"></b><button class="calnav" id="calNext" type="button" aria-label="Следующий месяц">›</button></div>
+    <div class="calgrid" id="calGrid"></div>
+    <p class="note calleg"><i class="cdot"></i> великий праздник · <i class="cring"></i> сегодня</p>
+  </div>
+  <div class="card" id="cdCard">
+    <p class="lbl" id="cdLbl">Сегодня</p>
+    <h2 id="cdT"></h2>
+    <p class="note" id="cdOld" style="margin:0 0 10px"></p>
+    <p class="cdfast" id="cdFast"></p>
+    <div id="cdList"></div>
+    <div class="row" style="margin-top:12px" id="cdNow" hidden><button class="btn" id="cdToday" type="button">К сегодняшнему дню</button></div>
+  </div>
+  <div class="card" id="rCard">
+    <p class="lbl">Апостол и Евангелие дня</p>
+    <div id="rDay"><p class="note">Загружаю…</p></div>
+  </div>
+  <div class="card" id="sCard">
+    <p class="lbl">Жития и святые дня</p>
+    <div id="sDay"><p class="note">Загружаю…</p></div>
+  </div>
+  <div class="card" id="wCard">
+    <p class="lbl">Праздники недели</p>
+    <div class="row" style="margin-bottom:4px"><h2 id="wTitle" style="margin:0">Эта неделя</h2></div>
+    <p class="note" id="wRange" style="margin:2px 0 12px"></p>
+    <ul class="week" id="wList"></ul>
+    <div class="row" style="margin-top:14px"><button class="btn" id="wPrev">← Раньше</button><button class="btn" id="wNow">Эта неделя</button><button class="btn" id="wNext">Дальше →</button></div>
+    <p class="note">Здесь главные праздники, памяти самых почитаемых святых, недели церковного года и пост. Полный список святых каждого дня открывается на «Азбуке веры».</p>
+  </div>
+  <p class="note">Календарь святых и чтений — справочный, не официальный месяцеслов Русской Православной Церкви. Перед службой сверяйтесь с храмом.</p>
+</section>
+<section id="vera" hidden>
+  <h2 class="pgh">Вера</h2>
+  <div class="card" id="learnCard">
+    <p class="lbl">Учиться и искать ответ</p>
+    <div class="lrn" id="lsCard">
+      <a class="lsent" href="#steps"><span><b>Первые шаги в храме</b><small id="lsSum">10 коротких уроков: храм, свечи, исповедь, причастие</small></span><span class="lsgo" aria-hidden="true">›</span></a>
+    </div>
+    <div class="lrn" id="spCard">
+      <a class="lsent" href="#sprosit"><span><b>Вопросы и ответы</b><small>50 вопросов о вере, храме, молитве и жизни: короткие ответы</small></span><span class="lsgo" aria-hidden="true">›</span></a>
+    </div>
+    <div class="lrn" id="tmCard">
+      <a class="lsent" href="#temy"><span><b>Слово Божие на всякий случай</b><small>Гнев, уныние, страх, болезнь, утрата: стихи и молитвы</small></span><span class="lsgo" aria-hidden="true">›</span></a>
+    </div>
+  </div>
+  <div class="card" id="icCard" hidden>
+    <p class="lbl">Иконы и святые</p>
+    <a class="icday" id="icDay" href="#icons"></a>
+    <div class="icth" id="icThumbs"></div>
+    <p class="more"><a href="#icons">Все иконы ›</a></p>
+  </div>
+  <div class="card quiz" id="qCard">
+    <p class="lbl">Проверить себя</p>
+    <div class="phead"><h2>Викторина по Евангелию</h2></div>
+    <p class="note" id="qSum" style="margin:8px 0 14px"></p>
+    <div class="row"><a class="btn pri" href="#quiz" id="qPlay">Играть</a><a class="btn" href="#icons-test">Тест «Узнай икону»</a></div>
+  </div>
+  <p class="note vnote">За советом о своей жизни обращайтесь к священнику.</p>
+</section>
+<section id="settings" hidden>
+  <div class="qzbar"><button class="qzback" id="setBack" type="button" aria-label="Назад">‹</button><h2>Настройки</h2></div>
+  <div class="card">
+    <p class="lbl">Размер букв</p>
+    <div class="row" style="align-items:center"><div class="size"><button id="sMinus" aria-label="Мельче">А−</button><button id="sPlus" aria-label="Крупнее">А+</button></div><span class="note" id="sFs" style="margin:0"></span></div>
+    <p class="fsdemo">Так будут выглядеть молитвы и Библия.</p>
+  </div>
+  <div class="card">
+    <p class="lbl">Вид</p>
+    <button class="dn" id="dayNight" type="button"></button>
+  </div>
+  <div class="card" id="setWid" hidden>
+    <a class="lsent" href="#widgets"><span><b>Виджеты</b><small>Молитва, стих, слово святых отцов и календарь на главном экране телефона</small></span><span class="lsgo" aria-hidden="true">›</span></a>
+  </div>
+<div class="card author" >
+  <p class="lbl">Об авторе</p>
+  <h2 style="font-size:30px;margin-bottom:6px">Жданов Иван</h2>
+  <p style="margin:0 0 14px">Автор приложения «Лампада». Вопросы, пожелания и замечания пишите в WhatsApp.</p>
+  <div class="row"><a class="btn wa" href="https://wa.me/77066085040"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20l1.3-3.9A8 8 0 1 1 8 18.8z"/><path d="M9 9.5c0 3 2.5 5.5 5.5 5.5l1-1.5-2-1-1 1c-1-.5-2-1.5-2.5-2.5l1-1-1-2z"/></svg>Написать в WhatsApp</a></div>
+  <p class="note">Телефон: 8 706 608 50 40</p>
+</div>
+<div class="card" id="licCard">
+  <details class="srcdet"><summary class="lbl">Источники текстов и лицензии</summary>
+  <p class="lbl" style="margin-top:14px">Тексты в приложении и их источники</p>
+  <ul class="srcs">
+    <li><b>Святые дня и праздники на 2027 год</b> — по открытой базе <a href="https://github.com/VBog/bg-calendar">VBog/bg-calendar</a> (лицензия GNU GPL v2, <a href="data/GPL-2.0.txt">текст лицензии</a>), с дополнениями по решениям Синода и календарю Казахстанского митрополичьего округа.</li>
+    <li><b>Апостол и Евангелие дня на 2027 год</b> — по приходскому календарю храма Рождества Христова в Букишкисе (<a href="https://bukiski-hram.org/ru/calendar-2027.html">bukiski-hram.org</a>), выборочно сверено с «Азбукой веры».</li>
+    <li><b>Святые и чтения на 22–31 декабря 2026 года</b> — по Богослужебным указаниям Московской Патриархии (<a href="https://patriarchia.ru/bu/2026-12-22">patriarchia.ru</a>), сверено с календарём «Азбуки веры»; чтения с условием отмечены, их стоит сверить с храмом.</li>
+    <li><b>Акафист святителю Николаю</b> — цифровая редакция <a href="https://ru.wikisource.org/w/index.php?title=%D0%90%D0%BA%D0%B0%D1%84%D0%B8%D1%81%D1%82_%D0%A1%D0%B2%D1%8F%D1%82%D0%B8%D1%82%D0%B5%D0%BB%D1%8E_%D0%9D%D0%B8%D0%BA%D0%BE%D0%BB%D0%B0%D1%8E&amp;oldid=5668469">Викитеки</a> (<a href="https://ru.wikisource.org/w/index.php?title=%D0%90%D0%BA%D0%B0%D1%84%D0%B8%D1%81%D1%82_%D0%A1%D0%B2%D1%8F%D1%82%D0%B8%D1%82%D0%B5%D0%BB%D1%8E_%D0%9D%D0%B8%D0%BA%D0%BE%D0%BB%D0%B0%D1%8E&amp;action=history">авторы правок</a>), лицензия <a href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA 4.0</a>; повторения кондаков выписаны полностью.</li>
+    <li><b>Акафист святителю Спиридону</b> — автор священник Александр Цветков, одобрен Святейшим Синодом в 1886 году; текст по изданию прихода храма святителя Спиридона в Ломоносове (<a href="https://spyridon.spb.ru/2013/03/16/akafist/">spyridon.spb.ru</a>).</li>
+    <li><b>Полные утреннее и вечернее правила</b> — традиционный церковнославянский текст гражданским шрифтом, по молитвослову «Азбуки веры» и Синодальному молитвослову 1893 года.</li>
+    <li><b>Тропари и кондаки у икон</b> — Минеи (киевское издание 1893 года, переиздание Сретенского монастыря), Псалтирь следованная (1978 и 1993), набранные проектом Ponomar (<a href="https://github.com/slavonic/cu-md-sandbox">slavonic/cu-md-sandbox</a>); сверено с базой Ponomar (<a href="https://github.com/typiconman/ponomar">typiconman/ponomar</a>, GNU GPL v3), тропарь и кондак Ангелу Хранителю и кондак иконе «Всех скорбящих Радость» — также с molitvoslov.org.</li>
+    <li><b>Молитвы у икон Пантелеимону, Петру и Февронии, Иоакиму и Анне, Сергию Радонежскому, Анастасии Узорешительнице и перед иконой «Всех скорбящих Радость»</b> — традиционные тексты по молитвослову «Азбуки веры» (<a href="https://azbyka.ru/molitvoslov/">azbyka.ru</a>); у каждой иконы указано, откуда молитва и что в редакции не сверено.</li>
+    <li><b>Молитвы ко Причастию</b> (три канона, Последование, благодарственные молитвы), <b>молитвы на разные случаи</b>, <b>Псалтирь по кафизмам</b>, <b>Часы Пасхи</b> и <b>акафисты</b> Иисусу Сладчайшему, Пресвятой Богородице, великомученику Пантелеимону и преподобному Сергию Радонежскому — по молитвослову <a href="https://azbyka.ru/molitvoslov/">«Азбуки веры»</a>; под каждым текстом ссылка на его страницу. Молитва преподобного Амвросия Оптинского о детях — по изданию на predanie.ru.</li>
+    <li><b>Раздел «Вопросы и ответы»</b> — 50 ответов, написанных своими словами по страницам «Азбуки веры», журнала «Фома» и официальных документов Русской Православной Церкви; под каждым ответом источник со ссылкой. Священник ответы пока не проверял.</li>
+    <li><b>Раздел «Темы»</b> — стихи по Синодальному переводу; слова святых отцов — раздел «Святоотеческое наследие» «Азбуки веры», под каждой цитатой автор, книга, место и ссылка.</li>
+    <li><b>«Ещё молитвы»</b> (молитва святого Ефрема Сирина, молитва Оптинских старцев на начало дня, тропарь и кондак о умножении любви, благодарственная молитва святого праведного Иоанна Кронштадтского) — молитвослов «Азбуки веры», ссылка под каждым текстом.</li>
+    <li><b>Памятка к исповеди и Причастию в уроках 4 и 6</b> — «Никольский Благовест», <a href="https://nikolski.kz/prikhozhaninu.html">www.nikolski.kz</a>, Никольский собор г. Алматы; это порядок одного собора.</li>
+    <li><b>Тропари и кондаки в разделе «Иконы»</b> — «Азбука веры»: раздел «Молитвослов» и церковный календарь; ссылка на страницу источника стоит под каждым текстом.</li>
+    <li><b>Раздел «Иконы»</b> — изображения старинных икон с <a href="https://commons.wikimedia.org/">Wikimedia Commons</a>, уменьшенные для работы без интернета; автор или школа, время, место хранения, лицензия и ссылка на источник указаны под каждой иконой. Тексты карточек написаны своими словами по «Азбуке веры» и другим источникам, названным в карточке.</li>
+    <li><b>Краткие жития</b> в «Святых дня» и у икон — написаны своими словами по «Азбуке веры» и сайту Православной Церкви Казахстана (<a href="https://pck.kz">pck.kz</a>); у каждого жития ссылка для сверки.</li>
+    <li><b>Неканонические книги Ветхого Завета</b> (2-я и 3-я Ездры, Товит, Иудифь, Премудрость Соломона, Сирах, Послание Иеремии, Варух, 1–3-я Маккавейские) — Синодальный перевод по изданию Российского библейского общества 1995 года, цифровой текст открытого проекта <a href="https://github.com/onlydotbible/rst">onlydotbible/rst</a> (проект указывает общественное достояние).</li>
+    <li><b>Молитвы старинными буквами</b> — тексты проекта Ponomar (<a href="https://github.com/slavonic/cu-md-sandbox">slavonic/cu-md-sandbox</a>); шрифт Ponomar Unicode, лицензия <a href="fonts/OFL.txt">SIL OFL 1.1</a>.</li>
+    <li><b>Шрифты оформления</b> — Cormorant Garamond, Literata, PT Sans и Ruslan Display из <a href="https://fonts.google.com/">Google Fonts</a>, лицензия SIL OFL 1.1; сохранены в самом приложении, чтобы вид не менялся без интернета.</li>
+  </ul>
+  <p class="lbl" style="margin-top:18px">Надёжные источники</p>
+  <ul class="srcs">
+    <li><a href="https://www.patriarchia.ru">Патриархия.ru</a> — официальный сайт Русской Православной Церкви</li>
+    <li><a href="https://pravoslavie.ru">Православие.Ru</a> и <a href="https://days.pravoslavie.ru">его календарь</a> — портал Сретенского монастыря</li>
+    <li><a href="https://azbyka.ru">Азбука веры</a> — один из крупнейших православных порталов: молитвослов, акафисты, Библия с толкованиями, жития</li>
+    <li><a href="https://www.pravenc.ru">Православная энциклопедия</a> — под общей редакцией Патриарха</li>
+    <li><a href="https://pck.kz">Православная Церковь Казахстана</a> — сайт Митрополичьего округа</li>
+  </ul>
+  <p class="note">Тексты в приложении: Библия в Синодальном переводе (Новый Завет и Ветхий Завет, включая неканонические книги и дополнения Синодального издания), молитвы по традиционному молитвослову, в том числе по молитвослову «Азбуки веры» с разрешения портала.</p>
+  </details>
+  <p class="note">Тексты молитвослова портала <a href="https://azbyka.ru">«Азбука веры»</a> используются с разрешения портала, со ссылкой на источник.</p>
+  <p class="note">Календарь святых и чтений — справочный, не официальный месяцеслов Русской Православной Церкви. Перед службой сверяйтесь с храмом.</p>
+</div>
+</section>
 <section id="widgets" hidden>
-  <h2 style="font-size:36px;margin-bottom:8px">Виджеты</h2>
+  <div class="qzbar"><a class="qzback" href="#settings" aria-label="К настройкам">‹</a><h2>Виджеты</h2></div>
   <p class="note" style="margin:0 0 16px">Четыре виджета для главного экрана. Каждый можно растянуть до малого, среднего или большого размера. Тексты меняются каждый день в полночь.</p>
   <div class="card">
     <p class="lbl">Экран блокировки</p>
@@ -449,7 +616,7 @@ body.im main>.card,body.tm main>.card,body.sm main>.card{display:none}
 </section>
 <section id="steps" hidden>
   <div id="lsHome">
-    <div class="qzbar"><a class="qzback" href="#today" aria-label="Назад">‹</a><h2>Первые шаги в храме</h2></div>
+    <div class="qzbar"><a class="qzback" href="#vera" aria-label="Назад">‹</a><h2>Первые шаги в храме</h2></div>
     <div class="card">
       <p class="lsnote" id="lsNote"></p>
       <div id="lsIntro" class="lstext"></div>
@@ -468,7 +635,7 @@ body.im main>.card,body.tm main>.card,body.sm main>.card{display:none}
 </section>
 <section id="temy" hidden>
   <div id="tmHome">
-    <div class="qzbar"><a class="qzback" href="#today" aria-label="Назад">‹</a><h2>Темы</h2></div>
+    <div class="qzbar"><a class="qzback" href="#vera" aria-label="Назад">‹</a><h2>Темы</h2></div>
     <p class="note" style="margin:0 0 12px">Страсти и добродетели, трудные дни: что говорит Писание и как молиться.</p>
     <div id="tmList"></div>
   </div>
@@ -482,7 +649,7 @@ body.im main>.card,body.tm main>.card,body.sm main>.card{display:none}
 </section>
 <section id="sprosit" hidden>
   <div id="spHome">
-    <div class="qzbar"><a class="qzback" href="#today" aria-label="Назад">‹</a><h2>Спросить</h2></div>
+    <div class="qzbar"><a class="qzback" href="#vera" aria-label="Назад">‹</a><h2>Вопросы и ответы</h2></div>
     <input type="search" id="spFind" class="spfind" placeholder="Найти вопрос: исповедь, пост…" aria-label="Поиск по вопросам">
     <div class="chips" id="spChips" style="margin:10px 0 12px"></div>
     <ol class="splist" id="spList"></ol>
@@ -500,7 +667,7 @@ body.im main>.card,body.tm main>.card,body.sm main>.card{display:none}
 </section>
 <section id="icons" hidden>
   <div id="icHome">
-    <div class="qzbar"><a class="qzback" href="#today" aria-label="Назад">‹</a><h2>Иконы</h2></div>
+    <div class="qzbar"><a class="qzback" href="#vera" aria-label="Назад">‹</a><h2>Иконы</h2></div>
     <div class="chips" id="icChips" style="margin:0 0 12px"></div>
     <p class="note" id="icCount" style="margin:0 0 12px"></p>
     <div class="icgrid" id="icGrid"></div>
@@ -521,7 +688,7 @@ body.im main>.card,body.tm main>.card,body.sm main>.card{display:none}
 </section>
 <section id="quiz" hidden>
   <div id="qzHome">
-    <div class="qzbar"><a class="qzback" href="#today" aria-label="Назад">‹</a><h2>Викторина по Евангелию</h2></div>
+    <div class="qzbar"><a class="qzback" href="#vera" aria-label="Назад">‹</a><h2>Викторина по Евангелию</h2></div>
     <div class="card qzhero">
       <p class="note" id="qzStat" style="margin:0 0 14px"></p>
       <button class="btn pri qzbig" id="qzGo"></button>
@@ -564,59 +731,14 @@ body.im main>.card,body.tm main>.card,body.sm main>.card{display:none}
     <ul class="srcs" id="vChannels"></ul>
   </div>
 </section>
-<div class="card author" style="margin-top:10px">
-  <p class="lbl">Об авторе</p>
-  <h2 style="font-size:30px;margin-bottom:6px">Жданов Иван</h2>
-  <p style="margin:0 0 14px">Автор приложения «Лампада». Вопросы, пожелания и замечания пишите в WhatsApp.</p>
-  <div class="row"><a class="btn wa" href="https://wa.me/77066085040"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20l1.3-3.9A8 8 0 1 1 8 18.8z"/><path d="M9 9.5c0 3 2.5 5.5 5.5 5.5l1-1.5-2-1-1 1c-1-.5-2-1.5-2.5-2.5l1-1-1-2z"/></svg>Написать в WhatsApp</a></div>
-  <p class="note">Телефон: 8 706 608 50 40</p>
-</div>
-<div class="card" style="margin-top:10px" id="licCard">
-  <details class="srcdet"><summary class="lbl">Источники текстов и лицензии</summary>
-  <p class="lbl" style="margin-top:14px">Тексты в приложении и их источники</p>
-  <ul class="srcs">
-    <li><b>Святые дня и праздники на 2027 год</b> — по открытой базе <a href="https://github.com/VBog/bg-calendar">VBog/bg-calendar</a> (лицензия GNU GPL v2, <a href="data/GPL-2.0.txt">текст лицензии</a>), с дополнениями по решениям Синода и календарю Казахстанского митрополичьего округа.</li>
-    <li><b>Апостол и Евангелие дня на 2027 год</b> — по приходскому календарю храма Рождества Христова в Букишкисе (<a href="https://bukiski-hram.org/ru/calendar-2027.html">bukiski-hram.org</a>), выборочно сверено с «Азбукой веры».</li>
-    <li><b>Святые и чтения на 22–31 декабря 2026 года</b> — по Богослужебным указаниям Московской Патриархии (<a href="https://patriarchia.ru/bu/2026-12-22">patriarchia.ru</a>), сверено с календарём «Азбуки веры»; чтения с условием отмечены, их стоит сверить с храмом.</li>
-    <li><b>Акафист святителю Николаю</b> — цифровая редакция <a href="https://ru.wikisource.org/w/index.php?title=%D0%90%D0%BA%D0%B0%D1%84%D0%B8%D1%81%D1%82_%D0%A1%D0%B2%D1%8F%D1%82%D0%B8%D1%82%D0%B5%D0%BB%D1%8E_%D0%9D%D0%B8%D0%BA%D0%BE%D0%BB%D0%B0%D1%8E&amp;oldid=5668469">Викитеки</a> (<a href="https://ru.wikisource.org/w/index.php?title=%D0%90%D0%BA%D0%B0%D1%84%D0%B8%D1%81%D1%82_%D0%A1%D0%B2%D1%8F%D1%82%D0%B8%D1%82%D0%B5%D0%BB%D1%8E_%D0%9D%D0%B8%D0%BA%D0%BE%D0%BB%D0%B0%D1%8E&amp;action=history">авторы правок</a>), лицензия <a href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA 4.0</a>; повторения кондаков выписаны полностью.</li>
-    <li><b>Акафист святителю Спиридону</b> — автор священник Александр Цветков, одобрен Святейшим Синодом в 1886 году; текст по изданию прихода храма святителя Спиридона в Ломоносове (<a href="https://spyridon.spb.ru/2013/03/16/akafist/">spyridon.spb.ru</a>).</li>
-    <li><b>Полные утреннее и вечернее правила</b> — традиционный церковнославянский текст гражданским шрифтом, по молитвослову «Азбуки веры» и Синодальному молитвослову 1893 года.</li>
-    <li><b>Тропари и кондаки у икон</b> — Минеи (киевское издание 1893 года, переиздание Сретенского монастыря), Псалтирь следованная (1978 и 1993), набранные проектом Ponomar (<a href="https://github.com/slavonic/cu-md-sandbox">slavonic/cu-md-sandbox</a>); сверено с базой Ponomar (<a href="https://github.com/typiconman/ponomar">typiconman/ponomar</a>, GNU GPL v3), тропарь и кондак Ангелу Хранителю и кондак иконе «Всех скорбящих Радость» — также с molitvoslov.org.</li>
-    <li><b>Молитвы у икон Пантелеимону, Петру и Февронии, Иоакиму и Анне, Сергию Радонежскому, Анастасии Узорешительнице и перед иконой «Всех скорбящих Радость»</b> — традиционные тексты по молитвослову «Азбуки веры» (<a href="https://azbyka.ru/molitvoslov/">azbyka.ru</a>); у каждой иконы указано, откуда молитва и что в редакции не сверено.</li>
-    <li><b>Молитвы ко Причастию</b> (три канона, Последование, благодарственные молитвы), <b>молитвы на разные случаи</b>, <b>Псалтирь по кафизмам</b>, <b>Часы Пасхи</b> и <b>акафисты</b> Иисусу Сладчайшему, Пресвятой Богородице, великомученику Пантелеимону и преподобному Сергию Радонежскому — по молитвослову <a href="https://azbyka.ru/molitvoslov/">«Азбуки веры»</a>; под каждым текстом ссылка на его страницу. Молитва преподобного Амвросия Оптинского о детях — по изданию на predanie.ru.</li>
-    <li><b>Раздел «Спросить»</b> — 50 ответов, написанных своими словами по страницам «Азбуки веры», журнала «Фома» и официальных документов Русской Православной Церкви; под каждым ответом источник со ссылкой. Священник ответы пока не проверял.</li>
-    <li><b>Раздел «Темы»</b> — стихи по Синодальному переводу; слова святых отцов — раздел «Святоотеческое наследие» «Азбуки веры», под каждой цитатой автор, книга, место и ссылка.</li>
-    <li><b>«Ещё молитвы»</b> (молитва святого Ефрема Сирина, молитва Оптинских старцев на начало дня, тропарь и кондак о умножении любви, благодарственная молитва святого праведного Иоанна Кронштадтского) — молитвослов «Азбуки веры», ссылка под каждым текстом.</li>
-    <li><b>Памятка к исповеди и Причастию в уроках 4 и 6</b> — «Никольский Благовест», <a href="https://nikolski.kz/prikhozhaninu.html">www.nikolski.kz</a>, Никольский собор г. Алматы; это порядок одного собора.</li>
-    <li><b>Тропари и кондаки в разделе «Иконы»</b> — «Азбука веры»: раздел «Молитвослов» и церковный календарь; ссылка на страницу источника стоит под каждым текстом.</li>
-    <li><b>Раздел «Иконы»</b> — изображения старинных икон с <a href="https://commons.wikimedia.org/">Wikimedia Commons</a>, уменьшенные для работы без интернета; автор или школа, время, место хранения, лицензия и ссылка на источник указаны под каждой иконой. Тексты карточек написаны своими словами по «Азбуке веры» и другим источникам, названным в карточке.</li>
-    <li><b>Краткие жития</b> в «Святых дня» и у икон — написаны своими словами по «Азбуке веры» и сайту Православной Церкви Казахстана (<a href="https://pck.kz">pck.kz</a>); у каждого жития ссылка для сверки.</li>
-    <li><b>Неканонические книги Ветхого Завета</b> (2-я и 3-я Ездры, Товит, Иудифь, Премудрость Соломона, Сирах, Послание Иеремии, Варух, 1–3-я Маккавейские) — Синодальный перевод по изданию Российского библейского общества 1995 года, цифровой текст открытого проекта <a href="https://github.com/onlydotbible/rst">onlydotbible/rst</a> (проект указывает общественное достояние).</li>
-    <li><b>Молитвы старинными буквами</b> — тексты проекта Ponomar (<a href="https://github.com/slavonic/cu-md-sandbox">slavonic/cu-md-sandbox</a>); шрифт Ponomar Unicode, лицензия <a href="fonts/OFL.txt">SIL OFL 1.1</a>.</li>
-    <li><b>Шрифты оформления</b> — Cormorant Garamond, Literata, PT Sans и Ruslan Display из <a href="https://fonts.google.com/">Google Fonts</a>, лицензия SIL OFL 1.1; сохранены в самом приложении, чтобы вид не менялся без интернета.</li>
-  </ul>
-  <p class="lbl" style="margin-top:18px">Надёжные источники</p>
-  <ul class="srcs">
-    <li><a href="https://www.patriarchia.ru">Патриархия.ru</a> — официальный сайт Русской Православной Церкви</li>
-    <li><a href="https://pravoslavie.ru">Православие.Ru</a> и <a href="https://days.pravoslavie.ru">его календарь</a> — портал Сретенского монастыря</li>
-    <li><a href="https://azbyka.ru">Азбука веры</a> — один из крупнейших православных порталов: молитвослов, акафисты, Библия с толкованиями, жития</li>
-    <li><a href="https://www.pravenc.ru">Православная энциклопедия</a> — под общей редакцией Патриарха</li>
-    <li><a href="https://pck.kz">Православная Церковь Казахстана</a> — сайт Митрополичьего округа</li>
-  </ul>
-  <p class="note">Тексты в приложении: Библия в Синодальном переводе (Новый Завет и Ветхий Завет, включая неканонические книги и дополнения Синодального издания), молитвы по традиционному молитвослову, в том числе по молитвослову «Азбуки веры» с разрешения портала.</p>
-  </details>
-  <p class="note">Тексты молитвослова портала <a href="https://azbyka.ru">«Азбука веры»</a> используются с разрешения портала, со ссылкой на источник.</p>
-  <p class="note">Календарь святых и чтений — справочный, не официальный месяцеслов Русской Православной Церкви. Перед службой сверяйтесь с храмом.</p>
-</div>
 </main>
 
 <nav class="tabs" aria-label="Разделы">
-  <a href="#today" data-t="today"><svg viewBox="0 0 24 24"><rect x="4" y="5" width="16" height="15" rx="2"/><path d="M4 10h16M9 3v4M15 3v4M12 13v5M10 15h4"/></svg>Сегодня</a>
+  <a href="#today" data-t="today"><svg viewBox="0 0 24 24"><circle cx="12" cy="13" r="4"/><path d="M12 4v2M5.6 7.6l1.4 1.4M18.4 7.6 17 9M3 13h2M19 13h2M3 20h18"/></svg>Сегодня</a>
   <a href="#prayers" data-t="prayers"><svg viewBox="0 0 24 24"><path d="M12 2.5c-2 2.4-2 4.2 0 5.5 2-1.3 2-3.1 0-5.5zM12 8v2M9 10h6v11H9zM7 21h10"/></svg>Молитвы</a>
   <a href="#bible" data-t="bible"><svg viewBox="0 0 24 24"><path d="M12 6c-2-1.5-5-2-8-1.5v14c3-.5 6 0 8 1.5 2-1.5 5-2 8-1.5v-14c-3-.5-6 0-8 1.5zM12 6v14"/></svg>Библия</a>
-  <a href="#plan" data-t="plan"><svg viewBox="0 0 24 24"><path d="M5 6l1.5 1.5L9 5M5 12l1.5 1.5L9 11M5 18l1.5 1.5L9 17M12 6h7M12 12h7M12 18h7"/></svg>План</a>
-  <a href="#video" data-t="video" hidden><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="3"/><path d="M10 9l5 3-5 3z"/></svg>Видео</a>
-  <a href="#widgets" data-t="widgets" hidden><svg viewBox="0 0 24 24"><rect x="4" y="4" width="7" height="7" rx="2"/><rect x="13" y="4" width="7" height="7" rx="2"/><rect x="4" y="13" width="7" height="7" rx="2"/><rect x="13" y="13" width="7" height="7" rx="2"/></svg>Виджеты</a>
+  <a href="#calendar" data-t="calendar"><svg viewBox="0 0 24 24"><rect x="4" y="5" width="16" height="15" rx="2"/><path d="M4 10h16M9 3v4M15 3v4M12 13v5M10 15h4"/></svg>Календарь</a>
+  <a href="#vera" data-t="vera"><svg viewBox="0 0 24 24"><path d="M12 2v5M10 4h4M6 21V11l6-4 6 4v10M3 21h18M10 21v-4a2 2 0 0 1 4 0v4"/></svg>Вера</a>
 </nav>
 
 <script src="prayers.js"></script>
@@ -746,6 +868,63 @@ let SAINTS = null, READS = null, XS = null, XR = null; // XS/XR: дни до 1 �
 const sOf = d => Y27(d) ? (SAINTS && SAINTS[idx27(d)]) || null : (XS && XS[ymdStr(d)]) || null;
 const rOf = d => Y27(d) ? (READS && READS[idx27(d)]) || null : (XR && XR[ymdStr(d)]) || null;
 const ymdStr = d => d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());
+// Выбранный в календаре день; данные святых и чтений есть на 22–31 декабря 2026 и на весь 2027 год
+let selDay = today;
+const calHas = d => Y27(d) || (d.getFullYear() == 2026 && d.getMonth() == 11 && d.getDate() >= 22);
+const CAL_RANGE = 'В приложении святые дня есть на 22–31 декабря 2026 года и на весь 2027 год.';
+function calLoad(d){
+  if (Y27(d) && !SAINTS) loadData("saints2027").then(x => { SAINTS = x; renderSaints(); renderWeek(); }).catch(() => {});
+  if (Y27(d) && !READS) loadData("readings2027").then(x => { READS = x; renderReadings(); }).catch(() => {});
+  if (calHas(d) && !Y27(d) && !XS) loadData("kalendar-2026-12").then(x => { XS = x.saints || {}; XR = x.readings || {}; renderSaints(); renderReadings(); renderWeek(); }).catch(() => {});
+}
+// Сегодня: короткая карточка «Святые и чтения дня» (полностью — в календаре)
+function renderSum(){
+  const el = $("sumDay"); if (!el) return;
+  const x = sOf(today), r = rOf(today), inf = dayInfo(today);
+  const feasts = x ? x[2] : inf.list.map(i => i.n);
+  let h = feasts.slice(0, 2).map(n => '<p class="sumf">'+esc(n)+'</p>').join("");
+  if (x && x[1].length) h += '<p class="sums">'+x[1].slice(0, 3).map(esc).join("; ")+(x[1].length > 3 ? '; и другие' : '')+'</p>';
+  if (r) { const lit = r[1].filter(sv => sv[0] == "Лит."), refs = (lit.length ? lit : r[1]).flatMap(sv => sv[1].map(q => q[6]));
+    if (refs.length) h += '<p class="sumr"><b>Чтения:</b> '+esc(refs.slice(0, 4).join(", "))+'</p>'; }
+  if (!x && calHas(today) && today >= new Date(2026,11,1) && today <= new Date(2028,0,31)) h += '<p class="note" style="margin:0">Загружаю…</p>';
+  el.innerHTML = h || '<p class="note" style="margin:0">'+CAL_RANGE+'</p>';
+}
+// Сегодня: два ближайших дня; нажатие открывает день в календаре
+function renderNear(){
+  const el = $("nearList"); if (!el) return; let h = "";
+  for (const k of [1, 2]) { const d = add(today, k), x = sOf(d), inf = dayInfo(d), big = inf.list.find(i => i.g), f = fastOf(d);
+    const name = big ? big.n : (x && (x[2][0] || x[1][0])) || (inf.list[0] || {}).n || (f[0] ? f[1] : "");
+    h += '<li><button type="button" data-nd="'+k+'"><span class="nd"><b>'+d.getDate()+'</b><small>'+MON[d.getMonth()].slice(0, 3)+'</small></span><span class="nt">'+(k == 1 ? "Завтра" : "Послезавтра")+', '+WD[d.getDay()]
+      + (name ? '<small>'+esc(name)+'</small>' : '')+'</span><span class="lsgo" aria-hidden="true">›</span></button></li>'; }
+  el.innerHTML = h;
+}
+$("nearList").onclick = e => { const b = e.target.closest("[data-nd]"); if (!b) return; calPick(add(today, +b.dataset.nd)); location.hash = "#calendar"; };
+// Календарь: месяц, точки великих праздников, выбранный день
+const MONN = ["Январь","Февраль","Март","Апрель","Май","Июнь","Июль","Август","Сентябрь","Октябрь","Ноябрь","Декабрь"];
+let calM = new Date(today.getFullYear(), today.getMonth(), 1, 12);
+function renderCal(){
+  const y = calM.getFullYear(), m = calM.getMonth(), first = new Date(y, m, 1, 12), off = (first.getDay() + 6) % 7, start = add(first, -off);
+  const n = new Date(y, m + 1, 0).getDate(), cells = Math.ceil((off + n) / 7) * 7;
+  $("calT").textContent = MONN[m] + " " + y;
+  let h = ["Пн","Вт","Ср","Чт","Пт","Сб","Вс"].map(w => '<span class="wh" aria-hidden="true">'+w+'</span>').join("");
+  for (let k = 0; k < cells; k++) { const d = add(start, k), big = dayInfo(d).list.find(i => i.g), cls = [d.getMonth() != m ? "ot" : "", d.getDay() == 0 ? "sun" : "", same(d, today) ? "td" : ""].filter(Boolean).join(" ");
+    h += '<button type="button" data-cd="'+k+'"'+(cls ? ' class="'+cls+'"' : '')+' aria-pressed="'+same(d, selDay)+'" aria-label="'+d.getDate()+' '+MON[d.getMonth()]+(big ? ', '+esc(big.n) : '')+(same(d, today) ? ', сегодня' : '')+'">'+d.getDate()+(big ? '<i></i>' : '')+'</button>'; }
+  $("calGrid").innerHTML = h; $("calGrid").dataset.start = start.getTime();
+}
+function renderDayCard(){
+  const d = selDay, old = add(d, -13), inf = dayInfo(d), isT = same(d, today);
+  $("cdLbl").textContent = (isT ? "Сегодня, " : "") + WD[d.getDay()];
+  $("cdT").textContent = d.getDate() + " " + MON[d.getMonth()] + (d.getFullYear() != today.getFullYear() ? " " + d.getFullYear() : "");
+  $("cdOld").textContent = "По старому стилю " + old.getDate() + " " + MON[old.getMonth()];
+  $("cdFast").className = "cdfast" + (inf.fast[0] ? "" : " no"); $("cdFast").innerHTML = '<i></i>' + esc(inf.fast[1]);
+  $("cdList").innerHTML = inf.list.map(i => '<p class="cdl'+(i.g ? ' big' : '')+'">'+esc(i.n)+'</p>').join("");
+  $("cdNow").hidden = isT;
+}
+function calPick(d){ selDay = ymd(d); calM = new Date(selDay.getFullYear(), selDay.getMonth(), 1, 12); calLoad(selDay); renderCal(); renderDayCard(); renderSaints(); renderReadings(); }
+$("calGrid").onclick = e => { const b = e.target.closest("[data-cd]"); if (b) calPick(add(new Date(+$("calGrid").dataset.start), +b.dataset.cd)); };
+$("calPrev").onclick = () => { calM = new Date(calM.getFullYear(), calM.getMonth() - 1, 1, 12); renderCal(); };
+$("calNext").onclick = () => { calM = new Date(calM.getFullYear(), calM.getMonth() + 1, 1, 12); renderCal(); };
+$("cdToday").onclick = () => calPick(today);
 const azDay = d => '<a class="wall" href="https://azbyka.ru/days/'+ymdStr(d)+'">Все святые дня →</a>';
 function saintsMore(d){
   const x = sOf(d); if (!x) return azDay(d);
@@ -754,8 +933,8 @@ function saintsMore(d){
   return '<details class="wsaints"><summary>Все святые дня ('+all.length+') ▾</summary><ul>'+all.map(n=>'<li>'+esc(n)+'</li>').join("")+'</ul></details>';
 }
 function renderSaints(){
-  const el = $("sDay");
-  if (!Y27(today) && !sOf(today)) { el.innerHTML = '<p class="note">'+(today < new Date(2027,0,1) ? 'Святые дня появятся с 1 января 2027.' : 'Святые дня есть в приложении только на 2027 год.')+' Сегодня: <a href="https://azbyka.ru/days/'+ymdStr(today)+'">святые на «Азбуке веры»</a>.</p>'; return; }
+  const el = $("sDay"), today = selDay; renderSum(); renderNear();
+  if (!calHas(today)) { el.innerHTML = '<p class="note">'+CAL_RANGE+' На этот день: <a href="https://azbyka.ru/days/'+ymdStr(today)+'">святые на «Азбуке веры»</a>.</p>'; return; }
   if (!sOf(today)) { el.innerHTML = '<p class="note">Загружаю…</p>'; return; }
   const x = sOf(today), o = new Date(x[0] + "T12:00:00");
   const top = 6, more = x[1].length - top;
@@ -767,8 +946,8 @@ function renderSaints(){
 }
 const SVC = { "Лит.": "На литургии", "Утр.": "На утрене", "На веч.:": "На вечерне", "На 6-м часе:": "На шестом часе", "На 1-м часе:": "На первом часе", "На 3-м часе:": "На третьем часе", "На 9-м часе:": "На девятом часе" };
 function renderReadings(){
-  const el = $("rDay");
-  if (!Y27(today) && !rOf(today)) { el.innerHTML = '<p class="note">'+(today < new Date(2027,0,1) ? 'Чтения дня появятся с 1 января 2027.' : 'Чтения дня есть в приложении только на 2027 год.')+' Сегодня: <a href="https://azbyka.ru/biblia/days">«Евангелие дня» на «Азбуке веры»</a>.</p>'; return; }
+  const el = $("rDay"), today = selDay; renderSum();
+  if (!calHas(today)) { el.innerHTML = '<p class="note">'+CAL_RANGE.replace("святые", "чтения")+' На этот день: <a href="https://azbyka.ru/biblia/days">«Евангелие дня» на «Азбуке веры»</a>.</p>'; return; }
   if (!rOf(today)) { el.innerHTML = '<p class="note">Загружаю…</p>'; return; }
   const [, svcs, review, lnote] = rOf(today);
   const hasLit = svcs.some(s => s[0] == "Лит.");
@@ -782,9 +961,9 @@ function renderReadings(){
   h += '<p class="note">Нажмите на ссылку, чтобы открыть место в Библии. Календарь справочный.</p>';
   el.innerHTML = h;
 }
-$("rDay").onclick = e => { const b = e.target.closest("[data-rd]"); if (!b || !rOf(today)) return;
-  const [si, ri] = b.dataset.rd.split(".").map(Number), r = rOf(today)[1][si][1][ri];
-  HL = { b: r[1], c: r[2]-1, v1: r[3], v2: r[5], s: r[8] || null }; st.pos = { b: r[1], c: r[2]-1 }; save(); location.hash = "#bible"; showBible(); };
+$("rDay").onclick = e => { const b = e.target.closest("[data-rd]"); if (!b || !rOf(selDay)) return;
+  const [si, ri] = b.dataset.rd.split(".").map(Number), r = rOf(selDay)[1][si][1][ri];
+  HL = { b: r[1], c: r[2]-1, v1: r[3], v2: r[5], s: r[8] || null }; goRead(r[1], r[2]-1); };
 let HL = null;
 if (today >= new Date(2026,11,1) && today <= new Date(2028,0,31)) {
   loadData("saints2027").then(d => { SAINTS = d; renderSaints(); renderWeek(); }).catch(() => { $("sDay").innerHTML = '<p class="note">Не удалось открыть список святых. <a href="https://azbyka.ru/days/'+ymdStr(today)+'">Святые дня на «Азбуке веры»</a>.</p>'; });
@@ -826,10 +1005,11 @@ function save(){
 }
 
 
-function applyFs(){ document.documentElement.style.setProperty("--fs", st.fs + "px"); }
+function applyFs(){ document.documentElement.style.setProperty("--fs", st.fs + "px"); const f = $("sFs"); if (f) f.textContent = "Размер " + st.fs; }
 applyFs();
 const fsBy = n => { st.fs = Math.max(15, Math.min(30, st.fs + n)); applyFs(); save(); };
-for (const [a,b] of [["fMinus",-2],["fPlus",2],["bMinus",-2],["bPlus",2]]) $(a).onclick = () => fsBy(b);
+for (const [a,b] of [["fMinus",-2],["fPlus",2],["bMinus",-2],["bPlus",2],["sMinus",-2],["sPlus",2]]) $(a).onclick = () => fsBy(b);
+applyFs();
 
 // Молитвы
 const iconHTML = id => { const I = (typeof ICONS != "undefined") && ICONS[id]; if (!I) return "";
@@ -998,14 +1178,50 @@ $("qzGrid").onclick = e => { const b = e.target.closest("[data-l]"); if (b && !b
 qz(); renderQuiz();
 const evening = today && (new Date().getHours() >= 17 || new Date().getHours() < 4);
 let grp = evening ? "vecher" : "utro";
+// Разделы молитв (главная раздела «Молитвы»): каждый собирает свои группы; группа без раздела попадает в «Ежедневные»
+const PI = d => '<svg viewBox="0 0 24 24" aria-hidden="true">'+d+'</svg>';
+const PCATS = [
+  { id: "daily", t: "Ежедневные", s: "Утренние, вечерние, основные, перед едой", g: ["utro","vecher","osnovnye","eda","p_dop"], i: '<path d="M12 2.5c-2 2.4-2 4.2 0 5.5 2-1.3 2-3.1 0-5.5zM12 8v2M9 10h6v11H9zM7 21h10"/>' },
+  { id: "comm", t: "Исповедь и Причастие", s: "Правило ко Причастию, благодарственные", g: ["p_comm"], i: '<path d="M7 3h10c0 5-2 8-5 8s-5-3-5-8zM12 11v6M8 21h8M10 17h4"/>' },
+  { id: "psal", t: "Псалтирь и акафисты", s: "Кафизмы и акафисты", g: ["p_psal","akafisty"], i: '<path d="M12 6c-2-1.5-5-2-8-1.5v14c3-.5 6 0 8 1.5 2-1.5 5-2 8-1.5v-14c-3-.5-6 0-8 1.5zM12 6v14"/>' },
+  { id: "occ", t: "На разные случаи", s: "О болящих, о детях, в дорогу", g: ["p_occ"], i: '<path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10z"/>' },
+  { id: "saints", t: "Молитвы святым", s: "Перед иконами: тропари, кондаки", g: ["ikony"], i: '<circle cx="12" cy="9" r="5"/><circle cx="12" cy="9" r="2"/><path d="M6 21c0-3.5 2.7-6 6-6s6 2.5 6 6"/>' },
+  { id: "pasch", t: "Часы Пасхи", s: "Всю Светлую седмицу", g: ["p_pasch"], i: '<path d="M12 3v18M8 7h8M7 13h10M9 18l6-2"/>' }
+];
+const catOf = g => (PCATS.find(c => c.g.includes(g)) || PCATS[0]).id;
+const catG = c => GROUPS.filter(g => catOf(g.id) == c);
+let pcat = null, pEnter = false;
+const chipG = () => catG(pcat || catOf(grp));
+function pShow(){ $("pHome").hidden = !!pcat; $("pBody").hidden = !pcat; renderPHome(); }
+function pChips(){ const G = chipG(), c = PCATS.find(x => x.id == (pcat || catOf(grp)));
+  $("gChips").hidden = G.length < 2; $("pCatT").textContent = c ? c.t : "Молитвы";
+  if (pcat) try { localStorage.setItem("pravapp.lastg", grp); } catch (e) {} }
+// Переход к молитвам из другого места (главная, темы, иконы): сразу нужный раздел
+function pEnterGo(){ pcat = catOf(grp); if (location.hash == "#prayers" && !$("prayers").hidden) { pShow(); try { history.replaceState({ pc: pcat }, ""); } catch (e) {} } else pEnter = true; }
+function pOpenCat(id, g){ const G = catG(id); if (!G.length) return; pcat = id;
+  grp = g && G.some(x => x.id == g) ? g : id == "daily" ? (evening ? "vecher" : "utro") : G[0].id;
+  try { history.replaceState(Object.assign({}, history.state || {}, { py: scrollY }), ""); history.pushState({ pc: id, ph: 1 }, "", "#prayers"); } catch (e) {}
+  renderGroup(); pShow(); scrollTo(0, 0); }
+function renderPHome(){
+  $("pCats").innerHTML = PCATS.filter(c => catG(c.id).length).map(c => '<button class="tile" type="button" data-pc="'+c.id+'">'+PI(c.i)+'<b>'+esc(c.t)+'</b><small>'+esc(c.s)+'</small></button>').join("");
+  let lg = null; try { lg = localStorage.getItem("pravapp.lastg"); } catch (e) {}
+  const G = lg && GROUPS.find(g => g.id == lg), cont = $("pCont"); cont.hidden = !G; if (!G) return;
+  let pos = null; try { pos = JSON.parse(localStorage.getItem("pravapp.pkpos" + (G.id == "p_comm" ? "" : "." + G.id)) || "null"); } catch (e) {}
+  $("pContT").textContent = G.t; $("pContS").textContent = pos && pos.g == G.id && pos.h ? "С того места: " + pos.h : "Открыть, где читали";
+}
+$("pCats").onclick = e => { const b = e.target.closest("[data-pc]"); if (b) pOpenCat(b.dataset.pc); };
+$("pCont").onclick = e => { e.preventDefault(); let lg = null; try { lg = localStorage.getItem("pravapp.lastg"); } catch (x) {} if (!lg) return;
+  pOpenCat(catOf(lg), lg); let k = 0; const t = () => { const c = $("gList").querySelector("[data-cont]"); if (c) c.click(); else if (++k < 30) setTimeout(t, 100); }; setTimeout(t, 50); };
+$("pBack").onclick = () => { const hs = history.state || {}; if (hs.ph) history.go(hs.pv ? -2 : -1); else { pcat = null; pShow(); try { history.replaceState({}, ""); } catch (e) {} scrollTo(0, 0); } };
+document.querySelectorAll(".tqbtn[data-rule]").forEach(a => a.onclick = () => { grp = a.dataset.rule; pEnterGo(); renderGroup(); });
 $("dRule").textContent = evening ? "Вечернее правило" : "Утреннее правило";
-$("dRule").onclick = () => { grp = evening ? "vecher" : "utro"; renderGroup(); };
+$("dRule").onclick = () => { grp = evening ? "vecher" : "utro"; pEnterGo(); renderGroup(); };
 let ruleMode = "short", ruleForm = "m";
 try { ruleMode = localStorage.getItem("pravapp.rule") == "full" ? "full" : "short"; ruleForm = localStorage.getItem("pravapp.form") == "f" ? "f" : "m"; } catch (e) {}
 const subOf = id => AKA && AKA[id] ? "13 кондаков и 12 икосов, полный текст" : (typeof ICON_TEXTS != "undefined" && ICON_TEXTS[id] ? P[id].s + " · тропарь, кондак" + ((n => n > 1 ? " и молитвы" : n ? " и молитва" : "")(ICON_TEXTS[id].b.filter(b => /^Молитв/.test(b.h)).length)) : P[id].s);
 function keepOpen(fn){ const open = [...document.querySelectorAll("#gList details")].map(d => d.open); fn(); document.querySelectorAll("#gList details").forEach((d,i) => { if (i < open.length) d.open = open[i]; }); }
 function renderGroup(){
-  $("gChips").innerHTML = GROUPS.map(g => '<button class="chip" data-g="'+g.id+'" aria-pressed="'+(g.id==grp)+'">'+esc(g.t)+'</button>').join("");
+  pChips(); $("gChips").innerHTML = chipG().map(g => '<button class="chip" data-g="'+g.id+'" aria-pressed="'+(g.id==grp)+'">'+esc(g.t)+'</button>').join("");
   const g = GROUPS.find(x => x.id == grp);
   $("gNote").textContent = g.note || "";
   const isRule = grp == "utro" || grp == "vecher";
@@ -1052,7 +1268,8 @@ const chaptersOf = b => { const p = PARTS[partOf(b)]; return p ? (b < NTB ? p[b]
 const OT_ORDER = [27,28,29,30,31,32,33,34,35,36,37,38,39,40,78,41,42,66,67,68,43,44,45,77,46,47,48,69,70,49,50,51,71,72,52,53,54,55,56,57,58,59,60,61,62,63,64,65,73,74,75,76];
 const ORDER = [...Array(NTB).keys(), ...OT_ORDER], ORD_POS = Object.fromEntries(ORDER.map((b, i) => [b, i]));
 const nameOf = b => META[b][0], shortOf = b => META[b][1], lenOf = b => META[b][2];
-function goRead(b, c){ st.pos = {b, c}; save(); location.hash = "#bible"; showBible(); }
+let bWant = false;
+function goRead(b, c){ st.pos = {b, c}; save(); if (location.hash == "#bible" && !$("bible").hidden) { bibleMark(scrollY); showBible(); scrollTo(0, 0); } else { bWant = true; location.hash = "#bible"; showBible(); } }
 
 // Планы: Новый Завет (глава + псалом в день) и Ветхий Завет (3 главы в день, без Псалтири)
 const NTSEQ = [], OTSEQ = [];
@@ -1070,6 +1287,8 @@ const nextDay = p => { const d = st[PLANS[p].key]; for (let i=0;i<PLANS[p].n;i++
 const mark = (p, i, on) => { const k = PLANS[p].key; st[k] = on ? [...new Set([...st[k], i])] : st[k].filter(x => x != i); save(); renderToday(); renderPlan(); };
 
 // Сегодня: чтение по плану
+function renderTCont(){ const {b, c} = st.pos; if (!META[b]) return; $("tContT").textContent = chName(b, c); $("tContS").textContent = st.done.length || st.doneOT.length || b || c ? "С того места, где остановились" : "Начать с Евангелия от Матфея"; }
+$("tCont").onclick = e => { e.preventDefault(); HL = null; goRead(st.pos.b, st.pos.c); };
 function renderToday(){
   $("tPlans").innerHTML = ["nt","ot"].map(p => {
     const P = PLANS[p], i = nextDay(p);
@@ -1131,17 +1350,68 @@ function chapter(){
     + vs.join("") + ins.filter(a => a.after == null).map(block).join("");
   if (hl) { const f = $("bText").querySelector("p.hl"); if (f) setTimeout(() => f.scrollIntoView({block:"center"}), 50); }
   $("bPrev").disabled = ORD_POS[b]==0 && c==0; $("bNext").disabled = ORD_POS[b]==ORDER.length-1 && c==lenOf(b)-1;
+  bmBtn();
 }
 async function showBible(open){
   if (!$("bBooks").firstChild) bookList();
   const reading = open !== "list";
-  $("bBooks").hidden = reading; $("bRead").hidden = !reading;
-  if (!reading) { $("bLoad").hidden = true; return; }
+  $("bBooks").hidden = reading; $("bRead").hidden = !reading; $("bHub").hidden = reading;
+  if (!reading) { $("bLoad").hidden = true; renderBHub(); return; }
   if (!PARTS[partOf(st.pos.b)]) { $("bLoad").hidden = false; $("bLoad").textContent = "Загружаю текст…"; $("bRead").hidden = true; }
   try { await loadPart(partOf(st.pos.b)); } catch(e){ $("bLoad").textContent = "Не удалось загрузить текст. Обновите страницу."; return; }
   if (st.pos.b == ESTH || st.pos.b == DAN) try { await loadPart("nc"); } catch(e){} // предисловие Есфири и вставки Даниила
   $("bLoad").hidden = true; $("bRead").hidden = false; chapter();
 }
+// Закладки: главы, последние сверху (pravapp.bm)
+let BM = []; try { const o = JSON.parse(localStorage.getItem("pravapp.bm") || "[]"); if (Array.isArray(o)) BM = o.filter(x => Array.isArray(x) && META[x[0]] && x[1] >= 0 && x[1] < lenOf(x[0])); } catch (e) {}
+const bmSave = () => { try { localStorage.setItem("pravapp.bm", JSON.stringify(BM)); } catch (e) {} };
+const bmHas = (b, c) => BM.some(x => x[0] == b && x[1] == c);
+const chName = (b, c) => b >= ADD ? nameOf(b) : nameOf(b) + (b == PS ? ", псалом " : ", глава ") + (c + 1);
+function bmBtn(){ const on = bmHas(st.pos.b, st.pos.c); $("bMark").setAttribute("aria-pressed", on); $("bMark").textContent = on ? "★ В закладках" : "☆ В закладки"; }
+$("bMark").onclick = () => { const {b, c} = st.pos; BM = bmHas(b, c) ? BM.filter(x => !(x[0] == b && x[1] == c)) : [[b, c], ...BM].slice(0, 100); bmSave(); bmBtn(); };
+function renderBHub(){
+  const {b, c} = st.pos; $("bContT").textContent = chName(b, c); $("bContS").textContent = META[b] && b < NTB ? "Новый Завет" : "Ветхий Завет";
+  $("bBmBtn").textContent = "Закладки" + (BM.length ? " (" + BM.length + ")" : "");
+  $("bBmList").innerHTML = BM.length ? BM.map(([x, y]) => '<li class="bmrow"><button type="button" data-bm="'+x+'-'+y+'">'+esc(chName(x, y))+'</button><button type="button" class="bmx" data-bmx="'+x+'-'+y+'" aria-label="Убрать закладку">✕</button></li>').join("")
+    : '<li><p class="note" style="margin:0 0 6px">Закладок пока нет. В главе нажмите «☆ В закладки».</p></li>';
+}
+const bOpen = (b, c) => { bibleMark(scrollY); st.pos = {b, c}; save(); showBible(); scrollTo(0, 0); };
+$("bCont").onclick = e => { e.preventDefault(); HL = null; bOpen(st.pos.b, st.pos.c); };
+$("bBmBtn").onclick = () => { const on = $("bBm").hidden; $("bBm").hidden = !on; $("bBmBtn").setAttribute("aria-expanded", on); };
+$("bBmList").onclick = e => { const x = e.target.closest("[data-bmx]"), o = e.target.closest("[data-bm]");
+  if (x) { const [b, c] = x.dataset.bmx.split("-").map(Number); BM = BM.filter(q => !(q[0] == b && q[1] == c)); bmSave(); renderBHub(); return; }
+  if (o) { const [b, c] = o.dataset.bm.split("-").map(Number); HL = null; bOpen(b, c); } };
+// Поиск: место («Ин 3:16», «Пс 50», «1 Кор 13») или слова (сначала Новый Завет, по кнопке — и Ветхий)
+const bNorm = t => t.toLowerCase().replace(/ё/g, "е");
+const bKey = t => bNorm(t).replace(/[.\s]/g, "");
+function bRef(q){ const m = /^\s*(\d?\s*[а-яё]+)\.?\s*(\d+)(?:\s*[:,.]\s*(\d+)(?:\s*[-–—]\s*(\d+))?)?\s*$/i.exec(q); if (!m) return null;
+  const k = bKey(m[1]); let b = ORDER.find(i => bKey(shortOf(i)) == k);
+  if (b == null && k.length >= 3) b = ORDER.find(i => bKey(nameOf(i)).startsWith(k) || bKey(nameOf(i)).replace(/^(евангелиеот|книга|посланиекевреям)/, "").startsWith(k));
+  if (b == null) return null; const c = +m[2] - 1; if (c < 0 || c >= lenOf(b)) return null;
+  return { b, c, v1: m[3] ? +m[3] : 0, v2: m[4] ? +m[4] : m[3] ? +m[3] : 0 }; }
+let bAll = false, bTimer = 0;
+async function bSearch(){
+  const q = $("bQ").value.trim(), box = $("bRes"); if (!q) { box.innerHTML = ""; return; }
+  const r = bRef(q);
+  if (r) { box.innerHTML = '<div class="card"><ul class="sres"><li><button type="button" data-hit="'+r.b+'-'+r.c+'-'+r.v1+'-'+r.v2+'"><b>'+esc(shortOf(r.b)+" "+(r.c+1)+(r.v1 ? ":"+r.v1+(r.v2 > r.v1 ? "–"+r.v2 : "") : ""))+'</b><small>'+esc(chName(r.b, r.c)+(r.v1 ? ", стих "+r.v1+(r.v2 > r.v1 ? "–"+r.v2 : "") : ""))+'</small></button></li></ul></div>'; return; }
+  const W = bNorm(q).split(/[^а-яa-z0-9]+/).filter(w => w.length >= 3);
+  if (!W.length) { box.innerHTML = '<div class="card"><p class="note" style="margin:0">Напишите место, например «Ин 3:16», или слово из трёх букв и длиннее.</p></div>'; return; }
+  box.innerHTML = '<div class="card"><p class="note" style="margin:0">Ищу…</p></div>';
+  try { await loadPart("nt"); if (bAll) { await loadPart("ot"); await loadPart("nc"); } } catch (e) { box.innerHTML = '<div class="card"><p class="note" style="margin:0">Не удалось открыть текст Библии.</p></div>'; return; }
+  if ($("bQ").value.trim() != q) return;
+  const hits = []; let n = 0;
+  for (const b of ORDER) { if (b >= NTB && !bAll) continue; const ch = chaptersOf(b); if (!ch) continue;
+    ch.forEach((vs, c) => vs.forEach((v0, i) => { const v = v0.replace(/ ?\|\| ?/g, " "), t = bNorm(v); if (W.every(w => t.includes(w))) { n++; if (hits.length < 40) hits.push([b, c, i + 1, v, t.indexOf(W[0])]); } })); }
+  const snip = (v, at) => { const a = Math.max(0, at - 50), t = (a ? "…" : "") + v.slice(a, at + 90) + (at + 90 < v.length ? "…" : ""), k = at - a + (a ? 1 : 0);
+    return esc(t.slice(0, k)) + '<mark>' + esc(t.slice(k, k + W[0].length)) + '</mark>' + esc(t.slice(k + W[0].length)); };
+  box.innerHTML = '<div class="card"><p class="lbl">'+(n ? 'Найдено: '+n+(n > hits.length ? ', показаны первые '+hits.length : '') : 'Ничего не найдено')+(bAll ? '' : ' · в Новом Завете')+'</p>'
+    + (hits.length ? '<ul class="sres">'+hits.map(([b, c, v, x, at]) => '<li><button type="button" data-hit="'+b+'-'+c+'-'+v+'-'+v+'"><b>'+esc(shortOf(b)+" "+(c+1)+":"+v)+'</b><small>'+snip(x, at)+'</small></button></li>').join("")+'</ul>' : '')
+    + (bAll ? '' : '<div class="row" style="margin-top:12px"><button class="btn" type="button" id="bAllGo">Искать и в Ветхом Завете</button></div>') + '</div>';
+}
+$("bFind").onsubmit = e => { e.preventDefault(); clearTimeout(bTimer); bSearch(); try { $("bQ").blur(); } catch (x) {} };
+$("bQ").oninput = () => { clearTimeout(bTimer); bTimer = setTimeout(bSearch, 450); };
+$("bRes").onclick = e => { if (e.target.closest("#bAllGo")) { bAll = true; bSearch(); return; } const h = e.target.closest("[data-hit]"); if (!h) return;
+  const [b, c, v1, v2] = h.dataset.hit.split("-").map(Number); HL = v1 ? { b, c, v1, v2 } : null; bOpen(b, c); };
 const move = async (b, c) => { st.pos = {b, c}; save(); await showBible(); $("bTitle").scrollIntoView(); };
 // Кнопка «Назад» телефона: из главы — к списку книг на то же место, из списка — дальше по истории
 function bibleMark(y){ try { if ((history.state || {}).bv == "read") return; history.replaceState({ bv: "list", y: y || 0 }, ""); history.pushState({ bv: "read" }, "", "#bible"); } catch (e) {} }
@@ -1214,7 +1484,7 @@ $("vChannels").innerHTML = CH.map(c => '<li><a href="'+c.u+'">'+esc(c.n)+'</a>: 
 
 // Виджеты Android: превью трёх размеров с сегодняшними текстами (те же правила выбора, что в приложении)
 const APP = window.MolitvoslovApp;
-if (APP) { document.body.classList.add("app"); document.querySelector('nav.tabs a[data-t="widgets"]').hidden = false; }
+if (APP) { document.body.classList.add("app"); $("setWid").hidden = false; }
 function renderWidgets(){
   if (typeof WIDGET_TEXTS == "undefined") return;
   const W = WIDGET_TEXTS, ep = Math.round(Date.UTC(today.getFullYear(), today.getMonth(), today.getDate()) / DAY);
@@ -1278,7 +1548,7 @@ lsSum();
 let lsCached = false;
 function lsPrecache(){ if (lsCached || APP || !("caches" in window) || !LSN) return; lsCached = true;
   const u = new Set(); for (const x of LSN.lessons) x.h.replace(/src="(lessons\/[^"]+)"/g, (m, f) => u.add(f)); u.forEach(f => fetch(f).catch(() => {})); }
-function goPray(g, mode, sec){ grp = g; if (mode && ruleMode != mode) ruleMode = mode; location.hash = "#prayers"; renderGroup();
+function goPray(g, mode, sec){ grp = g; if (mode && ruleMode != mode) ruleMode = mode; pEnterGo(); location.hash = "#prayers"; renderGroup();
   if (!sec) return; let k = 0; const t = setInterval(() => { const d = [...document.querySelectorAll("#gList details")].find(x => x.querySelector("summary").textContent.trim().startsWith(sec));
     if (d) { d.open = true; d.scrollIntoView({ block: "start" }); clearInterval(t); } else if (++k > 40) clearInterval(t); }, 100); }
 let lsTimer = 0;
@@ -1333,6 +1603,7 @@ function icDay(){
   $("icCard").hidden = false;
   $("icDay").href = "#icons-" + x.n;
   $("icDay").innerHTML = '<img src="'+x.img+'" alt="" loading="lazy"><span><b>'+esc(x.t)+'</b><small>'+esc(why ? "Сегодня: " + why : x.who)+'</small></span>';
+  const at = L.indexOf(x); $("icThumbs").innerHTML = [1, 2, 3, 4].map(k => L[(at + k) % L.length]).filter(y => y != x).map(y => '<a href="#icons-'+y.n+'"><img src="'+y.img+'" alt="'+esc(y.t)+'" loading="lazy"></a>').join("");
 }
 const icPrayName = id => id == "akathist_sergius" ? "Акафист преподобному Сергию" : id == "p_pasch" ? (GROUPS.some(g => g.id == "p_pasch") ? "Часы Пасхи" : "") : (typeof P != "undefined" && P[id] ? P[id].t : "");
 function showIcons(n, quiz){
@@ -1443,23 +1714,32 @@ $("spFind").addEventListener("input", () => SPR && spRender());
 $("spChips").onclick = e => { const b = e.target.closest("[data-sg]"); if (b) { spGrp = b.dataset.sg; spRender(); } };
 $("spLinks").onclick = e => { const b = e.target.closest("[data-sp]"); if (b) tmPrayGo(JSON.parse($("spLinks").dataset.l)[+b.dataset.sp][1].slice(5)); };
 // Разделы
+// Вкладка меню для каждого раздела: план — в Библии; уроки, вопросы, темы, иконы, викторина — в Вере
+const TABOF = { today: "today", prayers: "prayers", bible: "bible", plan: "bible", calendar: "calendar", vera: "vera", quiz: "vera", steps: "vera", icons: "vera", temy: "vera", sprosit: "vera" };
 function route(){
-  const T = ["today","prayers","bible","plan","quiz","steps","icons","temy","sprosit"].concat(APP ? ["widgets"] : []); // «Видео» пока скрыто из меню
+  const T = ["today","prayers","bible","plan","calendar","vera","settings","quiz","steps","icons","temy","sprosit"].concat(APP ? ["widgets"] : []); // «Видео» пока скрыто из меню
   const h = location.hash.slice(1), lsm = /^steps-(\d+)$/.exec(h), icm = /^icons-(\d+|test)$/.exec(h), tmm = /^temy-([a-z]+)$/.exec(h), spm = /^sprosit-(\d+)$/.exec(h);
   const t = lsm ? "steps" : icm ? "icons" : tmm ? "temy" : spm ? "sprosit" : T.includes(h) ? h : "today";
-  for (const s of ["today","prayers","bible","plan","video","widgets","quiz","steps","icons","temy","sprosit"]) $(s).hidden = s != t;
-  document.body.classList.toggle("dt", !!(lsm || (icm && icm[1] != "test") || tmm || spm)); // страница вопроса, иконы, темы или урока: шапка дня сжата
+  for (const s of ["today","prayers","bible","plan","calendar","vera","settings","video","widgets","quiz","steps","icons","temy","sprosit"]) $(s).hidden = s != t;
+  document.body.classList.toggle("dt", t != "today"); // день, дата и пост — в шапке «Сегодня» и в «Календаре»; в остальных разделах шапка сжата
+  if (t == "calendar") { calLoad(selDay); renderCal(); renderDayCard(); }
+  if (t == "today") { renderTCont(); renderNear(); }
+  if (t == "prayers") { const hs = history.state || {};
+    if (pEnter) { pEnter = false; try { history.replaceState({ pc: pcat }, ""); } catch (e) {} }
+    else if (hs.pc) { if (pcat != hs.pc) { pcat = hs.pc; if (!catG(pcat).some(g => g.id == grp)) grp = catG(pcat)[0].id; renderGroup(); } }
+    else pcat = null;
+    pShow(); }
   document.body.classList.toggle("sm", t == "sprosit"); if (t == "sprosit") showSprosit(spm ? +spm[1] : 0);
   document.body.classList.toggle("tm", t == "temy"); if (t == "temy") showTemy(tmm ? tmm[1] : "");
   document.body.classList.toggle("im", t == "icons"); if (t == "icons") showIcons(icm && icm[1] != "test" ? +icm[1] : 0, icm && icm[1] == "test");
   document.body.classList.toggle("qm", t == "quiz"); if (t == "quiz") qzHome();
   document.body.classList.toggle("lm", t == "steps"); if (t == "steps") showSteps(lsm ? +lsm[1] : 0);
-  $("wCard").hidden = t != "today";
-  document.querySelectorAll("nav.tabs a").forEach(a => { if (a.dataset.t == (t == "quiz" || t == "steps" || t == "icons" || t == "temy" || t == "sprosit" ? "today" : t)) a.setAttribute("aria-current","page"); else a.removeAttribute("aria-current"); });
+  document.querySelectorAll("nav.tabs a").forEach(a => { if (a.dataset.t == TABOF[t]) a.setAttribute("aria-current","page"); else a.removeAttribute("aria-current"); });
   if (t == "widgets") renderWidgets();
   if (t == "bible") { const hs = history.state || {};
-    if (hs.bv == "list" || !(st.pos && st.pos.b != null)) showBible("list");
-    else { showBible(); if (hs.bv != "read") bibleMark(); } }
+    if (bWant) { bWant = false; showBible(); bibleMark(); } // открыли главу из плана, чтений дня, урока или викторины
+    else if (hs.bv == "read" && st.pos && st.pos.b != null) showBible();
+    else showBible("list"); } // вкладка «Библия»: поиск, «Продолжить чтение», план, закладки, книги
 }
 // Пакеты молитв из packs.js (список PACKS_ENABLED); без этого файла ничего не меняется
 {
@@ -1516,7 +1796,7 @@ function route(){
   function livesToday(){
     if (!LIVES || !$("sDay")) return; const V = D[LIVES.file];
     if (!V) { loadData(LIVES.file).then(d => { D[LIVES.file] = d; livesToday(); }).catch(() => {}); return; }
-    const k = md(today), y = ymd(today), hit = V.items.filter(L => L.d.includes(k) || (today.getFullYear() == 2027 && L.d27.includes(y)));
+    const k = md(selDay), y = ymd(selDay), hit = V.items.filter(L => L.d.includes(k) || (selDay.getFullYear() == 2027 && L.d27.includes(y)));
     const box = $("sLives") || (() => { const b = document.createElement("div"); b.id = "sLives"; $("sCard").appendChild(b); return b; })();
     box.innerHTML = hit.map(L => lifeHTML(L, false)).join("");
   }
@@ -1539,14 +1819,14 @@ function route(){
     if (!c) { c = document.createElement("div"); c.className = "card"; c.id = "phCard"; $("today").insertBefore(c, $("today").firstElementChild); }
     c.hidden = false;
     c.innerHTML = '<p class="lbl">Светлая седмица</p><h2>Христос воскресе!</h2><p class="note" style="margin:8px 0 14px">До утра Светлой субботы вместо '+(eve ? 'вечерних' : 'утренних')+' молитв читают Часы Пасхи.</p><div class="row"><a class="btn pri" href="#prayers" id="phGo">'+(eve ? 'Часы Пасхи на вечер' : 'Часы Пасхи на утро')+'</a></div>';
-    $("phGo").onclick = () => { grp = PASCH.id; wantOpen = eve ? "1" : "0"; renderGroup(); };
+    $("phGo").onclick = () => { grp = PASCH.id; wantOpen = eve ? "1" : "0"; pEnterGo(); renderGroup(); };
   }
   brightWeek();
   const base = renderGroup;
   renderGroup = function(){
     const g = GROUPS.find(x => x.id == grp);
     if (!g || !g.pack) { $("gList").classList.remove("pk"); base(); if (g) addInto(g.id); return; }
-    $("gChips").innerHTML = GROUPS.map(g => '<button class="chip" data-g="'+g.id+'" aria-pressed="'+(g.id==grp)+'">'+esc(g.t)+'</button>').join("");
+    pChips(); $("gChips").innerHTML = chipG().map(g => '<button class="chip" data-g="'+g.id+'" aria-pressed="'+(g.id==grp)+'">'+esc(g.t)+'</button>').join("");
     $("ruleOpt").hidden = true; $("gList").classList.add("pk");
     const cb = $("cuBtn"); if (cb) { cb.hidden = true; $("cuNote").hidden = true; }
     const P = D[g.pack];
@@ -1593,7 +1873,39 @@ function route(){
   st.textContent = ".pkh{font-size:1em;font-weight:700;color:var(--acc);margin:1.2em 0 .5em}.pkn{color:var(--mute);font-size:.82em;border-left:3px solid var(--line);padding-left:10px}.pktoc{display:flex;flex-wrap:wrap;gap:6px 14px;margin:0 0 14px;font-size:.85em}.pksrc{margin-top:1em}.pkbr{margin:8px 0}.pkv sup{color:var(--red);font-size:.62em;margin-right:2px}.pkv{margin:0 0 .35em}.pklife{margin:10px 0;border-top:1px solid var(--line);padding-top:8px}.pklife summary{cursor:pointer;font-weight:700;color:var(--acc)}.pklife p{margin:8px 0 0}";
   document.head.appendChild(st);
   if (PACKS.length) renderGroup();
+  // Поиск молитвы или святого на главной раздела «Молитвы»: названия молитв, святые у икон, акафисты, тексты на разные случаи, иконы
+  const pN = t => plain(String(t || "")).toLowerCase().replace(/ё/g, "е").replace(/[\u0300-\u036f]/g, "");
+  let pfT = 0, RES = [];
+  function pIndex(){
+    const out = [];
+    for (const g of GROUPS) {
+      if (!g.pack) g.ids.forEach((id, k) => { if (P[id]) out.push({ t: P[id].t, s: g.t + (P[id].s ? " · " + P[id].s : ""), g: g.id, sel: '#gList > li:nth-child('+(k + 1 + (g.nach ? 1 : 0))+') > details' }); });
+      else if (D[g.pack]) D[g.pack].items.forEach((it, i) => out.push({ t: it.t, s: g.t + (it.c ? " · " + it.c : it.s ? " · " + it.s : ""), g: g.id, c: it.c, sel: 'details[data-i="'+i+'"]' })); }
+    for (const p of PACKS.filter(x => x.into)) if (D[p.file]) D[p.file].items.forEach((it, i) => out.push({ t: it.t, s: ((GROUPS.find(g => g.id == p.into) || {}).t || "") + (it.s ? " · " + it.s : ""), g: p.into, sel: 'details[data-pk="'+p.file+'"][data-i="'+i+'"]' }));
+    if (ICN) for (const x of ICN.items) if (x.img) out.push({ t: x.t, s: "Икона" + (x.who ? " · " + x.who : ""), href: "#icons-" + x.n });
+    return out;
+  }
+  function pFindRun(){
+    const q = pN($("pFind").value).trim(), W = q.split(/[^a-zа-я0-9]+/).filter(w => w.length >= 2), box = $("pRes");
+    if (!W.length) { box.hidden = true; box.innerHTML = ""; return; }
+    RES = pIndex().filter(r => { const t = pN(r.t + " " + r.s); return W.every(w => t.includes(w)); }).slice(0, 15);
+    box.hidden = false;
+    box.innerHTML = RES.length ? RES.map((r, k) => r.href ? '<li><a href="'+r.href+'">'+esc(r.t)+'<small>'+esc(r.s)+'</small></a></li>' : '<li><button type="button" data-pf="'+k+'">'+esc(r.t)+'<small>'+esc(r.s)+'</small></button></li>').join("")
+      : '<li><p class="note" style="margin:12px 0">Ничего не нашлось. Попробуйте другое слово: имя святого, «о болящих», «акафист».</p></li>';
+  }
+  $("pFind").addEventListener("input", () => { clearTimeout(pfT); pfT = setTimeout(pFindRun, 250);
+    for (const p of PACKS) if (!p.kind && p.file != "pack-psalter" && !D[p.file]) loadData(p.file).then(x => { D[p.file] = x; pFindRun(); }).catch(() => {});
+    if (!ICN) loadData("icons").then(x => { ICN = x; pFindRun(); }).catch(() => {}); });
+  $("pRes").addEventListener("click", e => { const b = e.target.closest("[data-pf]"); if (!b) return; const r = RES[+b.dataset.pf]; if (!r) return;
+    if (r.c) window.pkOcc(r.c); pOpenCat(catOf(r.g), r.g); $("pFind").value = ""; $("pRes").hidden = true;
+    let k = 0; const t = () => { const d = $("gList").querySelector(r.sel); if (d && !/Загружаю/.test($("gList").textContent)) { $("gList").querySelectorAll("details[open]").forEach(x => { if (x != d) x.open = false; }); d.open = true; d.scrollIntoView({ block: "start" }); } else if (++k < 40) setTimeout(t, 100); }; setTimeout(t, 30); });
 }
+// Повторное нажатие на вкладку меню: из раздела молитв или главы Библии — на главную вкладки
+document.querySelector("nav.tabs").addEventListener("click", e => { const a = e.target.closest("a[data-t]"); if (!a || (location.hash.slice(1) || "today") != a.dataset.t) return;
+  if (a.dataset.t == "prayers" && pcat) { e.preventDefault(); $("pBack").click(); }
+  else if (a.dataset.t == "bible" && !$("bRead").hidden) { e.preventDefault(); $("bBack").click(); }
+  else { e.preventDefault(); scrollTo(0, 0); } });
+$("setBack").onclick = () => { if (prevHash != null && prevHash != "settings") history.back(); else location.hash = "#today"; };
 // «Назад» возвращает страницу, с которой пришли (список вопросов, тем, икон, уроков или главную), на то же место, а не в начало
 const SCR = {}, FROM = {}; let prevHash = null;
 addEventListener("hashchange", e => { const o = (e.oldURL || "").split("#")[1] || "today", n = location.hash.slice(1) || "today";
@@ -1607,17 +1919,19 @@ document.addEventListener("click", e => { const a = e.target.closest("a.qzback")
 let pvOpen = null;
 document.addEventListener("click", e => { const sm = e.target.closest("#gList details > summary"); if (!sm) return; const d = sm.parentElement, y = scrollY;
   setTimeout(() => { try { const hs = history.state || {};
-    if (d.open) { pvOpen = d; if (hs.pv) history.replaceState({ pv: 1, py: hs.py }, ""); else { history.replaceState(Object.assign({}, hs, { py: y }), ""); history.pushState({ pv: 1, py: y }, "", "#prayers"); } }
+    if (d.open) { pvOpen = d; if (hs.pv) history.replaceState({ pv: 1, py: hs.py, pc: hs.pc, ph: hs.ph }, ""); else { history.replaceState(Object.assign({}, hs, { py: y }), ""); history.pushState({ pv: 1, py: y, pc: hs.pc || pcat, ph: hs.ph }, "", "#prayers"); } }
     else if (hs.pv && pvOpen == d) { pvOpen = null; history.back(); } } catch (x) {} }, 0); });
 addEventListener("popstate", e => { const hs = e.state || {}, keep = y => { let k = 0; const t = () => { scrollTo(0, y); if (Math.abs(scrollY - y) > 2 && ++k < 20) setTimeout(t, 50); }; t(); };
   if (location.hash == "#bible" && !$("bible").hidden) { if (hs.bv == "list") { showBible("list"); keep(hs.y || 0); } else if (hs.bv == "read") { showBible(); scrollTo(0,0); } }
-  if (location.hash == "#prayers" && !$("prayers").hidden && !hs.pv && pvOpen) { const d = pvOpen; pvOpen = null; if (d.isConnected && d.open) d.open = false; keep(hs.py || 0); } });
+  if (location.hash == "#prayers" && !$("prayers").hidden && !hs.pv && pvOpen) { const d = pvOpen; pvOpen = null; if (d.isConnected && d.open) d.open = false; keep(hs.py || 0); }
+  // «Назад» из раздела молитв — к шести разделам на то же место
+  if (location.hash == "#prayers" && !$("prayers").hidden && (hs.pc || null) != pcat) { pcat = hs.pc || null; if (pcat && !catG(pcat).some(g => g.id == grp)) { grp = catG(pcat)[0].id; renderGroup(); } pShow(); if (!pcat) keep(hs.py || 0); } });
 route();
 // Новый день: если страница осталась открытой после полуночи, при возвращении в приложение главная и план перерисовываются на новую дату.
 // В молитвах и Библии ничего не сбрасывается: обновление случится, когда человек сам перейдёт на главную или в план.
 { const dkey = d => d.getFullYear() + "-" + d.getMonth() + "-" + d.getDate(), LOADED = dkey(today);
   const refreshDay = () => { if (document.hidden || dkey(new Date()) == LOADED) return; const h = location.hash.slice(1) || "today";
-    if (h != "today" && h != "plan") return; try { sessionStorage.setItem("pravapp.day", JSON.stringify({ h, y: scrollY })); } catch (e) {} location.reload(); };
+    if (h != "today" && h != "plan" && h != "calendar") return; try { sessionStorage.setItem("pravapp.day", JSON.stringify({ h, y: scrollY })); } catch (e) {} location.reload(); };
   document.addEventListener("visibilitychange", refreshDay); addEventListener("pageshow", refreshDay); addEventListener("focus", refreshDay); addEventListener("hashchange", refreshDay);
   // таймера нет: телефон, оставленный на ночь, гаснет, и при включении срабатывает visibilitychange
   try { const k = JSON.parse(sessionStorage.getItem("pravapp.day") || "null"); sessionStorage.removeItem("pravapp.day");
