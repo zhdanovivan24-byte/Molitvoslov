@@ -70,6 +70,14 @@ section[hidden]{display:none}
 .pray{font-family:"Literata","PT Serif",serif;font-size:var(--fs);line-height:1.65}
 .pray p{margin:0 0 .75em}
 .pray p.rub{color:var(--red);font-size:.82em;font-style:italic}
+@font-face{font-family:"Ponomar Unicode";src:url(fonts/PonomarUnicode.otf) format("opentype");font-display:swap}
+.cu{font-family:"Ponomar Unicode","Literata",serif;font-size:calc(var(--fs) + 4px);line-height:1.95}
+.cu.drop::first-letter{font-family:"Ponomar Unicode",serif;font-weight:400;font-size:3.2em;line-height:.85}
+.cu .rbr{font-family:"PT Sans",sans-serif;font-size:.7em;color:var(--red);font-style:italic}
+.cunone{font-size:13px;color:var(--mute);font-style:italic;margin:0 0 10px}
+.cubtn{min-height:44px;padding:8px 14px;border-radius:14px;border:1px solid var(--line);background:var(--card);font-weight:700;font-size:15px;color:var(--ink)}
+.cubtn[aria-pressed=true]{background:var(--acc);border-color:var(--acc);color:var(--on-acc)}
+.cubtn span{font-family:"Ponomar Unicode",serif;font-weight:400;font-size:1.25em;margin-right:6px}
 .drop::first-letter{float:left;font-family:"Cormorant Garamond",serif;font-size:3.9em;line-height:.8;padding:.06em .12em 0 0;color:var(--red);font-weight:700}
 .card{background:var(--card);border:1px solid var(--line);border-radius:22px;padding:24px 22px;margin:0 0 18px}
 .card h2{font-size:32px;margin-bottom:14px;font-weight:700}
@@ -293,8 +301,10 @@ body.app nav.tabs{grid-template-columns:repeat(5,1fr)}
 <section id="prayers" hidden>
   <div class="row" style="margin-bottom:14px"><h2 style="font-size:28px">Молитвы</h2>
     <div class="size"><button id="fMinus" aria-label="Мельче">А−</button><button id="fPlus" aria-label="Крупнее">А+</button></div></div>
+  <div class="row" style="margin:-4px 0 14px"><button class="cubtn" id="cuBtn" type="button" aria-pressed="false"><span>Ѻ҆́ч҃е</span>Старинные буквы</button></div>
   <div class="chips" id="gChips"></div>
   <p class="note" id="gNote" style="margin:-8px 0 12px"></p>
+  <p class="note" id="cuNote" style="margin:-4px 0 12px" hidden>Церковнославянские тексты взяты из изданий Часослова, Псалтири следованной, Служебника и Минеи, набранных проектом Ponomar. Шрифт Ponomar Unicode, свободная лицензия SIL OFL.</p>
   <ul class="plist" id="gList"></ul>
 </section>
 
@@ -379,6 +389,7 @@ body.app nav.tabs{grid-template-columns:repeat(5,1fr)}
 </nav>
 
 <script src="prayers.js"></script>
+<script src="cu.js"></script>
 <script src="widgets.js"></script>
 <script src="meta.js"></script>
 <script src="path.js"></script>
@@ -534,8 +545,23 @@ for (const [a,b] of [["fMinus",-2],["fPlus",2],["bMinus",-2],["bPlus",2]]) $(a).
 const iconHTML = id => { const I = (typeof ICONS != "undefined") && ICONS[id]; if (!I) return "";
   return '<figure class="icon"><img src="'+I.f+'" alt="'+esc(I.cap)+'" loading="lazy" width="300"><figcaption>'+esc(I.cap)+'<br>'+esc(I.lic)+(I.licUrl ? ' (<a href="'+I.licUrl+'">условия</a>)' : '')+'. <a href="'+I.src+'">Источник: Wikimedia Commons</a></figcaption></figure>'; };
 const srcsHTML = () => '<ul class="srcs">'+Object.values(ICONS).map(I => '<li><a href="'+I.src+'">'+esc(I.cap)+'</a> — '+esc(I.lic)+'</li>').join("")+'</ul>';
-const prayHTML = (id, drop) => (P[id].srcs ? srcsHTML() : "") + iconHTML(id) + P[id].x.map((p,i) => /^\(.*\)$|^Отче наш\.\.\./.test(p) ? '<p class="rub">'+esc(p)+'</p>' : '<p'+(drop&&i==0?' class="drop"':'')+'>'+esc(p)+'</p>').join("")
-  + (P[id].link ? '<p><a class="btn" style="display:inline-flex;align-items:center;text-decoration:none" href="'+P[id].link+'">Читать полностью на «Азбуке веры» →</a></p>' : "");
+const CU_ON = typeof CU != "undefined";
+let cuMode = false; try { cuMode = CU_ON && localStorage.getItem("pravapp.cu") == "1"; } catch (e) {}
+const isRub = p => /^\(.*\)$|^Отче наш\.\.\./.test(p);
+const cuLine = t => esc(t).replace(/\(([^)]*)\)/g, '<span class="rbr">($1)</span>');
+const NO_CU_NOTE = { img_src: 1, kak_ikona: 1 };
+const linkHTML = id => P[id].link ? '<p><a class="btn" style="display:inline-flex;align-items:center;text-decoration:none" href="'+P[id].link+'">Читать полностью на «Азбуке веры» →</a></p>' : "";
+const prayHTML = (id, drop, cu) => prayBody(id, drop, cu) + linkHTML(id);
+const prayBody = (id, drop, cu) => {
+  const head = (P[id].srcs ? srcsHTML() : "") + iconHTML(id);
+  const C = cu && CU_ON ? CU[id] : null;
+  if (cu && CU_ON && !C && !NO_CU_NOTE[id] && !/^n_/.test(id)) return head + '<p class="cunone">Старинными буквами этого текста пока нет, он показан обычными.</p>' + P[id].x.map((p,i) => isRub(p) ? '<p class="rub">'+esc(p)+'</p>' : '<p'+(drop&&i==0?' class="drop"':'')+'>'+esc(p)+'</p>').join("");
+  return head + P[id].x.map((p,i) => {
+    if (isRub(p)) return '<p class="rub">'+esc(p)+'</p>';
+    if (C && C[i]) return '<p class="cu'+(drop&&i==0?' drop':'')+'" lang="cu">'+cuLine(C[i])+'</p>';
+    return '<p'+(drop&&i==0?' class="drop"':'')+'>'+esc(p)+'</p>';
+  }).join("");
+};
 const doy = Math.floor((today - new Date(today.getFullYear(),0,0,12)) / DAY);
 let dIdx = doy % DAILY.length;
 function renderDaily(){ const id = DAILY[dIdx]; $("dTitle").textContent = P[id].t; $("dText").innerHTML = prayHTML(id, true); }
@@ -598,9 +624,11 @@ function renderGroup(){
   $("gNote").textContent = g.note || "";
   const items = (g.nach ? [{nach:1}] : []).concat(g.ids.map(id => ({id})));
   $("gList").innerHTML = items.map((it,i) => it.nach
-    ? '<li><details'+(i==0?' open':'')+'><summary><span>Начальные молитвы<small>Во имя Отца · Царю Небесный · Трисвятое · Отче наш</small></span></summary><div class="pray">'+NACHALO.map(id=>prayHTML(id)).join("")+'</div></details></li>'
-    : '<li><details'+(i==0?' open':'')+'><summary><span>'+esc(P[it.id].t)+(P[it.id].s?'<small>'+esc(P[it.id].s)+'</small>':'')+'</span></summary><div class="pray">'+prayHTML(it.id, true)+'</div></details></li>').join("");
+    ? '<li><details'+(i==0?' open':'')+'><summary><span>Начальные молитвы<small>Во имя Отца · Царю Небесный · Трисвятое · Отче наш</small></span></summary><div class="pray">'+NACHALO.map(id=>prayHTML(id, false, cuMode)).join("")+'</div></details></li>'
+    : '<li><details'+(i==0?' open':'')+'><summary><span>'+esc(P[it.id].t)+(P[it.id].s?'<small>'+esc(P[it.id].s)+'</small>':'')+'</span></summary><div class="pray">'+prayHTML(it.id, true, cuMode)+'</div></details></li>').join("");
+  const cb = $("cuBtn"); if (cb) { cb.hidden = !CU_ON; cb.setAttribute("aria-pressed", cuMode); $("cuNote").hidden = !cuMode; }
 }
+$("cuBtn").onclick = () => { const open = [...document.querySelectorAll("#gList details")].map(d => d.open); cuMode = !cuMode; try { localStorage.setItem("pravapp.cu", cuMode ? "1" : "0"); } catch (e) {} renderGroup(); document.querySelectorAll("#gList details").forEach((d,i) => d.open = !!open[i]); };
 $("gChips").onclick = e => { const b = e.target.closest("[data-g]"); if (b) { grp = b.dataset.g; renderGroup(); } };
 renderGroup();
 
