@@ -1,9 +1,12 @@
 package kz.molitvoslov.app;
 
 import android.app.Activity;
+import android.appwidget.AppWidgetManager;
+import android.content.ComponentName;
 import android.content.Intent;
 import android.net.Uri;
 import android.os.Bundle;
+import android.webkit.JavascriptInterface;
 import android.webkit.WebResourceRequest;
 import android.webkit.WebResourceResponse;
 import android.webkit.WebSettings;
@@ -15,7 +18,29 @@ import androidx.webkit.WebViewAssetLoader;
 public class MainActivity extends Activity {
   static final String HOST = "appassets.androidplatform.net";
   static final String START = "https://" + HOST + "/assets/www/index.html";
+  static final String EXTRA_TAB = "tab";
   WebView web;
+
+  /** Мост для вкладки «Виджеты»: добавить виджет на главный экран, если телефон это умеет. */
+  public class Bridge {
+    @JavascriptInterface public boolean canPin() {
+      AppWidgetManager m = getSystemService(AppWidgetManager.class);
+      return m != null && m.isRequestPinAppWidgetSupported();
+    }
+    @JavascriptInterface public boolean pinWidget(String kind) {
+      Class<?> c = "verse".equals(kind) ? VerseWidget.class : "fathers".equals(kind) ? FathersWidget.class
+          : "calendar".equals(kind) ? CalendarWidget.class : "prayer".equals(kind) ? PrayerWidget.class : null;
+      AppWidgetManager m = getSystemService(AppWidgetManager.class);
+      if (c == null || m == null || !m.isRequestPinAppWidgetSupported()) return false;
+      try { return m.requestPinAppWidget(new ComponentName(MainActivity.this, c), null, null); } catch (Exception e) { return false; }
+    }
+    @JavascriptInterface public boolean prayedToday() { return PrayerWidget.prayedToday(MainActivity.this, BaseWidget.today()); }
+  }
+
+  static String urlFor(Intent i) {
+    String t = i == null ? null : i.getStringExtra(EXTRA_TAB);
+    return t != null && t.matches("[a-z]{2,12}") ? START + "#" + t : START;
+  }
 
   @Override protected void onCreate(Bundle state) {
     super.onCreate(state);
@@ -28,6 +53,7 @@ public class MainActivity extends Activity {
     s.setDomStorageEnabled(true);
     s.setAllowFileAccess(false);
     s.setAllowContentAccess(false);
+    web.addJavascriptInterface(new Bridge(), "MolitvoslovApp");
     web.setWebViewClient(new WebViewClient() {
       @Override public WebResourceResponse shouldInterceptRequest(WebView v, WebResourceRequest r) { return loader.shouldInterceptRequest(r.getUrl()); }
       @Override public boolean shouldOverrideUrlLoading(WebView v, WebResourceRequest r) {
@@ -38,7 +64,12 @@ public class MainActivity extends Activity {
       }
     });
     setContentView(web);
-    if (state != null) web.restoreState(state); else web.loadUrl(START);
+    if (state != null && getIntent().getStringExtra(EXTRA_TAB) == null) web.restoreState(state); else web.loadUrl(urlFor(getIntent()));
+  }
+
+  @Override protected void onNewIntent(Intent i) {
+    super.onNewIntent(i);
+    if (i.getStringExtra(EXTRA_TAB) != null) web.loadUrl(urlFor(i));
   }
 
   @Override protected void onSaveInstanceState(Bundle out) { super.onSaveInstanceState(out); web.saveState(out); }

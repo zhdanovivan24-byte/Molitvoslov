@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android" android:id="@+id/root"
+  android:layout_width="match_parent" android:layout_height="match_parent" android:orientation="horizontal"
+  android:gravity="center_vertical" android:background="@drawable/bg_cal" android:padding="16dp">
+  <LinearLayout android:layout_width="88dp" android:layout_height="wrap_content" android:orientation="vertical" android:gravity="center">
+    <TextView android:id="@+id/wday" android:layout_width="wrap_content" android:layout_height="wrap_content"
+      android:textColor="#E2B866" android:textSize="11sp" android:textStyle="bold" android:letterSpacing="0.06" android:maxLines="1" />
+    <TextView android:id="@+id/day" android:layout_width="wrap_content" android:layout_height="wrap_content"
+      android:textColor="#F3EADC" android:fontFamily="serif" android:textSize="44sp" android:includeFontPadding="false" />
+    <TextView android:id="@+id/month" android:layout_width="wrap_content" android:layout_height="wrap_content"
+      android:textColor="#F3EADC" android:textSize="13sp" android:maxLines="1" />
+  </LinearLayout>
+  <LinearLayout android:layout_width="0dp" android:layout_weight="1" android:layout_height="wrap_content" android:orientation="vertical" android:paddingLeft="14dp">
+    <TextView android:id="@+id/old" android:layout_width="match_parent" android:layout_height="wrap_content"
+      android:textColor="#C9B89E" android:textSize="12sp" android:maxLines="1" />
+    <TextView android:id="@+id/feast" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="4dp"
+      android:textColor="#F3EADC" android:fontFamily="serif" android:textSize="16sp" android:textStyle="bold" android:maxLines="3" android:ellipsize="end" />
+    <TextView android:id="@+id/fast" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="6dp"
+      android:drawableStart="@drawable/dot" android:drawablePadding="6dp"
+      android:textColor="#E7C27A" android:textSize="12sp" android:maxLines="1" android:ellipsize="end" />
+  </LinearLayout>
+</LinearLayout>

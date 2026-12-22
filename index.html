@@ -155,6 +155,29 @@ nav.tabs a[aria-current=page]{color:var(--goldl);background:rgba(255,246,230,.1)
 @media(min-width:900px){nav.tabs{left:50%;right:auto;transform:translateX(-50%);width:620px;bottom:16px;border-radius:24px;padding:6px}body{padding-bottom:110px}}
 .saved{font-size:13px;color:var(--mute);margin-top:18px}
 @media(prefers-reduced-motion:reduce){*{scroll-behavior:auto!important}}
+
+/* Виджеты (вкладка видна только в приложении для Android) */
+body.app nav.tabs{grid-template-columns:repeat(6,1fr)}
+body.app nav.tabs a{font-size:11px}
+.wsec{margin:26px 0 8px;font-size:26px}
+.wsize{display:flex;justify-content:space-between;align-items:baseline;margin:16px 0 8px;color:var(--mute);font-size:14px;font-weight:700}
+.wp{border-radius:24px;border:1px solid rgba(231,194,122,.28);color:#f3eadc;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;box-sizing:border-box;overflow:hidden;margin:0 auto}
+.wp.s{width:158px;height:158px;padding:12px}.wp.m{width:100%;max-width:340px;height:160px;padding:14px 16px}.wp.l{width:100%;max-width:340px;height:340px;padding:20px}
+.wp .wl{color:#e2b866;font-size:11px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;margin-bottom:6px}
+.wp .wt{font-family:"Cormorant Garamond",Georgia,serif;font-size:17px;line-height:1.3;flex:0 1 auto;overflow:hidden}
+.wp.s .wt{font-size:16px}.wp.l .wt{font-size:23px}
+.wp .ws{color:#c9b89e;font-size:12px;margin-top:6px}
+.wp .wa{margin-top:8px;border:1px solid rgba(231,194,122,.6);background:rgba(255,246,230,.15);border-radius:20px;padding:5px 16px;font-size:13px;font-weight:700;color:#f3eadc}
+.wp .wa.on{background:#e2b866;color:#1a120a;border-color:#e2b866}
+.bgv{background:linear-gradient(180deg,#2a1c12,#17100c 55%,#0d0907)}.bgp{background:linear-gradient(180deg,#5a1a1c,#2a0e0f 55%,#120707)}
+.bgf{background:linear-gradient(135deg,#33281b,#1a140f 55%,#0e0b09)}.bgc{background:linear-gradient(180deg,#3b1c12,#1e110c 55%,#0e0907)}
+.wp .cd{font-family:"Cormorant Garamond",Georgia,serif;font-size:46px;line-height:1}
+.wp.m.cal{flex-direction:row;text-align:left;gap:14px}.wp.m.cal .cl{width:86px;text-align:center;flex:none}
+.wp.l.cal{align-items:stretch;text-align:left;justify-content:flex-start}
+.wp .cf{font-family:"Cormorant Garamond",Georgia,serif;font-weight:700;font-size:17px;line-height:1.25}
+.wp .cfast{color:#e7c27a;font-size:12px;margin-top:6px}
+.wsteps{margin:10px 0 0;padding-left:20px}.wsteps li{margin:4px 0}
+.wadd{margin-top:14px;width:100%}
 </style>
 </head>
 <body>
@@ -259,6 +282,25 @@ nav.tabs a[aria-current=page]{color:var(--goldl);background:rgba(255,246,230,.1)
   <div class="row" style="margin-top:14px"><button class="btn" id="pMore">Показать ещё</button></div>
   <p class="saved" id="saved">Отметки сохраняются на этом устройстве, в этом браузере.</p>
 </section>
+<section id="widgets" hidden>
+  <h2 style="font-size:36px;margin-bottom:8px">Виджеты</h2>
+  <p class="note" style="margin:0 0 16px">Четыре виджета для главного экрана. Каждый можно растянуть до малого, среднего или большого размера. Тексты меняются каждый день в полночь.</p>
+  <div class="card">
+    <p class="lbl">Экран блокировки</p>
+    <p style="margin:0">На большинстве телефонов Android виджеты на экран блокировки поставить нельзя: эту возможность убрали ещё в Android 5. Поэтому виджеты «Молитвослова» ставятся на главный экран.</p>
+  </div>
+  <div class="card">
+    <p class="lbl">Как добавить на главный экран</p>
+    <ol class="wsteps">
+      <li>Нажмите и подержите палец на пустом месте главного экрана.</li>
+      <li>Выберите «Виджеты» и найдите «Молитвослов».</li>
+      <li>Перетащите нужный виджет на экран.</li>
+      <li>Чтобы сменить размер, подержите палец на виджете и потяните за рамку.</li>
+    </ol>
+    <p class="note" style="margin:10px 0 0">Можно и проще: кнопка «Добавить на экран» под каждым виджетом, если ваш телефон это поддерживает.</p>
+  </div>
+  <div id="wList"></div>
+</section>
 <section id="video" hidden>
   <h2 style="font-size:36px;margin-bottom:8px">Видео</h2>
   <p class="note" style="margin:0 0 16px">Подборка с православных каналов на YouTube. Кнопка открывает поиск по теме прямо на канале, поэтому вы видите только видео этого канала. Видео открываются в YouTube.</p>
@@ -294,9 +336,11 @@ nav.tabs a[aria-current=page]{color:var(--goldl);background:rgba(255,246,230,.1)
   <a href="#bible" data-t="bible"><svg viewBox="0 0 24 24"><path d="M12 6c-2-1.5-5-2-8-1.5v14c3-.5 6 0 8 1.5 2-1.5 5-2 8-1.5v-14c-3-.5-6 0-8 1.5zM12 6v14"/></svg>Библия</a>
   <a href="#plan" data-t="plan"><svg viewBox="0 0 24 24"><path d="M5 6l1.5 1.5L9 5M5 12l1.5 1.5L9 11M5 18l1.5 1.5L9 17M12 6h7M12 12h7M12 18h7"/></svg>План</a>
   <a href="#video" data-t="video"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="3"/><path d="M10 9l5 3-5 3z"/></svg>Видео</a>
+  <a href="#widgets" data-t="widgets" hidden><svg viewBox="0 0 24 24"><rect x="4" y="4" width="7" height="7" rx="2"/><rect x="13" y="4" width="7" height="7" rx="2"/><rect x="4" y="13" width="7" height="7" rx="2"/><rect x="13" y="13" width="7" height="7" rx="2"/></svg>Виджеты</a>
 </nav>
 
 <script src="prayers.js"></script>
+<script src="widgets.js"></script>
 <script src="meta.js"></script>
 <script src="path.js"></script>
 <script>
@@ -629,11 +673,57 @@ $("vTopics").innerHTML = TOPICS.map(T => '<div class="card"><h2 style="font-size
   + T.q.map(([q, ids]) => '<p class="vq">'+esc(q[0].toUpperCase()+q.slice(1))+'</p><div class="row vrow">'+ids.map(id => { const c = chOf(id); return '<a class="btn" href="'+c.u+'/search?query='+encodeURIComponent(q)+'">'+esc(c.n)+' →</a>'; }).join("")+'</div>').join("") + '</div>').join("");
 $("vChannels").innerHTML = CH.map(c => '<li><a href="'+c.u+'">'+esc(c.n)+'</a>: '+esc(c.d)+'</li>').join("");
 
+
+// Виджеты Android: превью трёх размеров с сегодняшними текстами (те же правила выбора, что в приложении)
+const APP = window.MolitvoslovApp;
+if (APP) { document.body.classList.add("app"); document.querySelector('nav.tabs a[data-t="widgets"]').hidden = false; }
+function renderWidgets(){
+  if (typeof WIDGET_TEXTS == "undefined") return;
+  const W = WIDGET_TEXTS, ep = Math.round(Date.UTC(today.getFullYear(), today.getMonth(), today.getDate()) / DAY);
+  const pick = a => a[((ep % a.length) + a.length) % a.length];
+  const cut = (t, max) => { if (t.length <= max) return t; let b = -1; for (let k = 15; k < max; k++) if (";:,.?".includes(t[k])) b = k; return b > 0 ? t.slice(0, b) + "…" : t.slice(0, max).replace(/\s+\S*$/, "") + "…"; };
+  const dm = d => d.getDate() + " " + MON[d.getMonth()];
+  const v = pick(W.verses), f = pick(W.sayings), p = pick(W.prayers);
+  const done = APP && APP.prayedToday && APP.prayedToday();
+  const amen = '<span class="wa'+(done?' on':'')+'">'+(done?'✓ Аминь':'✦ Аминь')+'</span>';
+  const who = s => s.includes(",") ? s.slice(0, s.indexOf(",")) : s;
+  const txt = (cls, bg, lbl, t, src, extra) => '<div class="wp '+cls+' '+bg+'">'+(lbl?'<div class="wl">'+esc(lbl)+'</div>':'')+'<div class="wt">'+esc(t)+'</div>'+(src?'<div class="ws">'+esc(src)+'</div>':'')+(extra||'')+'</div>';
+  const info = dayInfo(today), old = add(today, -13), wd = WD[today.getDay()];
+  const feast = info.list.length ? info.list.slice(0, 2).map(x => x.n).join(". ") : (today.getDay()==0 ? "Воскресный день" : wd[0].toUpperCase()+wd.slice(1));
+  const feastL = info.list.length ? info.list.slice(0, 4).map(x => esc(x.n)).join("<br>") : esc(feast);
+  const all = [...feastsOf(today.getFullYear()), ...feastsOf(today.getFullYear()+1)].sort((a,b)=>a.d-b.d), nx = all.find(x => x.g && x.d > today);
+  const nd = nx ? Math.round((nx.d - today) / DAY) : 0;
+  const days = n => n + " " + (n%10==1&&n%100!=11?"день":n%10>=2&&n%10<=4&&(n%100<10||n%100>=20)?"дня":"дней");
+  const fast = info.fast[1];
+  const cal = {
+    s: '<div class="wp s bgc"><div class="wl" style="margin:0">'+esc(wd)+'</div><div class="cd">'+today.getDate()+'</div><div>'+MON[today.getMonth()]+'</div><div class="ws" style="margin-top:2px">ст. ст. '+dm(old)+'</div><div class="cfast">'+(info.fast[0]?(fast.length<=20?fast:'Постный день'):'Поста нет')+'</div></div>',
+    m: '<div class="wp m cal bgc"><div class="cl"><div class="wl" style="margin:0">'+esc(wd)+'</div><div class="cd">'+today.getDate()+'</div><div>'+MON[today.getMonth()]+'</div></div><div><div class="ws" style="margin:0">по старому стилю '+dm(old)+'</div><div class="cf" style="margin-top:4px">'+esc(feast)+'</div><div class="cfast">● '+esc(fast)+'</div></div></div>',
+    l: '<div class="wp l cal bgc"><div class="wl">'+esc(wd)+'</div><div style="display:flex;align-items:flex-end;gap:12px"><div class="cd" style="font-size:54px">'+today.getDate()+'</div><div><div>'+MON[today.getMonth()]+' '+today.getFullYear()+'</div><div class="ws" style="margin:0">по старому стилю '+dm(old)+'</div></div></div><div class="cf" style="margin-top:12px;flex:1;font-weight:400;line-height:1.5">'+feastL+'</div><div class="cfast">● '+esc(fast)+'</div>'+(nx?'<div class="ws">До праздника «'+esc(nx.n)+'» '+days(nd)+', '+dm(nx.d)+'</div>':'')+'</div>'
+  };
+  const list = [
+    ["prayer", "Молитва дня", "Короткая молитва на каждый день. Кнопка «Аминь» отмечает, что вы сегодня помолились.",
+      { s: txt("s","bgp","", p[1].length<=70?p[1]:p[0], p[1].length<=70?p[0]:"", amen), m: txt("m","bgp","Молитва дня · "+dm(today), cut(p[1],150), p[0], amen), l: txt("l","bgp","Молитва дня · "+dm(today), p[1], p[0], amen) }],
+    ["verse", "Стих дня", "Стих из Синодального перевода Библии.",
+      { s: txt("s","bgv","", cut(v[1],70), v[0]), m: txt("m","bgv","Стих дня · "+dm(today), v[1], v[0]), l: txt("l","bgv","Стих дня · "+dm(today), v[1], v[0]) }],
+    ["fathers", "Слово святых отцов", "Изречения прп. Серафима Саровского, прп. Амвросия Оптинского и св. прав. Иоанна Кронштадтского, сверенные по их книгам.",
+      { s: txt("s","bgf","", cut(f[0],80), who(f[1])), m: txt("m","bgf","Слово святых отцов", f[0], who(f[1])), l: txt("l","bgf","Слово святых отцов", f[0], f[1]) }],
+    ["calendar", "Православный календарь", "Дата по новому и старому стилю, праздник или память святых, пост.", cal]
+  ];
+  const canPin = APP && APP.canPin && APP.canPin();
+  $("wList").innerHTML = list.map(([id, t, d, pv]) => '<div class="card"><h2 class="wsec" style="margin-top:0">'+esc(t)+'</h2><p class="note" style="margin:0 0 4px">'+esc(d)+'</p>'
+    + '<div class="wsize"><span>Маленький</span><span>2 × 2</span></div>' + pv.s
+    + '<div class="wsize"><span>Средний</span><span>4 × 2</span></div>' + pv.m
+    + '<div class="wsize"><span>Большой</span><span>4 × 3</span></div>' + pv.l
+    + (canPin ? '<button class="btn pri wadd" data-pin="'+id+'">Добавить на экран</button>' : '') + '</div>').join("");
+  document.querySelectorAll("[data-pin]").forEach(b => b.onclick = () => { if (!APP.pinWidget(b.dataset.pin)) alert("Телефон не дал добавить виджет из приложения. Добавьте его через главный экран: подержите палец на пустом месте, «Виджеты», «Молитвослов»."); });
+}
 // Разделы
 function route(){
-  const t = ["today","prayers","bible","plan","video"].includes(location.hash.slice(1)) ? location.hash.slice(1) : "today";
-  for (const s of ["today","prayers","bible","plan","video"]) $(s).hidden = s != t;
+  const T = ["today","prayers","bible","plan","video"].concat(APP ? ["widgets"] : []);
+  const t = T.includes(location.hash.slice(1)) ? location.hash.slice(1) : "today";
+  for (const s of ["today","prayers","bible","plan","video","widgets"]) $(s).hidden = s != t;
   document.querySelectorAll("nav.tabs a").forEach(a => { if (a.dataset.t == t) a.setAttribute("aria-current","page"); else a.removeAttribute("aria-current"); });
+  if (t == "widgets") renderWidgets();
   if (t == "bible") showBible(st.pos && st.pos.b != null ? undefined : "list");
 }
 addEventListener("hashchange", () => { route(); scrollTo(0,0); });
