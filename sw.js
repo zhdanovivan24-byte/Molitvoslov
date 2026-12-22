@@ -1,13 +1,15 @@
 // Офлайн-работа: страница и тексты сохраняются при первом открытии.
 // Библия хранится в отдельном кэше со своей версией: обновление страницы его не стирает,
 // старый набор удаляет сама страница только после полной загрузки нового.
-const CACHE = "molitvoslov-v23";
+const CACHE = "molitvoslov-v24";
 const BIBLE_CACHE = "molitvoslov-bible-2";
 const BIBLE = /\/(nt|ot|nc)\.json$/;
-const SHELL = ["./", "index.html", "prayers.js", "cu.js", "meta.js", "path.js", "widgets.js", "packs.js", "manifest.json", "icon-192.png"];
+const SHELL = ["./", "index.html", "prayers.js", "cu.js", "meta.js", "path.js", "widgets.js", "packs.js", "manifest.json", "icon-192.png", "fonts/fonts.css"];
+// Небольшие тексты разделов сохраняются заранее, чтобы без интернета открывался любой раздел, а не только уже открытый
+const DATA = ["rules", "akathists", "lessons", "sprosit", "temy", "icons", "memo-nikolski", "saints2027", "readings2027"].map(n => "data/" + n + ".json");
 // Пакеты молитв (data/pack-*.json) хранятся в своём кэше: сначала сохранённое, без него сеть
 const PACK_CACHE = "molitvoslov-packs-1", PACK = /\/data\/pack-[\w-]+\.json$/;
-self.addEventListener("install", e => { e.waitUntil(caches.open(CACHE).then(c => c.addAll(SHELL))); self.skipWaiting(); });
+self.addEventListener("install", e => { e.waitUntil(caches.open(CACHE).then(c => c.addAll(SHELL).then(() => c.addAll(DATA).catch(() => {})))); self.skipWaiting(); });
 // При первом переходе на отдельный кэш переносим уже скачанные части Библии из старого кэша страницы
 async function moveBible(ks){ const b = await caches.open(BIBLE_CACHE);
   for (const k of ks) { if (k === CACHE || k.startsWith("molitvoslov-bible-")) continue; const c = await caches.open(k);
