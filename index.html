@@ -182,6 +182,7 @@ section>h2,section .row>h2{font-size:36px!important}
 .pchk{position:absolute;bottom:-12px;left:50%;transform:translateX(-50%);width:26px;height:26px;border-radius:50%;background:var(--card);border:2px solid var(--step-line)}
 .pstep.ok .pchk{background:var(--acc);border-color:var(--acc)}
 .pstep.ok .pchk::after{content:"";position:absolute;left:8px;top:4px;width:6px;height:11px;border:solid var(--on-acc);border-width:0 2.5px 2.5px 0;transform:rotate(45deg)}
+@media(max-width:374px){.pweek{gap:2px}.pweek .c{width:32px;height:32px;font-size:14px}.pweek .c.today{box-shadow:0 0 0 2px var(--card),0 0 0 4px var(--acc)}.psteps{gap:6px}.pstep{padding:14px 3px 20px}.pstep span{font-size:14px;overflow-wrap:anywhere}}
 .ppan{margin-top:22px;padding-top:18px;border-top:1px solid var(--line)}
 .pverse{font-family:"Literata",serif;font-size:calc(var(--fs) + 3px);line-height:1.55;margin:0 0 16px}
 .pq{font-family:"Cormorant Garamond",serif;font-size:26px;font-weight:700;line-height:1.2;margin:0 0 8px}
@@ -325,7 +326,7 @@ body.im main>.card,body.tm main>.card,body.sm main>.card{display:none}
     <div class="bar" style="margin-top:6px"><span id="pBarDay" style="width:0%"></span></div>
     <div class="psteps" id="pSteps">
       <button class="pstep" data-s="0"><svg viewBox="0 0 24 24"><path d="M12 6c-2-1.5-5-2-8-1.5v13c3-.5 6 0 8 1.5 2-1.5 5-2 8-1.5v-13c-3-.5-6 0-8 1.5zM12 6v13M12 1.5v3M10.5 3h3"/></svg><span>Стих дня</span><small>1 мин</small><i class="pchk"></i></button>
-      <button class="pstep" data-s="1"><svg viewBox="0 0 24 24"><circle cx="10" cy="8" r="3.2"/><path d="M4 20c0-3.5 2.7-6 6-6s6 2.5 6 6M17.5 3v6M15 5.5h5"/></svg><span>Размышление</span><small>3 мин</small><i class="pchk"></i></button>
+      <button class="pstep" data-s="1"><svg viewBox="0 0 24 24"><circle cx="10" cy="8" r="3.2"/><path d="M4 20c0-3.5 2.7-6 6-6s6 2.5 6 6M17.5 3v6M15 5.5h5"/></svg><span>Размыш&shy;ление</span><small>3 мин</small><i class="pchk"></i></button>
       <button class="pstep" data-s="2"><svg viewBox="0 0 24 24"><path d="M12 2.5c-2 2.4-2 4.2 0 5.5 2-1.3 2-3.1 0-5.5zM12 8v2M9 10h6v11H9zM7 21h10"/></svg><span>Молитва дня</span><small>2 мин</small><i class="pchk"></i></button>
     </div>
     <div class="ppan" id="pp0" hidden>
