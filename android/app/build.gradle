@@ -13,5 +13,12 @@ android {
   buildTypes { release { minifyEnabled false } }
   compileOptions { sourceCompatibility JavaVersion.VERSION_17; targetCompatibility JavaVersion.VERSION_17 }
   androidResources { noCompress "json" }
+  testOptions { unitTests { includeAndroidResources = true; all { maxHeapSize = "1536m" } } }
 }
-dependencies { implementation "androidx.webkit:webkit:1.11.0" }
+dependencies {
+  implementation "androidx.webkit:webkit:1.11.0"
+  // Проверка в сборке: каждый виджет раскрывается так же, как на телефоне (RemoteViews)
+  testImplementation "junit:junit:4.13.2"
+  testImplementation "org.robolectric:robolectric:4.13"
+  testImplementation "androidx.test:core:1.6.1"
+}

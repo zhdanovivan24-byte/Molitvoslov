@@ -20,7 +20,11 @@ final class WidgetLogic {
   static int hit(Ic x, LocalDate t) { for (int i = 0; i < x.d.length; i++) if (icDate(x.d[i], t.getYear()).equals(t)) return i; return -1; }
 
   /** Индекс иконы дня в списке карточек с картинкой: сначала праздник этого дня, иначе по кругу от номера дня в году. */
-  static int iconOfDay(List<Ic> L, LocalDate t) {
+  /** Часть дня для смены иконы: 0 — до 11 часов, 1 — с 11 до 17, 2 — с 17 до полуночи. Как на «Сегодня» в приложении. */
+  static int slot(int hour) { return hour < 11 ? 0 : hour < 17 ? 1 : 2; }
+  static int iconOfDay(List<Ic> L, LocalDate t) { return iconOfDay(L, t, 0); }
+  /** В день памяти — её икона весь день; иначе три разные подряд по кругу: утром, днём и вечером. */
+  static int iconOfDay(List<Ic> L, LocalDate t, int slot) {
     int best = -1;
     for (int i = 0; i < L.size(); i++) {
       int h = hit(L.get(i), t); if (h < 0) continue;
@@ -28,7 +32,7 @@ final class WidgetLogic {
       int hb = hit(L.get(best), t);
       if (h < hb || (h == hb && L.get(i).n < L.get(best).n)) best = i;
     }
-    return best >= 0 ? best : t.getDayOfYear() % L.size();
+    return best >= 0 ? best : (t.getDayOfYear() * 3 + slot) % L.size();
   }
 
   /** Великие праздники в родительном падеже для «… дней до …». */

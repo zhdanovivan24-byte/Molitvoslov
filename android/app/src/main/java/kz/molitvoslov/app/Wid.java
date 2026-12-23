@@ -31,7 +31,7 @@ abstract class Wid extends AppWidgetProvider {
   @Override public void onReceive(Context ctx, Intent intent) {
     super.onReceive(ctx, intent);
     String a = intent.getAction();
-    if (TICK.equals(a) || MIDNIGHT.equals(a) || Intent.ACTION_TIME_CHANGED.equals(a) || Intent.ACTION_TIMEZONE_CHANGED.equals(a) || Intent.ACTION_DATE_CHANGED.equals(a)) {
+    if (TICK.equals(a) || MIDNIGHT.equals(a) || Intent.ACTION_BOOT_COMPLETED.equals(a) || Intent.ACTION_MY_PACKAGE_REPLACED.equals(a) || Intent.ACTION_TIME_CHANGED.equals(a) || Intent.ACTION_TIMEZONE_CHANGED.equals(a) || Intent.ACTION_DATE_CHANGED.equals(a)) {
       if (renderAll(ctx) > 0) schedule(ctx);
     }
   }
@@ -45,11 +45,14 @@ abstract class Wid extends AppWidgetProvider {
   PendingIntent tick(Context ctx) {
     return PendingIntent.getBroadcast(ctx, code(), new Intent(ctx, getClass()).setAction(TICK), PendingIntent.FLAG_IMMUTABLE | PendingIntent.FLAG_UPDATE_CURRENT);
   }
-  /** Неточный будильник без пробуждения на 1 минуту после ближайшей полуночи. */
+  /** Будильник на ближайшую смену: 00:01, 11:00 или 17:00. Срабатывает и в режиме сна телефона (может запоздать на несколько минут). */
   void schedule(Context ctx) {
     AlarmManager am = (AlarmManager) ctx.getSystemService(Context.ALARM_SERVICE); if (am == null) return;
-    long at = LocalDate.now(ZoneId.systemDefault()).plusDays(1).atStartOfDay(ZoneId.systemDefault()).toInstant().toEpochMilli() + 60000;
-    am.set(AlarmManager.RTC, at, tick(ctx));
+    java.time.ZonedDateTime now = java.time.ZonedDateTime.now(ZoneId.systemDefault()), d0 = now.toLocalDate().atStartOfDay(ZoneId.systemDefault());
+    java.time.ZonedDateTime[] next = {d0.plusHours(11), d0.plusHours(17), d0.plusDays(1).plusMinutes(1)};
+    long at = next[2].toInstant().toEpochMilli();
+    for (java.time.ZonedDateTime z : next) if (z.isAfter(now)) { at = z.toInstant().toEpochMilli(); break; }
+    am.setAndAllowWhileIdle(AlarmManager.RTC, at, tick(ctx));
   }
   static PendingIntent open(Context ctx, String tab, int req) { return BaseWidget.open(ctx, tab, req); }
 }

@@ -43,7 +43,7 @@ public class MainActivity extends Activity {
       java.util.Map<String, Class<?>> all = new java.util.HashMap<>();
       all.put("lampada", LampadaWidget.class); all.put("hram", HramWidget.class); all.put("ikona", IkonaWidget.class); all.put("zvezda", ZvezdaWidget.class);
       all.put("prayer", PrayerWidget.class); all.put("segodnya", SegodnyaWidget.class); all.put("verse", VerseWidget.class); all.put("fathers", FathersWidget.class);
-      all.put("calendar", SegodnyaWidget.class);
+      all.put("calendar", SegodnyaWidget.class); all.put("eda", EdaWidget.class);
       Class<?> c = all.get(kind);
       AppWidgetManager m = getSystemService(AppWidgetManager.class);
       if (c == null || m == null || !m.isRequestPinAppWidgetSupported()) return false;
@@ -95,7 +95,7 @@ public class MainActivity extends Activity {
 
   static String urlFor(Intent i) {
     String t = i == null ? null : i.getStringExtra(EXTRA_TAB);
-    return t != null && t.matches("[a-z]{2,12}(-\\d{1,3})?") ? START + "#" + t : START;
+    return t != null && t.matches("[a-z]{2,12}(-[a-z0-9]{1,40}){0,5}") ? START + "#" + t : START;
   }
 
   @Override protected void onCreate(Bundle state) {

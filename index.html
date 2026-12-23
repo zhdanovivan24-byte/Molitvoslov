@@ -278,7 +278,7 @@ body.lm main>.card{display:none}
 .ictk{line-height:1.6}.lstext p.rub{color:var(--red);font-style:italic;font-size:.9em;margin:.6em 0 .2em}.icap{text-align:center;margin:-6px 0 14px;font-size:13px;line-height:1.45}.icone img{display:block;width:min(360px,100%);height:auto;margin:0 auto 14px;border-radius:12px;border:1px solid var(--line)}
 .icday{display:flex;gap:14px;align-items:center;text-decoration:none;color:var(--ink)}.icday img{flex:none;width:84px;height:112px;object-fit:contain;background:var(--band);border-radius:10px;border:1px solid var(--line)}
 .icday b{display:block;font-family:"Cormorant Garamond","PT Serif",Georgia,serif;font-size:22px;line-height:1.15}.icday small{display:block;color:var(--mute);font-size:14px;margin-top:4px}
-body.im main>.card,body.tm main>.card,body.sm main>.card{display:none}
+body.im main>.card,body.tm main>.card,body.sm main>.card,body.pm main>.card{display:none}
 .spfind{width:100%;box-sizing:border-box;padding:12px 14px;border:1px solid var(--line);border-radius:12px;background:var(--card);color:var(--ink);font:inherit}
 .splist{list-style:none;padding:0;margin:0;display:grid;gap:8px}.splist a{display:block;padding:11px 14px;border:1px solid var(--line);border-radius:12px;background:var(--card);color:var(--ink);text-decoration:none;line-height:1.35}.splist small{display:block;color:var(--mute);font-size:.8em;margin-top:2px}
 .spsrc{font-size:.85em}.spn{color:var(--acc)}
@@ -338,6 +338,13 @@ nav.tabs,body.app nav.tabs{grid-template-columns:repeat(5,1fr)}
 .fsdemo{margin:14px 0 0;font-family:"Literata","PT Serif",Georgia,serif;font-size:var(--fs)}
 #pBody .qzbar h2{font-size:28px}
 [hidden]{display:none!important}
+.pstc .pday{margin:2px 0 0;font-weight:700;font-size:18px}.pstm{margin:8px 0 0}.pstm b{color:var(--acc)}.pstd{margin:6px 0 0;font-size:13px;color:var(--mute)}.pstz{margin:8px 0 0;font-size:14px;padding:8px 10px;border-radius:10px;background:var(--soft,rgba(138,47,43,.08))}
+.pstdish{display:flex;justify-content:space-between;align-items:center;gap:10px;margin:12px 0 0;padding:12px 14px;border:1px solid var(--line);border-radius:14px;text-decoration:none;color:inherit}.pstdish small{display:block;color:var(--mute);font-size:12px}.pstdish b{font-size:16px}
+.pstmenu{margin:0;padding:0;list-style:none}.pstmenu li{padding:10px 0;border-bottom:1px solid var(--line)}.pstmenu li:last-child{border:0}.pstmenu .dt{font-weight:700}.pstmenu .ms{font-size:13px;color:var(--mute);margin:2px 0 4px}.pstmenu a{display:inline-block;margin:2px 10px 2px 0}
+.pchips{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 12px}.pchips button{border:1px solid var(--line);background:var(--card);color:inherit;border-radius:18px;padding:7px 14px;font:inherit;font-size:14px}.pchips button[aria-pressed="true"]{background:var(--acc);border-color:var(--acc);color:#fff}
+.prl a{display:flex;justify-content:space-between;gap:10px;padding:11px 0;border-bottom:1px solid var(--line);color:inherit;text-decoration:none}.prl small{color:var(--mute);white-space:nowrap}
+.pingr{margin:0;padding:0;list-style:none}.pingr li{display:flex;justify-content:space-between;gap:12px;padding:6px 0;border-bottom:1px dashed var(--line)}.psteps li{margin:0 0 10px}.pmeta{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:14px;color:var(--mute);margin:0 0 12px}
+.pnz{margin:0 0 14px}.pnz .tag{display:inline-block;font-size:12px;font-weight:700;color:var(--acc);margin-right:6px}.pstsrc{margin:18px 0 0}.cdpost{margin:12px 0 0;padding:12px 0 0;border-top:1px solid var(--line)}
 .wimg{display:block;width:100%;height:auto;border-radius:14px;margin:0 0 12px}.dlc .row{margin-top:10px}
 .upd{position:relative;border-color:var(--acc)}.updt{font-weight:700;font-size:18px;margin:0;padding-right:44px}.updx{position:absolute;top:12px;right:12px;width:40px;height:40px;border-radius:50%;border:1px solid var(--line);background:var(--card);color:var(--mute);font-size:16px;padding:0}
 #settings .size{margin-left:0}
@@ -404,6 +411,7 @@ addEventListener("DOMContentLoaded", () => {
     <div id="sumDay"><p class="note">Загружаю…</p></div>
     <p class="more"><a href="#calendar">Святые, жития и чтения в календаре ›</a></p>
   </div>
+  <div class="card pstc" id="postCard" hidden></div>
   <div class="card path">
     <div class="phead"><h2>Сегодняшний путь</h2><span class="streak" id="pStreak" title="Дней подряд"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2c1 3.5 4.5 5.5 4.5 10a4.5 4.5 0 0 1-9 0c0-2 1-3.5 2-4.5 0 2 1 3 2 3-1-3 .5-6 .5-8.5z"/></svg><b id="pStreakN">0</b></span></div>
     <div class="pweek" id="pWeek"></div>
@@ -511,6 +519,7 @@ addEventListener("DOMContentLoaded", () => {
     <p class="note" id="cdOld" style="margin:0 0 10px"></p>
     <p class="cdfast" id="cdFast"></p>
     <div id="cdList"></div>
+    <div id="cdPost" class="cdpost" hidden></div>
     <div class="row" style="margin-top:12px" id="cdNow" hidden><button class="btn" id="cdToday" type="button">К сегодняшнему дню</button></div>
   </div>
   <div class="card" id="rCard">
@@ -540,6 +549,9 @@ addEventListener("DOMContentLoaded", () => {
     </div>
     <div class="lrn" id="spCard">
       <a class="lsent" href="#sprosit"><span><b>Вопросы и ответы</b><small>50 вопросов о вере, храме, молитве и жизни: короткие ответы</small></span><span class="lsgo" aria-hidden="true">›</span></a>
+    </div>
+    <div class="lrn" id="pstEnt">
+      <a class="lsent" href="#post"><span><b>Пост</b><small>Как поститься, меню на каждый день и постные рецепты</small></span><span class="lsgo" aria-hidden="true">›</span></a>
     </div>
     <div class="lrn" id="tmCard">
       <a class="lsent" href="#temy"><span><b>Слово Божие на всякий случай</b><small>Гнев, уныние, страх, болезнь, утрата: стихи и молитвы</small></span><span class="lsgo" aria-hidden="true">›</span></a>
@@ -583,7 +595,7 @@ addEventListener("DOMContentLoaded", () => {
     </div>
   </div>
   <div class="card" id="setWid" hidden>
-    <a class="lsent" href="#widgets"><span><b>Виджеты</b><small>Лампада, храм, икона дня, до праздника и ещё четыре на главном экране телефона</small></span><span class="lsgo" aria-hidden="true">›</span></a>
+    <a class="lsent" href="#widgets"><span><b>Виджеты</b><small>Лампада, храм, икона дня, до праздника, что готовить и ещё четыре на главном экране</small></span><span class="lsgo" aria-hidden="true">›</span></a>
   </div>
 <div class="card author" >
   <p class="lbl">Об авторе</p>
@@ -632,7 +644,7 @@ addEventListener("DOMContentLoaded", () => {
 </section>
 <section id="widgets" hidden>
   <div class="qzbar"><a class="qzback" href="#settings" aria-label="К настройкам">‹</a><h2>Виджеты</h2></div>
-  <p class="note" style="margin:0 0 16px">Восемь виджетов для главного экрана. Каждый можно растянуть от малого до большого: текст всегда показывается целиком. Тексты меняются в полночь, «Лампада» — каждый час.</p>
+  <p class="note" style="margin:0 0 16px">Девять виджетов для главного экрана. Каждый можно растянуть от малого до большого: текст всегда показывается целиком. Тексты меняются в полночь, «Лампада» — каждый час.</p>
   <div class="card">
     <p class="lbl">Экран блокировки</p>
     <p style="margin:0">На большинстве телефонов Android виджеты на экран блокировки поставить нельзя: эту возможность убрали ещё в Android 5. Поэтому виджеты «Лампады» ставятся на главный экран.</p>
@@ -667,6 +679,11 @@ addEventListener("DOMContentLoaded", () => {
       <div class="lsbtns"><button class="btn pri" id="lsMark"></button><a class="btn" id="lsNext" href="#steps"></a></div>
     </div>
   </div>
+</section>
+<section id="post" hidden>
+  <div class="qzbar"><a class="qzback" id="pstBack" href="#vera" aria-label="Назад">‹</a><div class="qzhd"><small id="pstG">Вера</small><b id="pstT">Пост</b></div></div>
+  <div id="pstBody"><p class="note">Загружаю…</p></div>
+  <p class="note pstsrc">По материалам «Азбуки веры» (azbyka.ru), календаря «Православие.Ru» и Типикона. Меру поста для себя определяйте со священником, а при болезни сначала с врачом.</p>
 </section>
 <section id="temy" hidden>
   <div id="tmHome">
@@ -956,6 +973,7 @@ function renderDayCard(){
   $("cdOld").textContent = "По старому стилю " + old.getDate() + " " + MON[old.getMonth()];
   $("cdFast").className = "cdfast" + (inf.fast[0] ? "" : " no"); $("cdFast").innerHTML = '<i></i>' + esc(inf.fast[1]);
   $("cdList").innerHTML = inf.list.map(i => '<p class="cdl'+(i.g ? ' big' : '')+'">'+esc(i.n)+'</p>').join("");
+  pstCal(d);
   $("cdNow").hidden = isT;
 }
 function calPick(d){ selDay = ymd(d); calM = new Date(selDay.getFullYear(), selDay.getMonth(), 1, 12); calLoad(selDay); renderCal(); renderDayCard(); renderSaints(); renderReadings(); }
@@ -1574,6 +1592,7 @@ function renderWidgets(){
   ["hram", "Храм", "Храм по временам года: зимой снег и звёзды. Стих о доме Божием."],
   ["ikona", "Икона дня", "Та же икона, что на «Сегодня» в приложении. Нажмите — откроется её карточка."],
   ["zvezda", "До праздника", "Сколько дней до великого праздника и какой идёт день поста."],
+  ["eda", "Что готовить", "В пост утром завтрак, днём обед, вечером ужин по мере дня. Нажмите — откроется рецепт. Без поста — факт о посте."],
   ["prayer", "Молитва дня", "Молитва на каждый день. Кнопка «Аминь» отмечает, что вы сегодня помолились."],
   ["segodnya", "Сегодня", "Число, старый стиль, память святых и пост по календарю приложения."],
   ["verse", "Стих дня", "Стих из Синодального перевода Библии."],
@@ -1648,10 +1667,13 @@ const icShown = () => ICN ? ICN.items.filter(x => x.img) : [];
 const icDate = (d, y) => { if (d[0] == "P") return add(pascha(y), +d.slice(1)); if (d[0] == "S") { const t = icDate(d.slice(2), y); return add(t, -(t.getDay() || 7)); } if (/^\d{4}-/.test(d)) return new Date(d + "T12:00:00"); const [m, dd] = d.split("-").map(Number); return new Date(y, m - 1, dd, 12); };
 const icToday = x => x.d.filter(([d]) => same(icDate(d, today.getFullYear()), today));
 const icHit = x => x.d.findIndex(([d]) => same(icDate(d, today.getFullYear()), today));
+// Икона меняется утром (до 11), днём (11–17) и вечером (с 17): три разные подряд по кругу; в день памяти — её икона весь день. Так же в виджете.
+const icSlot = () => { const h = new Date().getHours(); return h < 11 ? 0 : h < 17 ? 1 : 2; };
+let icSlotNow = icSlot(); setInterval(() => { if (icSlot() != icSlotNow) { icSlotNow = icSlot(); try { icDay(); } catch (e) {} } }, 60000);
 function icDay(){
   const L = icShown(); if (!L.length) { $("icCard").hidden = true; return; }
   // сначала икона, чей главный праздник сегодня (первая дата карточки), затем остальные совпадения
-  const H = L.filter(x => icHit(x) >= 0).sort((a, b) => icHit(a) - icHit(b) || a.n - b.n), hit = H[0], x = hit || L[doy % L.length], why = hit ? hit.d[icHit(hit)][1] : "";
+  const H = L.filter(x => icHit(x) >= 0).sort((a, b) => icHit(a) - icHit(b) || a.n - b.n), hit = H[0], x = hit || L[(doy * 3 + icSlot()) % L.length], why = hit ? hit.d[icHit(hit)][1] : "";
   $("icCard").hidden = false;
   $("icDay").href = "#icons-" + x.n;
   $("icDay").innerHTML = '<img src="'+x.img+'" alt="" loading="lazy"><span><b>'+esc(x.t)+'</b><small>'+esc(why ? "Сегодня: " + why : x.who)+'</small></span>';
@@ -1738,6 +1760,115 @@ function showTemy(id){
   if (!need.length) go(); else Promise.all(need).then(() => { if (!$("temy").hidden) go(); }).catch(() => { $("tmList").innerHTML = '<p class="note">Не удалось загрузить темы.</p>'; });
 }
 $("tmPray").onclick = e => { const b = e.target.closest("[data-tp]"); if (b) tmPrayGo(JSON.parse($("tmPray").dataset.ids)[+b.dataset.tp]); };
+// Пост: статьи, меню по дням, рецепты (data/post-*.json; новые посты добавляются заменой файлов). Карточка на «Сегодня», блок в «Календаре».
+let PST = null;
+const pstLoad = () => PST ? Promise.resolve(PST) : Promise.all(["post-dni", "post-recepty", "post-stati"].map(loadData)).then(([d, r, a]) => {
+  PST = { days: d.days || {}, osobye: d.osobye || {}, rec: {}, recL: r.items || [], art: a.items || [] }; PST.recL.forEach(x => PST.rec[x.id] = x); return PST; });
+const pstDay = d => PST && PST.days[ymdStr(d)];
+const pstMera = { bezmasla: "Без масла", maslo: "С маслом", ryba: "Рыба" };
+const pstOk = (mera, r) => mera == "ryba" ? true : mera == "maslo" ? r.mera != "ryba" : r.mera == "bezmasla" || r.suho; // что можно в такой день
+const pstR = id => PST.rec[id];
+const pstLink = id => { const r = pstR(id); return r ? '<a href="#post-r-'+esc(id)+'">'+esc(r.t)+'</a>' : ""; };
+// Тексты статей: оставляем только простые теги и ссылки внутри приложения или на https
+function pstHtml(h){
+  const t = document.createElement("template"); t.innerHTML = h;
+  const OK = { P:1, H4:1, UL:1, OL:1, LI:1, B:1, I:1, EM:1, STRONG:1, A:1, BLOCKQUOTE:1, CITE:1, BR:1 };
+  const walk = n => { for (const c of [...n.childNodes]) {
+    if (c.nodeType == 1) {
+      if (!OK[c.tagName]) { c.replaceWith(...c.childNodes); walk(n); return; }
+      for (const at of [...c.attributes]) if (!(c.tagName == "A" && at.name == "href")) c.removeAttribute(at.name);
+      if (c.tagName == "A") { let u = c.getAttribute("href") || "";
+        u = u == "#menu" ? "#post-menu" : /^#r-[a-z0-9-]+$/.test(u) ? "#post-" + u.slice(1) : u;
+        if (!/^#post(-[a-z0-9-]+)?$/.test(u) && !/^https:\/\//.test(u)) c.removeAttribute("href"); else c.setAttribute("href", u); }
+      walk(c);
+    } else if (c.nodeType != 3) c.remove(); } };
+  walk(t.content); const d = document.createElement("div"); d.appendChild(t.content); return d.innerHTML;
+}
+const pstSrc = L => L && L.length ? '<h4>Источники</h4><ul class="srcl">' + L.map(x => '<li>'+(x.u && /^https:\/\//.test(x.u) ? '<a href="'+esc(x.u)+'">'+esc(x.t)+'</a>' : esc(x.t))+(x.a ? ', '+esc(x.a) : '')+'</li>').join("") + '</ul>' : "";
+function pstCardHtml(x, d){
+  const nm = x.n && x.of ? x.name + ": " + x.n + "-й день из " + x.of : x.name;
+  const dish = x.dish && pstR(x.dish.id);
+  return '<p class="lbl">Пост сегодня</p><p class="pday">'+esc(nm)+'</p>' + (x.day ? '<p class="pstd" style="margin-top:2px">'+esc(x.day)+'</p>' : '')
+    + '<p class="pstm"><b>'+esc(x.m)+'.</b> '+esc(x.mt)+'</p>' + (x.zam ? '<p class="pstz">'+esc(x.zam)+'</p>' : '') + (x.diff ? '<p class="pstd">'+esc(x.diff)+'</p>' : '')
+    + (dish ? '<a class="pstdish" href="#post-r-'+esc(dish.id)+'"><span><small>Блюдо дня</small><b>'+esc(x.dish.t)+'</b></span><span class="lsgo" aria-hidden="true">›</span></a>' : '')
+    + '<p class="more"><a href="#post-menu">Меню на каждый день и рецепты ›</a></p>';
+}
+function renderPostCard(){
+  pstLoad().then(() => { const x = pstDay(today), c = $("postCard"); c.hidden = !x; if (x) c.innerHTML = pstCardHtml(x, today); }).catch(() => {});
+}
+function pstCal(d){
+  const box = $("cdPost"); if (!box) return;
+  const go = () => { const x = pstDay(d), o = PST.osobye[ymdStr(d)];
+    if (!x && !o) { box.hidden = true; return; }
+    box.hidden = false;
+    if (!x) { box.innerHTML = '<p class="pstm"><b>'+esc(o.name+", "+o.m.toLowerCase())+'.</b> '+esc(o.mt)+'</p>'; return; }
+    box.innerHTML = '<p class="pstm"><b>'+esc(x.m)+'.</b> '+esc(x.mt)+'</p>' + (x.zam ? '<p class="pstz">'+esc(x.zam)+'</p>' : '') + (x.diff ? '<p class="pstd">'+esc(x.diff)+'</p>' : '')
+      + (x.dish && pstR(x.dish.id) ? '<p class="pstm">Блюдо дня: '+pstLink(x.dish.id)+'</p>' : '')
+      + '<div class="row" style="margin-top:10px"><a class="btn" href="#post-recepty-'+esc(x.mera == "suho" ? "bezmasla" : x.mera)+'">Рецепты</a><a class="btn" href="#'+esc(x.stat)+'">О посте</a></div>';
+  };
+  if (PST) go(); else pstLoad().then(() => { if (same(d, selDay)) go(); }).catch(() => {});
+}
+let pstFilt = "";
+function showPost(sub){
+  const back = (h, g, t) => { $("pstBack").href = h; $("pstG").textContent = g; $("pstT").textContent = t; };
+  const go = () => {
+    const B = $("pstBody"), tx = pstDay(today);
+    if (!sub) { // главная раздела: идущий пост первым
+      back("#vera", "Вера", "Пост");
+      const A = PST.art.slice(); if (tx) A.sort((a, b) => (b.id == tx.stat) - (a.id == tx.stat));
+      B.innerHTML = (tx ? '<div class="card pstc">' + pstCardHtml(tx, today) + '</div>' : '')
+        + '<div class="card"><a class="lsent" href="#post-menu"><span><b>Меню по дням</b><small>Завтрак, обед и ужин по мере каждого дня</small></span><span class="lsgo" aria-hidden="true">›</span></a>'
+        + '<a class="lsent" href="#post-recepty"><span><b>Постные рецепты</b><small>'+PST.recL.length+' рецептов: без масла, с маслом, с рыбой</small></span><span class="lsgo" aria-hidden="true">›</span></a></div>'
+        + '<div class="card"><p class="lbl">О постах</p>' + A.map(a => '<a class="lsent" href="#'+esc(a.id)+'"><span><b>'+esc(a.t)+'</b>'+(a.sub ? '<small>'+esc(a.sub)+'</small>' : '')+'</span><span class="lsgo" aria-hidden="true">›</span></a>').join("") + '</div>';
+      return;
+    }
+    if (sub == "menu") { // меню с сегодняшнего дня
+      back("#post", "Пост", "Меню по дням");
+      const D = Object.keys(PST.days).filter(k => k >= ymdStr(today)).sort().slice(0, 21);
+      const slot = (l, id) => id && pstR(id) ? '<span>'+l+': '+pstLink(id)+'</span> ' : '';
+      B.innerHTML = D.length ? '<div class="card"><ul class="pstmenu">' + D.map(k => { const x = PST.days[k], dd = new Date(k + "T12:00:00"), m = x.menu || {};
+        return '<li><div class="dt">'+dd.getDate()+' '+MON[dd.getMonth()]+', '+WD[dd.getDay()]+'</div><div class="ms">'+esc(x.name)+' · '+esc(x.m)+'</div>'
+          + (x.zam ? '<p class="pstz" style="margin:4px 0">'+esc(x.zam)+'</p>' : '')
+          + slot("Утром", m.z) + slot("Днём", m.o) + slot("Вечером", m.u) + (!m.z && !m.o && !m.u && x.dish ? '<span>Блюдо дня: '+pstLink(x.dish.id)+'</span>' : '')
+          + ((m.eshche || x.eshche || []).length ? '<div class="ms" style="margin-top:4px">Ещё: '+(m.eshche || x.eshche).map(pstLink).join(", ")+'</div>' : '')
+          + (x.ryba ? '<div class="ms" style="margin-top:4px">Если благословляют рыбу: '+pstLink(x.ryba)+'</div>' : '') + '</li>'; }).join("") + '</ul></div>'
+        : '<div class="card"><p class="note">Ближайших постных дней в файле пока нет.</p></div>';
+      return;
+    }
+    const rf = /^recepty(?:-(bezmasla|maslo|ryba))?$/.exec(sub);
+    if (rf) { // все рецепты с отбором по мере
+      back("#post", "Пост", "Постные рецепты"); pstFilt = rf[1] || "";
+      const F = [["", "Все"], ["bezmasla", "Без масла"], ["maslo", "С маслом"], ["ryba", "Рыба"]];
+      const L = PST.recL.filter(r => !pstFilt || (pstFilt == "bezmasla" ? r.mera == "bezmasla" : pstFilt == "maslo" ? r.mera != "ryba" : true));
+      const by = {}; L.forEach(r => (by[r.vid] = by[r.vid] || []).push(r));
+      B.innerHTML = '<div class="pchips">' + F.map(([k, t]) => '<button type="button" data-pf="'+k+'" aria-pressed="'+(pstFilt == k)+'">'+t+'</button>').join("") + '</div>'
+        + (pstFilt ? '<p class="note" style="margin:0 0 10px">'+(pstFilt == "bezmasla" ? "Для дней без масла." : pstFilt == "maslo" ? "Для дней с маслом: без масла и с маслом." : "Для рыбных дней: все рецепты.")+'</p>' : '')
+        + Object.keys(by).map(v => '<div class="card"><p class="lbl">'+esc(v)+'</p><div class="prl">' + by[v].map(r => '<a href="#post-'+esc(r.id)+'"><span>'+esc(r.t)+'</span><small>'+esc(pstMera[r.mera] || "")+' · '+r.vsego+' мин</small></a>').join("") + '</div></div>').join("");
+      B.querySelectorAll("[data-pf]").forEach(b => b.onclick = () => { pstFilt = b.dataset.pf; location.hash = "#post-recepty" + (pstFilt ? "-" + pstFilt : ""); });
+      return;
+    }
+    const r = PST.rec[sub];
+    if (r) { // один рецепт
+      back("#post-recepty", "Постный рецепт", r.t);
+      B.innerHTML = '<div class="card"><div class="pmeta"><span>'+esc(r.vid)+'</span><span>'+esc(pstMera[r.mera] || "")+'</span><span>'+r.porcii+' порц.</span><span>всего '+r.vsego+' мин, у плиты '+r.delo+' мин</span></div>'
+        + '<h4 style="margin:0 0 6px">Что нужно</h4><ul class="pingr">' + r.ingr.map(([a, b]) => '<li><span>'+esc(a)+'</span><span>'+esc(b)+'</span></li>').join("") + '</ul>'
+        + '<h4 style="margin:16px 0 6px">Как готовить</h4><ol class="psteps">' + r.steps.map(x => '<li>'+esc(x)+'</li>').join("") + '</ol>'
+        + (r.alerg && r.alerg.length ? '<p class="note">Аллергены: '+esc(r.alerg.join(", "))+'.</p>' : '') + (r.note ? '<p class="note">'+esc(r.note)+'</p>' : '')
+        + '</div>';
+      return;
+    }
+    const a = PST.art.find(x => x.id == "post-" + sub);
+    if (a) { // статья
+      back("#post", "Пост", a.t);
+      B.innerHTML = '<div class="card"><div class="lstext">' + (a.sub ? '<p class="note">'+esc(a.sub)+'</p>' : '') + pstHtml(a.h)
+        + (a.items ? a.items.map(i => '<div class="pnz" id="'+esc(i.id || "")+'"><p style="margin:0"><span class="tag">'+esc(i.tag)+'</span><b>'+esc(i.t)+'</b></p><p style="margin:4px 0 0">'+esc(i.x)+'</p>'+(i.src && i.src.length ? '<p class="note" style="margin:4px 0 0">'+i.src.map(x => /^https:\/\//.test(x.u || "") ? '<a href="'+esc(x.u)+'">'+esc(x.t)+'</a>' : esc(x.t)).join("; ")+'</p>' : '')+'</div>').join("") : "")
+        + pstSrc(a.src) + '</div></div>';
+      return;
+    }
+    location.hash = "#post";
+  };
+  if (PST) go(); else pstLoad().then(() => { if (!$("post").hidden) go(); }).catch(() => { $("pstBody").innerHTML = '<div class="card"><p class="note">Не удалось загрузить раздел «Пост».</p></div>'; });
+}
 // «Спросить»: готовые ответы (data/sprosit.json), поиск по вопросам и ответам, переходы внутри приложения
 let SPR = null, spGrp = "";
 const spNorm = t => t.toLowerCase().replace(/ё/g, "е").replace(/\u0301/g, "");
@@ -1767,15 +1898,17 @@ $("spChips").onclick = e => { const b = e.target.closest("[data-sg]"); if (b) { 
 $("spLinks").onclick = e => { const b = e.target.closest("[data-sp]"); if (b) tmPrayGo(JSON.parse($("spLinks").dataset.l)[+b.dataset.sp][1].slice(5)); };
 // Разделы
 // Вкладка меню для каждого раздела: план — в Библии; уроки, вопросы, темы, иконы, викторина — в Вере
-const TABOF = { today: "today", prayers: "prayers", bible: "bible", plan: "bible", calendar: "calendar", vera: "vera", quiz: "vera", steps: "vera", icons: "vera", temy: "vera", sprosit: "vera" };
+const TABOF = { post: "vera", today: "today", prayers: "prayers", bible: "bible", plan: "bible", calendar: "calendar", vera: "vera", quiz: "vera", steps: "vera", icons: "vera", temy: "vera", sprosit: "vera" };
 function route(){
   const T = ["today","prayers","bible","plan","calendar","vera","settings","quiz","steps","icons","temy","sprosit"].concat(APP ? ["widgets"] : []); // «Видео» пока скрыто из меню
+  const pom = /^post(?:-([a-z0-9-]+))?$/.exec(location.hash.slice(1));
   const h = location.hash.slice(1), lsm = /^steps-(\d+)$/.exec(h), icm = /^icons-(\d+|test)$/.exec(h), tmm = /^temy-([a-z]+)$/.exec(h), spm = /^sprosit-(\d+)$/.exec(h);
-  const t = lsm ? "steps" : icm ? "icons" : tmm ? "temy" : spm ? "sprosit" : T.includes(h) ? h : "today";
-  for (const s of ["today","prayers","bible","plan","calendar","vera","settings","video","widgets","quiz","steps","icons","temy","sprosit"]) $(s).hidden = s != t;
+  const t = pom ? "post" : lsm ? "steps" : icm ? "icons" : tmm ? "temy" : spm ? "sprosit" : T.includes(h) ? h : "today";
+  for (const s of ["today","prayers","bible","plan","calendar","vera","settings","video","widgets","quiz","steps","icons","temy","sprosit","post"]) $(s).hidden = s != t;
+  document.body.classList.toggle("pm", t == "post"); if (t == "post") showPost(pom[1] || "");
   document.body.classList.toggle("dt", t != "today"); // день, дата и пост — в шапке «Сегодня» и в «Календаре»; в остальных разделах шапка сжата
   if (t == "calendar") { calLoad(selDay); renderCal(); renderDayCard(); }
-  if (t == "today") { renderTCont(); renderNear(); }
+  if (t == "today") { renderTCont(); renderNear(); renderPostCard(); }
   if (t == "prayers") { const hs = history.state || {};
     if (pEnter) { pEnter = false; try { history.replaceState({ pc: pcat }, ""); } catch (e) {} }
     else if (hs.pc) { if (pcat != hs.pc) { pcat = hs.pc; if (!catG(pcat).some(g => g.id == grp)) grp = catG(pcat)[0].id; renderGroup(); } }

@@ -48,7 +48,7 @@ public class IkonaWidget extends Wid {
   @Override RemoteViews build(Context ctx, boolean small, LocalDate d, int w, int h) {
     RemoteViews r = new RemoteViews(ctx.getPackageName(), small ? R.layout.ikona_small : R.layout.ikona_wide);
     try {
-      JSONArray a = items(ctx); List<WidgetLogic.Ic> L = list(a); int i = WidgetLogic.iconOfDay(L, d); JSONObject x = a.getJSONObject(i);
+      JSONArray a = items(ctx); List<WidgetLogic.Ic> L = list(a); int i = WidgetLogic.iconOfDay(L, d, WidgetLogic.slot(java.time.LocalTime.now().getHour())); JSONObject x = a.getJSONObject(i);
       r.setImageViewBitmap(R.id.i_img, image(ctx, x.getString("img"), small ? 360 : 420));
       String t = x.getString("t"); Fit f = new Fit(ctx);
       r.setTextViewText(R.id.i_title, t);

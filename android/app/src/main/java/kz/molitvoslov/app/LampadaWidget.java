@@ -37,7 +37,7 @@ public class LampadaWidget extends AppWidgetProvider {
   @Override public void onReceive(Context ctx, Intent intent) {
     super.onReceive(ctx, intent);
     String a = intent.getAction();
-    if (HOUR.equals(a) || Intent.ACTION_TIME_CHANGED.equals(a) || Intent.ACTION_TIMEZONE_CHANGED.equals(a)) {
+    if (HOUR.equals(a) || Intent.ACTION_BOOT_COMPLETED.equals(a) || Intent.ACTION_MY_PACKAGE_REPLACED.equals(a) || Intent.ACTION_TIME_CHANGED.equals(a) || Intent.ACTION_TIMEZONE_CHANGED.equals(a)) {
       AppWidgetManager mgr = AppWidgetManager.getInstance(ctx);
       int[] ids = mgr.getAppWidgetIds(new ComponentName(ctx, LampadaWidget.class));
       for (int id : ids) render(ctx, mgr, id);
@@ -55,7 +55,7 @@ public class LampadaWidget extends AppWidgetProvider {
     if (am == null) return;
     ZonedDateTime n = ZonedDateTime.now(ZoneId.systemDefault());
     long at = n.withMinute(0).withSecond(0).withNano(0).plusHours(1).toInstant().toEpochMilli() + 5000;
-    am.set(AlarmManager.RTC, at, hourIntent(ctx));
+    am.setAndAllowWhileIdle(AlarmManager.RTC, at, hourIntent(ctx));
   }
 
   /** Размер по месту на экране (dp): малый, средний, большой. */
@@ -84,13 +84,17 @@ public class LampadaWidget extends AppWidgetProvider {
 
   static void render(Context ctx, AppWidgetManager mgr, int id) {
     try {
-      int size = sizeOf(mgr, id);
-      // Текст всегда целиком: подбираем его и кегль по месту на экране
       android.os.Bundle o = mgr.getAppWidgetOptions(id);
       int w = o.getInt(AppWidgetManager.OPTION_APPWIDGET_MIN_WIDTH, 250), hh = o.getInt(AppWidgetManager.OPTION_APPWIDGET_MAX_HEIGHT, 110);
+      mgr.updateAppWidget(id, build(ctx, sizeOf(mgr, id), w, hh, ZonedDateTime.now(ZoneId.systemDefault())));
+    } catch (Exception e) { }
+  }
+
+  static RemoteViews build(Context ctx, int size, int w, int hh, ZonedDateTime now) {
+      // Текст всегда целиком: подбираем его и кегль по месту на экране
       Fit f = new Fit(ctx);
       float bw = size == 0 ? w - 28 : size == 1 ? w - 18 - 104 : w - 40, bh = size == 0 ? hh - 28 - 16 - 54 : size == 1 ? hh - 36 - 16 - 6 : hh - 40 - 16 - 96;
-      String[] x = pick(ZonedDateTime.now(ZoneId.systemDefault()), f, bw, bh, size == 0 ? 17 : size == 1 ? 21 : 24, size == 0 ? 10.5f : 12);
+      String[] x = pick(now, f, bw, bh, size == 0 ? 17 : size == 1 ? 21 : 24, size == 0 ? 10.5f : 12);
       int layout = size == 0 ? R.layout.lampada_small : size == 2 ? R.layout.lampada_large : R.layout.lampada_medium;
       RemoteViews v = new RemoteViews(ctx.getPackageName(), layout);
       v.setTextViewText(R.id.l_ref, size == 0 ? x[0] : x[0] + " · " + x[1]);
@@ -104,7 +108,6 @@ public class LampadaWidget extends AppWidgetProvider {
       v.setViewVisibility(R.id.l_stars, k == 3 ? android.view.View.VISIBLE : android.view.View.GONE);
       v.setTextViewText(R.id.l_text, x[2]); v.setTextViewTextSize(R.id.l_text, android.util.TypedValue.COMPLEX_UNIT_SP, Float.parseFloat(x[3]));
       v.setOnClickPendingIntent(R.id.l_root, BaseWidget.open(ctx, "today", 22));
-      mgr.updateAppWidget(id, v);
-    } catch (Exception e) { }
+      return v;
   }
 }
