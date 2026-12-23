@@ -1669,7 +1669,7 @@ const icToday = x => x.d.filter(([d]) => same(icDate(d, today.getFullYear()), to
 const icHit = x => x.d.findIndex(([d]) => same(icDate(d, today.getFullYear()), today));
 // Икона меняется утром (до 11), днём (11–17) и вечером (с 17): три разные подряд по кругу; в день памяти — её икона весь день. Так же в виджете.
 const icSlot = () => { const h = new Date().getHours(); return h < 11 ? 0 : h < 17 ? 1 : 2; };
-let icSlotNow = icSlot(); setInterval(() => { if (icSlot() != icSlotNow) { icSlotNow = icSlot(); try { icDay(); } catch (e) {} } }, 60000);
+let icSlotNow = icSlot(); document.addEventListener("visibilitychange", () => { if (!document.hidden && icSlot() != icSlotNow) { icSlotNow = icSlot(); try { icDay(); } catch (e) {} } });
 function icDay(){
   const L = icShown(); if (!L.length) { $("icCard").hidden = true; return; }
   // сначала икона, чей главный праздник сегодня (первая дата карточки), затем остальные совпадения
