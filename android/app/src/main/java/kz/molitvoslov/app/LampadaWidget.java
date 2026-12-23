@@ -83,7 +83,12 @@ public class LampadaWidget extends AppWidgetProvider {
   static void render(Context ctx, AppWidgetManager mgr, int id) {
     try {
       int size = sizeOf(mgr, id);
-      String[] x = pick(ZonedDateTime.now(ZoneId.systemDefault()), LampadaTexts.MAXLEN[size]);
+      // Узкий виджет берёт тексты покороче, чтобы ничего не обрезалось
+      int w = mgr.getAppWidgetOptions(id).getInt(AppWidgetManager.OPTION_APPWIDGET_MIN_WIDTH, 250);
+      int max = LampadaTexts.MAXLEN[size];
+      if (size == 0 && w < 140) max = 34;
+      if (size == 1 && w < 280) max = 52;
+      String[] x = pick(ZonedDateTime.now(ZoneId.systemDefault()), max);
       int layout = size == 0 ? R.layout.lampada_small : size == 2 ? R.layout.lampada_large : R.layout.lampada_medium;
       RemoteViews v = new RemoteViews(ctx.getPackageName(), layout);
       v.setTextViewText(R.id.l_ref, size == 0 ? x[0] : x[0] + " · " + x[1]);
