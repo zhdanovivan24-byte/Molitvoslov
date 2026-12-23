@@ -25,7 +25,9 @@ jobs:
       - name: Check widget layouts (only classes allowed in widgets)
         run: python3 android/check_layouts.py android/app/src/main/res
       - name: Check that every widget inflates like on a phone (RemoteViews, Robolectric)
-        run: gradle -p android testReleaseUnitTest --no-daemon
+        run: |
+          # Если скачанный образ Android для проверки испорчен, Robolectric падает при загрузке: удалить и попробовать ещё раз
+          gradle -p android testReleaseUnitTest --no-daemon || { rm -rf ~/.m2/repository/org/robolectric; gradle -p android testReleaseUnitTest --no-daemon --rerun-tasks; }
       - name: Build unsigned release APK
         run: gradle -p android assembleRelease --no-daemon
       - name: Publish unsigned APK to branch apk-unsigned
