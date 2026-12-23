@@ -302,6 +302,8 @@ nav.tabs,body.app nav.tabs{grid-template-columns:repeat(5,1fr)}
 .tqbtn svg{width:30px;height:30px;fill:none;stroke:var(--acc);stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
 mark.pmn{background:var(--band);color:var(--acc);font-weight:700;border-radius:4px;padding:0 3px}
 .pmnform{display:grid;gap:10px;margin:12px 0}.pmnform label{display:grid;gap:4px;font-size:14px;color:var(--mute)}.pmnform input,.pmnform select{font:inherit;font-size:17px;padding:10px 12px;border:1px solid var(--line);border-radius:12px;background:var(--card);color:var(--ink)}
+#pomyannik>.note{margin:0 0 14px}#pmnTabs{margin:0 0 4px}#pmnList{margin:12px 0 0}#pmnAll{margin:12px 0 4px}#pomyannik>.note+.pray,#pmnPray{margin-top:16px}#pomyannik #pmnAll+.note{margin-top:14px}
+.uchtext{font-size:24px;line-height:1.7;padding:4px 0 8px}.uw{font:inherit;color:inherit}.uh{border:0;background:var(--line);color:var(--mute);border-radius:8px;padding:0 6px;cursor:pointer}.uchcur{background:var(--line);border-radius:8px}.uchh{margin:12px 0 10px}#uchBody .chips{margin-top:8px}
 .pmn2{display:grid;grid-template-columns:1fr 1fr;gap:10px}.pmnrow{display:flex;align-items:center;gap:8px;padding:12px 16px}.pmnrow>span{flex:1;min-width:0}.pmnrow b{display:block;font-size:18px}.pmnrow small{display:block;color:var(--mute);font-size:13px}
 .shrow{margin:14px 0 0}.sharebox{position:fixed;inset:0;background:rgba(0,0,0,.35);display:flex;align-items:flex-end;justify-content:center;z-index:60;padding:12px}.sharebox[hidden]{display:none}.sharebox .card{width:100%;max-width:560px}.sharebox textarea{width:100%;font:inherit;font-size:15px;border:1px solid var(--line);border-radius:10px;padding:8px;background:var(--card);color:var(--ink)}
 .tcont{display:flex;align-items:center;gap:14px;text-decoration:none;color:var(--ink)}.tcont>span:first-child{flex:1;min-width:0}
@@ -465,6 +467,7 @@ addEventListener("DOMContentLoaded", () => {
     <ul class="sres" id="pRes" hidden></ul>
     <div class="tiles" id="pCats"></div>
     <a class="card tcont" id="pmnTile" href="#pomyannik"><span><small class="lbl">Помянник</small><b>Имена близких</b><small>О здравии и об упокоении: имена сами встают в молитвы</small></span><span class="lsgo" aria-hidden="true">›</span></a>
+    <a class="card tcont" id="uchTile" href="#uchit"><span><small class="lbl">Учить наизусть</small><b>Молитвы по памяти</b><small>По частям, спокойно, слова прячутся понемногу</small></span><span class="lsgo" aria-hidden="true">›</span></a>
     <a class="card tcont" id="pCont" href="#prayers" hidden><span><small class="lbl">Продолжить с места</small><b id="pContT"></b><small id="pContS"></small></span><span class="lsgo" aria-hidden="true">›</span></a>
   </div>
   <div id="pBody" hidden>
@@ -496,6 +499,20 @@ addEventListener("DOMContentLoaded", () => {
   <div id="pmnAll" hidden><div class="chips"><button class="chip" id="pmnCopy" type="button">Переписать для записки</button><button class="chip" id="pmnClear" type="button">Удалить все имена</button></div></div>
   <p class="note">Имя пишут церковное, в родительном падеже: «Иоанна», «Марии». Если не знаете, можно ли поминать человека, например некрещёного, спросите священника.</p>
   <div class="card pray" id="pmnPray"></div>
+</section>
+
+<section id="uchit" hidden>
+  <div class="qzbar"><a class="qzback" href="#prayers" aria-label="К молитвам">‹</a><h2>Учить наизусть</h2></div>
+  <div id="uchPick">
+    <p class="note">Выберите молитву. Она разделена на короткие части: сначала читайте часть вслух, потом слова понемногу прячутся. Отметки хранятся только на этом телефоне, оценок и напоминаний нет.</p>
+    <ul class="plist uchlist" id="uchList"></ul>
+  </div>
+  <div id="uchView" hidden>
+    <p><a class="chip sm" href="#uchit">‹ Все молитвы</a></p>
+    <h3 id="uchT" class="uchh"></h3>
+    <div class="card" id="uchBody"></div>
+    <p class="note">Текст: «Азбука веры» (azbyka.ru).</p>
+  </div>
 </section>
 
 <section id="bible" hidden>
@@ -1239,6 +1256,65 @@ document.addEventListener("click", e => { const a = e.target.closest("[data-shar
   if (b) { const it = SHPK[+b.dataset.shpk]; if (!it) return; const [t, cut] = shareCut(it.x);
     shareText(it.t, t + (cut ? "\n\nПолностью — в «Лампаде»:" : ""), (cut ? "" : "Из приложения «Лампада»: ") + SITE + "#m-" + it.g + (/(^|\.)azbyka\.ru$/.test(new URL(it.url).hostname) ? "\nТекст: «Азбука веры», " + it.url : "\nИсточник: " + it.url)); } });
 function shareCut(t){ if (t.length <= SHARE_MAX) return [t, false]; const c = t.slice(0, 500); return [c.slice(0, Math.max(c.lastIndexOf(" "), 300)) + "…", true]; }
+// Учить наизусть: молитва по частям, слова постепенно скрываются; ход хранится только на этом устройстве («pravapp.uchit»)
+const UCH_K = "pravapp.uchit";
+let UCH = { id: null, part: 0, lvl: 0, open: {} };
+function uchGet(){ try { return JSON.parse(localStorage.getItem(UCH_K) || "{}") || {}; } catch (e) { return {}; } }
+function uchSave(id, part, done){ const a = uchGet(), x = a[id] || { p: 0, d: [] }; x.p = part; if (done != null && !x.d.includes(done)) x.d.push(done); a[id] = x; try { localStorage.setItem(UCH_K, JSON.stringify(a)); } catch (e) {} }
+// Части: строки молитвы, длинные строки — по предложениям, не длиннее ~22 слов
+function uchParts(id){
+  const out = [];
+  for (const l of P[id].x.filter(l => !isRub(l))) {
+    const sents = l.match(/[^.!?;:]+[.!?;:]*\s*/g) || [l]; let cur = "";
+    for (const s of sents) { if (cur && (cur + s).split(/\s+/).length > 22) { out.push(cur.trim()); cur = ""; } cur += s; }
+    if (cur.trim()) out.push(cur.trim());
+  }
+  return out;
+}
+const UCH_L = ["Прочитайте часть несколько раз вслух", "Часть слов спрятана", "Спрятана половина слов", "Остались первые буквы", "Скажите часть по памяти"];
+function uchHide(i, lvl){ return lvl == 0 ? false : lvl == 1 ? i % 4 == 3 : lvl == 2 ? i % 2 == 1 : true; }
+function renderUchit(){
+  const id = UCH.id, p = P[id]; if (!p) { $("uchBody").innerHTML = '<p class="note">Молитва не найдена.</p>'; return; }
+  const parts = uchParts(id), n = parts.length, k = Math.min(UCH.part, n - 1), lvl = UCH.lvl, done = (uchGet()[id] || { d: [] }).d;
+  $("uchT").textContent = p.t;
+  const words = parts[k].split(/\s+/);
+  const w = words.map((x, i) => { const key = k + "-" + i;
+    if (!uchHide(i, lvl) || UCH.open[key]) return '<span class="uw">'+esc(x)+'</span>';
+    if (lvl == 3) { const m = /^([^А-Яа-яЁё]*[А-Яа-яЁё])(.*?)([^А-Яа-яЁё]*)$/.exec(x); return '<button class="uw uh" data-uw="'+key+'" aria-label="Показать слово">'+esc(m ? m[1] + "…" + m[3].replace(/\u0301/g, "") : "…")+'</button>'; }
+    if (lvl == 4) return '<button class="uw uh" data-uw="'+key+'" aria-label="Показать слово">'+"·".repeat(Math.min(6, Math.max(2, x.length - 2)))+'</button>';
+    return '<button class="uw uh" data-uw="'+key+'" aria-label="Показать слово">'+"_".repeat(Math.min(8, Math.max(3, x.length)))+'</button>'; }).join(" ");
+  $("uchBody").innerHTML = '<p class="lbl">Часть '+(k + 1)+' из '+n+(done.includes(k) ? ' · выучена' : '')+'</p>'
+    + '<div class="uchtext">'+w+'</div>'
+    + '<p class="note">'+UCH_L[lvl]+'. Нажмите на спрятанное слово, чтобы подсмотреть.</p>'
+    + '<div class="chips">'+(lvl < 4 ? '<button class="chip" data-ua="more">Спрятать больше</button>' : '')+(lvl > 0 ? '<button class="chip" data-ua="less">Показать больше</button>' : '')
+    + '<button class="chip" data-ua="done">Запомнил'+(k + 1 < n ? ', дальше' : '')+'</button></div>'
+    + '<div class="chips" style="margin-top:12px">'+(k > 0 ? '<button class="chip sm" data-ua="prev">‹ Предыдущая часть</button>' : '')+(k + 1 < n ? '<button class="chip sm" data-ua="next">Следующая часть ›</button>' : '')
+    + (n > 1 ? '<button class="chip sm" data-ua="all">'+(UCH.all ? 'Скрыть молитву целиком' : 'Вся молитва')+'</button>' : '')+'</div>'
+    + (UCH.all ? '<div class="pray" style="margin-top:12px">'+parts.map((t, i) => '<p'+(i == k ? ' class="uchcur"' : '')+'>'+esc(t)+'</p>').join("")+'</div>' : '')
+    + (done.length >= n ? '<p class="note">Вся молитва пройдена. Повторяйте её по памяти утром и вечером, а сюда возвращайтесь, если слова забудутся.</p>' : '');
+}
+// Что учат первым: короткие молитвы на каждый день, по порядку
+const UCH_LIST = ["otche","bogoroditse","iisusova","tsaryu","trisvyatoe","dostoyno","pered_edoy","posle_edy","angel_vecher","v_ruce","simvol","angel_utro","da_voskresnet","tropar_nikolay","tropar_spiridon"];
+const uchOk = id => P[id] && !/^(akafist_|img_|kak_)/.test(id) && !(typeof AKA != "undefined" && AKA && AKA[id]) && P[id].x.join(" ").split(/\s+/).length <= 160;
+function renderUchList(){
+  const a = uchGet();
+  $("uchList").innerHTML = UCH_LIST.filter(uchOk).map(id => { const n = uchParts(id).length, d = (a[id] || { d: [] }).d.length;
+    return '<li><a href="#uchit-'+id+'"><span>'+esc(P[id].t)+'<small>'+(d >= n ? 'выучена' : d ? 'выучено частей: '+d+' из '+n : n == 1 ? '1 часть' : 'частей: '+n)+'</small></span><span class="lsgo" aria-hidden="true">›</span></a></li>'; }).join("");
+  $("uchPick").hidden = false; $("uchView").hidden = true;
+}
+function uchOpen(id){ if (!uchOk(id)) { renderUchList(); return; } const s = (uchGet()[id] || { p: 0 }); UCH = { id, part: s.p || 0, lvl: 0, open: {}, all: false }; $("uchPick").hidden = true; $("uchView").hidden = false; renderUchit(); }
+function uchInit(){
+  $("uchBody").onclick = e => { const w = e.target.closest("[data-uw]"), a = e.target.closest("[data-ua]");
+    if (w) { UCH.open[w.dataset.uw] = 1; renderUchit(); return; }
+    if (!a) return; const n = uchParts(UCH.id).length, act = a.dataset.ua;
+    if (act == "more") UCH.lvl = Math.min(4, UCH.lvl + 1); if (act == "less") UCH.lvl = Math.max(0, UCH.lvl - 1);
+    if (act == "all") UCH.all = !UCH.all;
+    if (act == "done") { uchSave(UCH.id, Math.min(UCH.part + 1, n - 1), UCH.part); if (UCH.part + 1 < n) { UCH.part++; UCH.lvl = 0; } }
+    if (act == "next" && UCH.part + 1 < n) { UCH.part++; UCH.lvl = 0; uchSave(UCH.id, UCH.part); }
+    if (act == "prev" && UCH.part > 0) { UCH.part--; UCH.lvl = 0; uchSave(UCH.id, UCH.part); }
+    UCH.open = {}; renderUchit(); };
+}
+
 function sharePrayer(id){
   const p = P[id]; if (!p) return; const lines = (AKA && AKA[id] ? [] : p.x).filter(l => !isRub(l));
   let [t, cut] = shareCut(lines.join("\n")); if (!t) { t = p.s || ""; cut = true; }
@@ -1471,7 +1547,7 @@ function renderGroup(){
   const items = (g.nach ? [{nach:1}] : []).concat(g.ids.map(id => ({id})));
   $("gList").innerHTML = items.map((it,i) => it.nach
     ? '<li><details'+(i==0?' open':'')+'><summary><span>Начальные молитвы<small>Во имя Отца · Царю Небесный · Трисвятое · Отче наш</small></span></summary><div class="pray">'+NACHALO.map(id=>prayHTML(id, false, cuMode)).join("")+'</div></details></li>'
-    : '<li><details data-pid="'+it.id+'"'+(i==0?' open':'')+'><summary><span>'+esc(P[it.id].t)+(subOf(it.id)?'<small>'+esc(subOf(it.id))+'</small>':'')+'</span></summary><div class="pray">'+prayHTML(it.id, true, cuMode)+'<p class="shrow"><button class="chip sm" type="button" data-share="'+it.id+'">Поделиться молитвой</button></p></div></details></li>').join("");
+    : '<li><details data-pid="'+it.id+'"'+(i==0?' open':'')+'><summary><span>'+esc(P[it.id].t)+(subOf(it.id)?'<small>'+esc(subOf(it.id))+'</small>':'')+'</span></summary><div class="pray">'+prayHTML(it.id, true, cuMode)+'<p class="shrow"><button class="chip sm" type="button" data-share="'+it.id+'">Поделиться молитвой</button>'+(uchOk(it.id) ? '<a class="chip sm" href="#uchit-'+it.id+'">Учить наизусть</a>' : '')+'</p></div></details></li>').join("");
   const cb = $("cuBtn"); if (cb) { cb.hidden = !CU_ON; cb.setAttribute("aria-pressed", cuMode); $("cuNote").hidden = !cuMode; }
 }
 $("cuBtn").onclick = () => { const open = [...document.querySelectorAll("#gList details")].map(d => d.open); cuMode = !cuMode; try { localStorage.setItem("pravapp.cu", cuMode ? "1" : "0"); } catch (e) {} renderGroup(); document.querySelectorAll("#gList details").forEach((d,i) => d.open = !!open[i]); };
@@ -1480,7 +1556,7 @@ $("ruleOpt").onclick = e => { const m = e.target.closest("[data-rm]"), f = e.tar
   if (f) { ruleForm = f.dataset.rf; try { localStorage.setItem("pravapp.form", ruleForm); } catch (x) {} renderGroup(); } };
 $("gChips").onclick = e => { const b = e.target.closest("[data-g]"); if (b) { grp = b.dataset.g; renderGroup(); } };
 renderGroup();
-pmnInit();
+pmnInit(); uchInit();
 
 // Библия: книги из META (0–26 Новый Завет, 27–65 Ветхий Завет, 66–76 неканонические книги, 77–78 Псалом 151 и Молитва Манассии), тексты грузятся частями
 const PS = 45, ESTH = 43, DAN = 53; // индексы Псалтири, Есфири и Даниила
@@ -2064,9 +2140,9 @@ $("spChips").onclick = e => { const b = e.target.closest("[data-sg]"); if (b) { 
 $("spLinks").onclick = e => { const b = e.target.closest("[data-sp]"); if (b) tmPrayGo(JSON.parse($("spLinks").dataset.l)[+b.dataset.sp][1].slice(5)); };
 // Разделы
 // Вкладка меню для каждого раздела: план — в Библии; уроки, вопросы, темы, иконы, викторина — в Вере
-const TABOF = { post: "vera", pomyannik: "prayers", today: "today", prayers: "prayers", bible: "bible", plan: "bible", calendar: "calendar", vera: "vera", quiz: "vera", steps: "vera", icons: "vera", temy: "vera", sprosit: "vera" };
+const TABOF = { post: "vera", pomyannik: "prayers", uchit: "prayers", today: "today", prayers: "prayers", bible: "bible", plan: "bible", calendar: "calendar", vera: "vera", quiz: "vera", steps: "vera", icons: "vera", temy: "vera", sprosit: "vera" };
 function route(){
-  const T = ["today","prayers","bible","plan","calendar","vera","settings","quiz","steps","icons","temy","sprosit","pomyannik"].concat(APP ? ["widgets"] : []); // «Видео» пока скрыто из меню
+  const T = ["today","prayers","bible","plan","calendar","vera","settings","quiz","steps","icons","temy","sprosit","pomyannik","uchit"].concat(APP ? ["widgets"] : []); // «Видео» пока скрыто из меню
   const pom = /^post(?:-([a-z0-9-]+))?$/.exec(location.hash.slice(1));
   const h = location.hash.slice(1), lsm = /^steps-(\d+)$/.exec(h), icm = /^icons-(\d+|test)$/.exec(h), tmm = /^temy-([a-z]+)$/.exec(h), spm = /^sprosit-(\d+)$/.exec(h);
   // С виджета «Сегодня»: день в календаре (calendar-ГГГГММДД) или чтение дня в Библии (chtenie-ГГГГММДД-служба-чтение)
@@ -2074,7 +2150,7 @@ function route(){
   // С виджетов «Лампада» и «Храм»: стих в Библии (stih-книга-глава-стих)
   const stm = /^stih-(\d+)-(\d+)-(\d+)$/.exec(h);
   // Ссылка из «Поделиться»: #m-<молитва или раздел молитв>
-  const mm = /^m-([a-z0-9_]+)$/.exec(h);
+  const mm = /^m-([a-z0-9_]+)$/.exec(h), um = /^uchit-([a-z0-9_]+)$/.exec(h);
   if (mm) { const id = mm[1], G = P[id] ? GROUPS.find(g => g.ids.includes(id)) : GROUPS.find(g => g.id == id);
     try { history.replaceState(null, "", "#today"); TRAIL.length = 0; } catch (e) {}
     if (G) { grp = G.id; pEnterGo(); location.hash = "#prayers"; renderGroup();
@@ -2082,9 +2158,10 @@ function route(){
   if (stm) { const b = +stm[1], c = +stm[2], v = +stm[3]; try { history.replaceState(null, "", "#today"); TRAIL.length = 0; } catch (e) {}
     if (META[b] && c >= 1 && c <= META[b][2]) { HL = { b, c: c-1, v1: v, v2: v, s: null }; goRead(b, c-1); return; } }
   if (dm) { const dd = new Date(+dm[1], +dm[2] - 1, +dm[3], 12); if (!isNaN(dd)) { calPick(dd); try { history.replaceState(null, "", "#today"); history.pushState(null, "", "#calendar"); TRAIL.length = 0; TRAIL.push("today"); FROM.calendar = "today"; } catch (e) {} if (chm) chOpen(dd, +chm[4], +chm[5], 0); } }
-  const t = pom ? "post" : lsm ? "steps" : icm ? "icons" : tmm ? "temy" : spm ? "sprosit" : dm ? "calendar" : T.includes(h) ? h : "today";
-  for (const s of ["today","prayers","bible","plan","calendar","vera","settings","video","widgets","quiz","steps","icons","temy","sprosit","post","pomyannik"]) $(s).hidden = s != t;
+  const t = pom ? "post" : lsm ? "steps" : icm ? "icons" : tmm ? "temy" : spm ? "sprosit" : um ? "uchit" : dm ? "calendar" : T.includes(h) ? h : "today";
+  for (const s of ["today","prayers","bible","plan","calendar","vera","settings","video","widgets","quiz","steps","icons","temy","sprosit","post","pomyannik","uchit"]) $(s).hidden = s != t;
   if (t == "pomyannik") renderPmn();
+  if (t == "uchit") { if (um) uchOpen(um[1]); else renderUchList(); }
   document.body.classList.toggle("pm", t == "post"); if (t == "post") showPost(pom[1] || "");
   document.body.classList.toggle("dt", t != "today"); // день, дата и пост — в шапке «Сегодня» и в «Календаре»; в остальных разделах шапка сжата
   if (t == "calendar") { calLoad(selDay); renderCal(); renderDayCard(); }
@@ -2278,7 +2355,7 @@ const SCR = {}, FROM = {}; let prevHash = null;
 // История переходов: откуда пришли. Кнопка «‹» вверху подписана тем, куда ведёт, и делает то же, что «Назад» телефона.
 const TRAIL = []; let navReset = false;
 const NAVL = { today: "К «Сегодня»", prayers: "К молитвам", bible: "К Библии", plan: "К плану чтения", calendar: "К календарю", vera: "К разделу «Вера»", settings: "К настройкам",
-  quiz: "К викторине", steps: "К урокам", icons: "К иконам", temy: "К темам", sprosit: "К вопросам", post: "К разделу «Пост»", widgets: "К виджетам", pomyannik: "К помяннику" };
+  quiz: "К викторине", steps: "К урокам", icons: "К иконам", temy: "К темам", sprosit: "К вопросам", uchit: "К учению наизусть", post: "К разделу «Пост»", widgets: "К виджетам", pomyannik: "К помяннику" };
 function navLabel(h){ let m;
   if ((m = /^sprosit-(\d+)$/.exec(h))) return "К вопросу " + m[1];
   if ((m = /^steps-(\d+)$/.exec(h))) return "К уроку " + m[1];
