@@ -45,20 +45,53 @@ public class IkonaWidget extends Wid {
     return x.optString("who");
   }
   @Override int code() { return 37; }
+  /** Первое предложение текста (без сокращений вида «св.» в конце). */
+  static String sentence(String t) {
+    if (t == null) return "";
+    java.util.regex.Matcher m = java.util.regex.Pattern.compile("^(.{20,}?[.!?])(\\s|$)").matcher(t.trim());
+    return m.find() ? m.group(1) : t.trim();
+  }
+  /** Начало тропаря: первые строки до знака конца мысли; оборванная мысль — с многоточием. */
+  static String[] troparion(JSONObject x) {
+    try {
+      JSONArray a = x.optJSONArray("tk"); if (a == null || a.length() == 0) a = x.optJSONArray("pray");
+      if (a == null || a.length() == 0) return null;
+      JSONObject b = a.getJSONObject(0); String[] L = b.getJSONArray("p").getJSONObject(0).getString("x").split("\n");
+      StringBuilder t = new StringBuilder();
+      for (String l : L) { if (t.length() > 0) t.append(' '); t.append(l.trim()); if (l.trim().matches(".*[.!;]$") || t.length() > 70) break; }
+      String r = t.toString().replaceAll("[,:;]$", "");
+      if (!r.matches(".*[.!?]$")) r += "…";
+      return new String[]{r, b.optString("h", "Тропарь")};
+    } catch (Exception e) { return null; }
+  }
   @Override RemoteViews build(Context ctx, boolean small, LocalDate d, int w, int h) {
     RemoteViews r = new RemoteViews(ctx.getPackageName(), small ? R.layout.ikona_small : R.layout.ikona_wide);
     try {
-      JSONArray a = items(ctx); List<WidgetLogic.Ic> L = list(a); int i = WidgetLogic.iconOfDay(L, d, WidgetLogic.slot(java.time.LocalTime.now().getHour())); JSONObject x = a.getJSONObject(i);
+      JSONArray a = items(ctx); List<WidgetLogic.Ic> L = list(a);
+      // Икона: своя на утро, день и вечер (в праздник — праздничная весь день); «›» листает дальше по кругу
+      int i0 = WidgetLogic.iconOfDay(L, d, WidgetLogic.slot(hour())), i = Math.floorMod(i0 + step, a.length()); JSONObject x = a.getJSONObject(i);
       r.setImageViewBitmap(R.id.i_img, image(ctx, x.getString("img"), small ? 360 : 420));
       String t = x.getString("t"); Fit f = new Fit(ctx);
-      r.setTextViewText(R.id.i_title, t);
-      if (small) { float q = f.best(t, w - 24, 46, 13, 9, true, false, 1, 3); sp(r, R.id.i_title, q > 0 ? q : 9); }
-      else {
-        String why = why(x, L.get(i), d); float bw = w * 0.6f - 24, whyH = f.measure(why, bw, 11, false, false, 0)[0];
-        float q = f.best(t, bw, h - 30 - 16 - 4 - Math.min(whyH, 34) - 18, h >= 250 ? 22 : 18, 10, true, false, 2, 99); sp(r, R.id.i_title, q > 0 ? q : 10);
+      // Подпись каждый час по очереди: название, что изображено, история, тропарь. Только то, что целиком помещается.
+      java.util.List<String[]> Q = new java.util.ArrayList<>();
+      Q.add(new String[]{"Икона дня", t, "t"});
+      String lk = sentence(x.optString("look")); if (!lk.isEmpty()) Q.add(new String[]{"Что на иконе", lk, "x"});
+      String hs = sentence(x.optString("hist")); if (!hs.isEmpty()) Q.add(new String[]{"История иконы", hs, "x"});
+      String[] tr = troparion(x); if (tr != null) Q.add(new String[]{small ? "Тропарь" : tr[1], tr[0], "x"});
+      float bw = small ? w - 24 : w * 0.6f - 24;
+      String why = small ? "" : why(x, L.get(i), d);
+      float whyH = small ? 0 : Math.min(f.measure(t, bw, 11, false, false, 0)[0], 34);
+      java.util.List<String[]> ok = new java.util.ArrayList<>(); java.util.List<Float> qs = new java.util.ArrayList<>();
+      for (String[] c : Q) {
+        float q = small ? f.best(c[1], bw, 46, 13, 9, true, false, 1, 3)
+                        : f.best(c[1], bw, h - 30 - 16 - 4 - (c[2].equals("t") ? Math.min(f.measure(why, bw, 11, false, false, 0)[0], 34) : whyH) - 18, h >= 250 ? 22 : 18, c[2].equals("t") ? 10 : 11, true, false, 2, 99);
+        if (q > 0 || c[2].equals("t")) { ok.add(c); qs.add(q > 0 ? q : (small ? 9f : 10f)); }
       }
-      r.setContentDescription(R.id.i_img, x.getString("t"));
-      if (!small) r.setTextViewText(R.id.i_why, why(x, L.get(i), d));
+      int k = Math.floorMod(hourIndex(), ok.size()); String[] c = ok.get(k);
+      r.setTextViewText(R.id.i_label, c[0]); r.setTextViewText(R.id.i_title, c[1]); sp(r, R.id.i_title, qs.get(k));
+      r.setContentDescription(R.id.i_img, t);
+      // Широкий: под подписью название иконы (если сверху не оно), иначе причина дня
+      if (!small) r.setTextViewText(R.id.i_why, c[2].equals("t") ? why : t);
       r.setOnClickPendingIntent(R.id.i_root, open(ctx, "icons-" + x.getInt("n"), 38));
     } catch (Exception e) { r.setTextViewText(R.id.i_title, "Откройте раздел «Иконы»"); r.setOnClickPendingIntent(R.id.i_root, open(ctx, "icons", 38)); }
     return r;

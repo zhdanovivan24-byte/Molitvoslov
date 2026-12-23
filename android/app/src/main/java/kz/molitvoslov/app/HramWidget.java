@@ -5,10 +5,11 @@ import android.view.View;
 import android.widget.RemoteViews;
 import java.time.LocalDate;
 
-/** Виджет «Храм»: храм по временам года, утром и днём при дневном небе, вечером с горящими окнами и звёздами.
- *  Стих о доме Божием и молитве меняется утром, днём и вечером, внутри дня без повторов. */
+/** Виджет «Храм»: храм по временам года, утром и днём при дневном небе, вечером с горящими окнами и звёздами;
+ *  с 7 по 17 января над храмом Вифлеемская звезда. Стих о доме Божием и молитве каждый час (тексты из data/vidzhety.json),
+ *  «›» сразу показывает следующий, нажатие открывает стих в Библии. */
 public class HramWidget extends Wid {
-  /** Стихи дословно из Библии приложения (Синодальный перевод); ссылка и текст сверены по ot.json и nt.json. */
+  /** Запас на случай, если файла данных нет: стихи дословно из Библии приложения. */
   static final String[][] VERSES = {
     {"Пс 121:1", "Возрадовался я, когда сказали мне: «пойдем в дом Господень»."},
     {"Пс 83:2", "Как вожделенны жилища Твои, Господи сил!"},
@@ -55,8 +56,10 @@ public class HramWidget extends Wid {
   /** Текст и подписи: утром и днём тёмные, вечером светлые (контраст не ниже 4,5 на всём небе). */
   static final int[] INK = {0xFF2A2118, 0xFF2A2118, 0xFFF6EAD6}, ACC = {0xFF7A2622, 0xFF7A2622, 0xFFE7C27A};
 
-  /** Номер стиха в списке подходящих: три подряд за день (утро, день, вечер), без повторов внутри дня. */
-  static int verseIndex(LocalDate d, int slot, int n) { return (int) Math.floorMod(d.toEpochDay() * 3 + slot, (long) n); }
+  /** Номер стиха среди подходящих: каждый час следующий (16 смен в день), стрелка добавляет шаги. */
+  static int verseIndex(LocalDate d, int hi, int step, int n) { return (int) Math.floorMod(d.toEpochDay() * 16 + hi + step, (long) n); }
+  /** Святки: с Рождества до кануна Крещения звезда над храмом. */
+  static boolean star(LocalDate d) { return d.getMonthValue() == 1 && d.getDayOfMonth() >= 7 && d.getDayOfMonth() <= 17; }
 
   @Override int code() { return 31; }
   @Override RemoteViews build(Context ctx, boolean small, LocalDate d, int w, int h) {
@@ -65,18 +68,19 @@ public class HramWidget extends Wid {
     float bw = small ? w - 28 : w * 0.56f - 24, bh = small ? h - 12 - 58 - 16 - 6 : h - 32 - 16 - 4 - 16;
     float mx = small ? 15 : h >= 250 ? 22 : 18, mn = small ? 10.5f : 12;
     java.util.List<String[]> ok = new java.util.ArrayList<>(); java.util.List<Float> sz = new java.util.ArrayList<>();
-    for (String[] x : VERSES) { float q = f.best(x[1], bw, bh, mx, mn, true, false, 2, 99); if (q > 0) { ok.add(x); sz.add(q); } }
-    if (ok.isEmpty()) { ok.add(VERSES[1]); sz.add(10f); }
-    int vi = verseIndex(d, slot, ok.size()); String[] v = ok.get(vi);
+    for (String[] x : WText.hram(ctx)) { float q = f.best(x[1], bw, bh, mx, mn, true, false, 2, 99); if (q > 0) { ok.add(x); sz.add(q); } }
+    if (ok.isEmpty()) { ok.add(new String[]{VERSES[1][0], VERSES[1][1], "-1", "1", "1"}); sz.add(10f); }
+    int vi = verseIndex(d, hourIndex(), step, ok.size()); String[] v = ok.get(vi);
     RemoteViews r = new RemoteViews(ctx.getPackageName(), small ? R.layout.hram_small : R.layout.hram_wide);
     r.setInt(R.id.h_root, "setBackgroundResource", BG[s][slot]);
-    r.setImageViewResource(R.id.h_church, ART[s][eve ? 1 : 0]);
+    r.setImageViewResource(R.id.h_church, star(d) ? (eve ? R.drawable.hram_zima_v_z : R.drawable.hram_zima_d_z) : ART[s][eve ? 1 : 0]);
+    r.setImageViewResource(R.id.w_next, eve ? R.drawable.next_l : R.drawable.next_d);
     r.setInt(R.id.h_ground, "setBackgroundColor", GROUND[s][eve ? 1 : 0]);
     r.setViewVisibility(R.id.h_stars, eve ? View.VISIBLE : View.GONE);
     r.setTextViewText(R.id.h_label, small ? v[0] : "Храм · " + NAME[s].toLowerCase() + ", " + PART[slot]);
     r.setTextViewText(R.id.h_text, v[1]); r.setTextViewText(R.id.h_ref, v[0]); sp(r, R.id.h_text, sz.get(vi));
     r.setTextColor(R.id.h_text, INK[slot]); r.setTextColor(R.id.h_label, ACC[slot]); r.setTextColor(R.id.h_ref, ACC[slot]);
-    r.setOnClickPendingIntent(R.id.h_root, open(ctx, "bible", 32));
+    r.setOnClickPendingIntent(R.id.h_root, open(ctx, Integer.parseInt(v[2]) >= 0 ? "stih-" + v[2] + "-" + v[3] + "-" + v[4] : "bible", 32));
     return r;
   }
 }

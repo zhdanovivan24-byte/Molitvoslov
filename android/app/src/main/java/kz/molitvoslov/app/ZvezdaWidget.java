@@ -12,23 +12,26 @@ import org.json.JSONObject;
 public class ZvezdaWidget extends Wid {
   @Override int code() { return 33; }
 
-  /** Строка дня: {текст, источник или null}. Нет данных к празднику — null. */
-  static String[] about(Context ctx, String feast, LocalDate d, int slot) {
+  /** Нижняя строка: всё к празднику из post-prazdniki.json — факты, затем стихи (с подписью). Нет данных — пусто. */
+  static java.util.List<String> about(Context ctx, String feast) {
+    java.util.List<String> out = new java.util.ArrayList<>();
     try {
       JSONObject p = Post.read(ctx, "post-prazdniki").getJSONObject("items").optJSONObject(feast);
-      if (p == null) return null;
-      JSONArray a = p.getJSONArray(slot == 1 ? "fakty" : "stihi");
-      if (a.length() == 0) return null;
-      JSONObject x = a.getJSONObject((int) Math.floorMod(d.toEpochDay(), (long) a.length()));
-      if (slot == 1) return new String[]{x.getString("x"), null};
-      String r = x.optString("r", ""); if (r.isEmpty()) return null; // стих без подписи не показываем
-      String t = x.getString("x");
-      if (x.optBoolean("chast")) { // приведена часть стиха: многоточие на месте пропуска
-        if (Character.isLowerCase(t.charAt(0))) t = "…" + t;
-        if (!t.matches(".*[.!?…»]$")) t = t + "…";
+      if (p == null) return out;
+      JSONArray a = p.optJSONArray("fakty");
+      for (int i = 0; a != null && i < a.length(); i++) out.add(a.getJSONObject(i).getString("x"));
+      a = p.optJSONArray("stihi");
+      for (int i = 0; a != null && i < a.length(); i++) {
+        JSONObject x = a.getJSONObject(i); String r = x.optString("r", ""); if (r.isEmpty()) continue; // стих без подписи не показываем
+        String t = x.getString("x");
+        if (x.optBoolean("chast")) { // приведена часть стиха: многоточие на месте пропуска
+          if (Character.isLowerCase(t.charAt(0))) t = "…" + t;
+          if (!t.matches(".*[.!?…»]$")) t = t + "…";
+        }
+        out.add(t + " — " + r);
       }
-      return new String[]{t, r};
-    } catch (Exception e) { return null; }
+    } catch (Exception e) { }
+    return out;
   }
 
   @Override RemoteViews build(Context ctx, boolean small, LocalDate d, int w, int h) {
@@ -46,39 +49,36 @@ public class ZvezdaWidget extends Wid {
     }
     String nm = n == 0 ? WidgetLogic.nom(name) : WidgetLogic.gen(name);
     r.setTextViewText(R.id.c_name, nm);
-    r.setTextViewText(R.id.c_date, Cal.dm(at));
-    Fit ft = new Fit(ctx);
+        Fit ft = new Fit(ctx);
     float bottom = 0;
-    if (!small) {
-      // Нижняя строка: утром день поста с полоской, днём факт о празднике, вечером стих. Нет данных — день поста, как раньше.
-      int slot = WidgetLogic.slot(LocalTime.now().getHour());
-      Object[] f = WidgetLogic.fastDay(d);
-      String[] ab = slot == 0 ? null : about(ctx, name, d, slot);
-      float bw = w - 32;
-      if (ab != null) {
-        String t = ab[1] == null ? ab[0] : ab[0] + " — " + ab[1];
-        float q = ft.best(t, bw, 34, 12, 9.5f, false, false, 0, 2);
-        if (q < 0) { ab = null; }
-        else {
-          r.setViewVisibility(R.id.c_fast, View.VISIBLE); r.setViewVisibility(R.id.c_bar, View.GONE);
-          r.setTextViewText(R.id.c_fast, t); sp(r, R.id.c_fast, q); r.setInt(R.id.c_fast, "setMaxLines", 2);
-          bottom = ft.measure(t, bw, q, false, false, 0)[0] + 4;
-        }
-      }
-      if (ab == null) {
-        if (f == null) { r.setViewVisibility(R.id.c_fast, View.GONE); r.setViewVisibility(R.id.c_bar, View.GONE); }
-        else {
+    Object[] f = WidgetLogic.fastDay(d);
+    if (small) {
+      // Малый: дата праздника; «›» показывает день поста (если пост идёт)
+      String[] Q = f == null ? new String[]{Cal.dm(at)} : new String[]{Cal.dm(at), f[0] + ": " + f[1] + "-й день из " + f[2]};
+      String t = Q[Math.floorMod(step, Q.length)];
+      float q = ft.best(t, w - 28 - 36, 30, 11, 8.5f, false, true, 0, 2);
+      r.setTextViewText(R.id.c_date, t); sp(r, R.id.c_date, q > 0 ? q : 8.5f);
+    } else {
+      // Нижняя строка каждый час по очереди: день поста (с полоской), факты о празднике, стихи. Только то, что целиком помещается в 2 строки.
+      float bw = w - 32 - 42;
+      java.util.List<Object[]> Q = new java.util.ArrayList<>();
+      if (f != null) Q.add(new Object[]{f[0] + ": " + f[1] + "-й день из " + f[2], 11f, true});
+      for (String t : about(ctx, name)) { float q = ft.best(t, bw, 34, 12, 9.5f, false, false, 0, 2); if (q > 0) Q.add(new Object[]{t, q, false}); }
+      if (Q.isEmpty()) { r.setViewVisibility(R.id.c_fast, View.GONE); r.setViewVisibility(R.id.c_bar, View.GONE); }
+      else {
+        Object[] c0 = Q.get(Math.floorMod(hourIndex() + step, Q.size())); String t = (String) c0[0]; float q = (Float) c0[1];
+        r.setViewVisibility(R.id.c_fast, View.VISIBLE); r.setTextViewText(R.id.c_fast, t); sp(r, R.id.c_fast, q);
+        if ((Boolean) c0[2]) {
           long k = (Long) f[1], all = (Long) f[2];
-          r.setViewVisibility(R.id.c_fast, View.VISIBLE); r.setViewVisibility(R.id.c_bar, View.VISIBLE);
-          r.setTextViewText(R.id.c_fast, f[0] + ": " + k + "-й день из " + all); sp(r, R.id.c_fast, 11); r.setInt(R.id.c_fast, "setMaxLines", 1);
-          r.setProgressBar(R.id.c_bar, (int) all, (int) k, false);
-          bottom = 28;
+          r.setViewVisibility(R.id.c_bar, View.VISIBLE); r.setInt(R.id.c_fast, "setMaxLines", 1); r.setProgressBar(R.id.c_bar, (int) all, (int) k, false); bottom = 28;
+        } else {
+          r.setViewVisibility(R.id.c_bar, View.GONE); r.setInt(R.id.c_fast, "setMaxLines", 2); bottom = ft.measure(t, bw, q, false, false, 0)[0] + 4;
         }
       }
     }
     // Название праздника целиком: кегль по оставшемуся месту
     float bw, bh;
-    if (small) { float row = n == 0 ? 22 : ft.measure(String.valueOf(n), 400, 40, true, false, 0)[0]; bw = w - 28; bh = h - 28 - 16 - row - 2 - 16; }
+    if (small) { float row = n == 0 ? 22 : ft.measure(String.valueOf(n), 400, 40, true, false, 0)[0]; bw = w - 28; bh = h - 28 - 16 - row - 2 - 30; }
     else { float nw = n == 0 ? 0 : ft.width(String.valueOf(n), 52, true, false); bw = w - 32 - nw - 12 - 46; bh = h - 30 - 16 - 4 - bottom - 18 - 16; }
     float q = ft.best(nm, bw, bh, small ? 14 : 17, 9.5f, false, false, 0, small ? 3 : 2);
     sp(r, R.id.c_name, q > 0 ? q : 9.5f);

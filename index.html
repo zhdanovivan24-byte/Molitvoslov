@@ -1908,6 +1908,10 @@ function route(){
   const h = location.hash.slice(1), lsm = /^steps-(\d+)$/.exec(h), icm = /^icons-(\d+|test)$/.exec(h), tmm = /^temy-([a-z]+)$/.exec(h), spm = /^sprosit-(\d+)$/.exec(h);
   // С виджета «Сегодня»: день в календаре (calendar-ГГГГММДД) или чтение дня в Библии (chtenie-ГГГГММДД-служба-чтение)
   const cdm = /^calendar-(\d{4})(\d{2})(\d{2})$/.exec(h), chm = /^chtenie-(\d{4})(\d{2})(\d{2})-(\d+)-(\d+)$/.exec(h), dm = cdm || chm;
+  // С виджетов «Лампада» и «Храм»: стих в Библии (stih-книга-глава-стих)
+  const stm = /^stih-(\d+)-(\d+)-(\d+)$/.exec(h);
+  if (stm) { const b = +stm[1], c = +stm[2], v = +stm[3]; try { history.replaceState(null, "", "#today"); } catch (e) {}
+    if (META[b] && c >= 1 && c <= META[b][2]) { HL = { b, c: c-1, v1: v, v2: v, s: null }; goRead(b, c-1); return; } }
   if (dm) { const dd = new Date(+dm[1], +dm[2] - 1, +dm[3], 12); if (!isNaN(dd)) { calPick(dd); try { history.replaceState(null, "", "#calendar"); } catch (e) {} if (chm) chOpen(dd, +chm[4], +chm[5], 0); } }
   const t = pom ? "post" : lsm ? "steps" : icm ? "icons" : tmm ? "temy" : spm ? "sprosit" : dm ? "calendar" : T.includes(h) ? h : "today";
   for (const s of ["today","prayers","bible","plan","calendar","vera","settings","video","widgets","quiz","steps","icons","temy","sprosit","post"]) $(s).hidden = s != t;

@@ -9,6 +9,7 @@ import java.util.List;
 
 /** Основа виджетов с текстом дня: «Молитва дня», «Стих дня», «Слово святых отцов». Текст всегда целиком: берём тот, что помещается. */
 abstract class TxtWidget extends Wid {
+  @Override boolean hasNext() { return false; }
   /** Вид: фон, цвета, рисунок (0 — заставка сверху, 1 — перо в углу, 2 — книга внизу). */
   static final class Look { int bg, ink, acc, art; String label, tab; }
   abstract Look look();

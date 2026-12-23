@@ -93,44 +93,100 @@ public class WidgetsInflateTest {
   static final LocalDate[] EDGE = {LocalDate.of(2026, 12, 25), LocalDate.of(2026, 12, 31), LocalDate.of(2027, 1, 1), LocalDate.of(2027, 1, 7),
       LocalDate.of(2027, 4, 30), LocalDate.of(2027, 12, 31), LocalDate.of(2028, 1, 1), LocalDate.of(2028, 1, 2)};
 
-  /** «Храм»: утром, днём и вечером три разных стиха, вечером горят окна и звёзды; на всех размерах и на стыке годов. */
-  @Test public void hramThreeVerses() {
-    for (LocalDate d : EDGE) for (int[] s : SIZES) {
-      java.util.Set<String> seen = new java.util.HashSet<>();
-      for (int hr : new int[]{8, 13, 19}) {
-        Wid.HOUR = hr; View v = apply(new HramWidget().build(ctx, s[0] < 200, d, s[0], s[1]));
-        String t = text(v, R.id.h_text); assertFalse(t.isEmpty()); assertTrue(d + " " + hr + " " + s[0] + " " + t, seen.add(t));
-        boolean found = false; for (String[] x : HramWidget.VERSES) if (x[1].equals(t)) found = true; assertTrue(found);
-        assertEquals(hr == 19 ? View.VISIBLE : View.GONE, v.findViewById(R.id.h_stars).getVisibility());
-      }
+  static final LocalDate[] JAN = {LocalDate.of(2026, 12, 25), LocalDate.of(2027, 1, 6), LocalDate.of(2027, 1, 7), LocalDate.of(2027, 1, 18), LocalDate.of(2027, 1, 19)};
+  static final int[] HOURS = {0, 3, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23};
+
+  /** Весь день по часам на святки и вокруг Крещения, все размеры, со стрелкой и без: каждый виджет раскрывается, текст не пустой. */
+  @Test public void fullDayEveryHour() {
+    Wid[] all = {new HramWidget(), new ZvezdaWidget(), new SegodnyaWidget(), new IkonaWidget(), new EdaWidget()};
+    for (Wid w : all) for (LocalDate d : JAN) for (int[] s : SIZES) for (int hr : HOURS) for (int st = 0; st < (hr == 12 ? 3 : 1); st++) {
+      Wid.HOUR = hr; w.step = st;
+      View v = apply(w.build(ctx, s[0] < 200, d, s[0], s[1]));
+      String m = w.getClass().getSimpleName() + " " + d + " " + hr + ":00 " + s[0] + "x" + s[1] + " ›" + st;
+      if (w instanceof HramWidget) assertFalse(m, text(v, R.id.h_text).isEmpty());
+      if (w instanceof SegodnyaWidget) { assertFalse(m, text(v, R.id.t_saint).isEmpty()); assertEquals(m, String.valueOf(d.getDayOfMonth()), text(v, R.id.t_num)); }
+      if (w instanceof IkonaWidget) assertFalse(m, text(v, R.id.i_title).startsWith("Откройте"));
+      if (w instanceof EdaWidget) assertFalse(m, text(v, R.id.e_title).startsWith("Откройте"));
+      if (w instanceof ZvezdaWidget) assertFalse(m, text(v, R.id.c_name).isEmpty());
+    }
+    for (int size = 0; size < 3; size++) for (int hr = 0; hr < 24; hr++) for (int st = 0; st < 2; st++)
+      apply(LampadaWidget.build(ctx, size, size == 0 ? 146 : 340, size == 2 ? 340 : 170, ZonedDateTime.of(2027, 1, 7, hr, 0, 0, 0, ZoneId.of("Asia/Almaty")), st));
+    Wid.HOUR = null;
+  }
+
+  /** Смена по часу: соседние часы с 7 до 22 показывают разное; ночью текст стоит. */
+  @Test public void changesEveryHour() {
+    for (LocalDate d : JAN) for (int[] s : new int[][]{{350, 175}, {350, 350}}) {
+      String prev = null;
+      for (int hr = 7; hr <= 22; hr++) { Wid.HOUR = hr; String t = text(apply(new HramWidget().build(ctx, false, d, s[0], s[1])), R.id.h_text);
+        assertNotEquals(d + " " + hr, prev, t); prev = t; }
+      Wid.HOUR = 23; String n1 = text(apply(new HramWidget().build(ctx, false, d, s[0], s[1])), R.id.h_text);
+      Wid.HOUR = 22; assertEquals(n1, text(apply(new HramWidget().build(ctx, false, d, s[0], s[1])), R.id.h_text));
+    }
+    // «Сегодня»: за день видны святые, чтение, мера поста (25 декабря — пост) и завтра
+    java.util.Set<String> kinds = new java.util.HashSet<>();
+    for (int hr = 7; hr <= 22; hr++) { Wid.HOUR = hr; View v = apply(new SegodnyaWidget().build(ctx, false, LocalDate.of(2026, 12, 25), 350, 175));
+      String l = v.findViewById(R.id.t_lab).getVisibility() == View.GONE ? "святые" : text(v, R.id.t_lab).split(",")[0]; kinds.add(l); }
+    assertTrue(kinds.toString(), kinds.containsAll(java.util.Arrays.asList("святые", "Чтение дня", "Пища сегодня", "Завтра")));
+    Wid.HOUR = null;
+  }
+
+  /** Стрелка «›»: сразу другое; у «Иконы дня» другая икона, у «Что готовить» другое блюдо. */
+  @Test public void arrowShowsNext() {
+    LocalDate d = LocalDate.of(2026, 12, 25); Wid.HOUR = 12;
+    HramWidget hw = new HramWidget(); String a = text(apply(hw.build(ctx, false, d, 350, 175)), R.id.h_text); hw.step = 1;
+    assertNotEquals(a, text(apply(hw.build(ctx, false, d, 350, 175)), R.id.h_text));
+    IkonaWidget iw = new IkonaWidget(); View v0 = apply(iw.build(ctx, false, d, 350, 175)); iw.step = 1; View v1 = apply(iw.build(ctx, false, d, 350, 175));
+    assertNotEquals(text(v0, R.id.i_why) + text(v0, R.id.i_title), text(v1, R.id.i_why) + text(v1, R.id.i_title));
+    EdaWidget ew = new EdaWidget(); String e0 = text(apply(ew.build(ctx, false, d, 350, 175)), R.id.e_label); ew.step = 1;
+    assertNotEquals(e0, text(apply(ew.build(ctx, false, d, 350, 175)), R.id.e_label));
+    SegodnyaWidget sw = new SegodnyaWidget(); String s0 = SegodnyaWidget.LAST_TAB; apply(sw.build(ctx, false, d, 350, 175)); s0 = SegodnyaWidget.LAST_TAB; sw.step = 1; apply(sw.build(ctx, false, d, 350, 175));
+    assertNotEquals(s0, SegodnyaWidget.LAST_TAB);
+    String l0 = text(apply(LampadaWidget.build(ctx, 1, 340, 170, ZonedDateTime.of(2026, 12, 25, 12, 0, 0, 0, ZoneId.of("Asia/Almaty")), 0)), R.id.l_text);
+    assertNotEquals(l0, text(apply(LampadaWidget.build(ctx, 1, 340, 170, ZonedDateTime.of(2026, 12, 25, 12, 0, 0, 0, ZoneId.of("Asia/Almaty")), 1)), R.id.l_text));
+    // Счёт нажатий свой у каждого виджета и сбрасывается в следующий час
+    Step.drop(ctx, 7); Step.drop(ctx, 8);
+    Step.inc(ctx, 7, 100); Step.inc(ctx, 7, 100);
+    assertEquals(2, Step.get(ctx, 7, 100)); assertEquals(0, Step.get(ctx, 8, 100)); assertEquals(0, Step.get(ctx, 7, 101));
+    // Стрелка есть во всех шести и подписана для чтения с экрана
+    for (int id : new int[]{R.layout.hram_small, R.layout.hram_wide, R.layout.ikona_small, R.layout.ikona_wide, R.layout.zvezda_small, R.layout.zvezda_wide,
+        R.layout.eda_small, R.layout.eda_wide, R.layout.segodnya_small, R.layout.segodnya_wide, R.layout.lampada_small, R.layout.lampada_medium, R.layout.lampada_large}) {
+      View n = apply(new RemoteViews(ctx.getPackageName(), id)).findViewById(R.id.w_next);
+      assertNotNull(n); assertEquals("Следующее", String.valueOf(n.getContentDescription()));
     }
     Wid.HOUR = null;
   }
 
-  /** «Сегодня»: утром святые, днём чтение дня, вечером «Завтра»; нажатие ведёт туда, что видно. Нет чтений на день — святые. */
-  @Test public void segodnyaParts() {
+  /** Расписание: начало каждого часа с 7 до 22, ночью одна смена в 00:01. */
+  @Test public void scheduleHourly() {
+    ZoneId z = ZoneId.of("Asia/Almaty");
+    assertEquals(ZonedDateTime.of(2027, 1, 7, 7, 0, 0, 0, z), Wid.nextChange(ZonedDateTime.of(2027, 1, 7, 6, 30, 0, 0, z)));
+    assertEquals(ZonedDateTime.of(2027, 1, 7, 8, 0, 0, 0, z), Wid.nextChange(ZonedDateTime.of(2027, 1, 7, 7, 0, 0, 0, z)));
+    assertEquals(ZonedDateTime.of(2027, 1, 7, 22, 0, 0, 0, z), Wid.nextChange(ZonedDateTime.of(2027, 1, 7, 21, 59, 0, 0, z)));
+    assertEquals(ZonedDateTime.of(2027, 1, 8, 0, 1, 0, 0, z), Wid.nextChange(ZonedDateTime.of(2027, 1, 7, 22, 0, 0, 0, z)));
+    assertEquals(ZonedDateTime.of(2028, 1, 1, 0, 1, 0, 0, z), Wid.nextChange(ZonedDateTime.of(2027, 12, 31, 23, 30, 0, 0, z)));
+    assertEquals(ZonedDateTime.of(2027, 1, 8, 7, 0, 0, 0, z), Wid.nextChange(ZonedDateTime.of(2027, 1, 8, 0, 1, 0, 0, z)));
+  }
+
+  /** Святки: с 7 по 17 января звезда над храмом, 6 и 18 января — нет. */
+  @Test public void christmasStar() {
+    assertFalse(HramWidget.star(LocalDate.of(2027, 1, 6))); assertTrue(HramWidget.star(LocalDate.of(2027, 1, 7)));
+    assertTrue(HramWidget.star(LocalDate.of(2027, 1, 17))); assertFalse(HramWidget.star(LocalDate.of(2027, 1, 18)));
+  }
+
+  /** «Сегодня»: дата всегда, нажатие ведёт туда, что видно; на стыке годов и после конца данных — без сбоев. */
+  @Test public void segodnyaEdges() {
     SegodnyaWidget w = new SegodnyaWidget();
-    for (LocalDate d : EDGE) for (int[] s : SIZES) {
-      Wid.HOUR = 8; View v = apply(w.build(ctx, s[0] < 200, d, s[0], s[1]));
-      assertEquals(View.GONE, v.findViewById(R.id.t_lab).getVisibility()); assertEquals("calendar", SegodnyaWidget.LAST_TAB);
+    for (LocalDate d : EDGE) for (int[] s : SIZES) for (int hr = 7; hr <= 22; hr++) {
+      Wid.HOUR = hr; View v = apply(w.build(ctx, s[0] < 200, d, s[0], s[1]));
       assertEquals(String.valueOf(d.getDayOfMonth()), text(v, R.id.t_num)); assertFalse(text(v, R.id.t_old).isEmpty());
-      Wid.HOUR = 13; v = apply(w.build(ctx, s[0] < 200, d, s[0], s[1]));
-      if (d.getYear() == 2028) { assertEquals(View.GONE, v.findViewById(R.id.t_lab).getVisibility()); assertEquals("calendar", SegodnyaWidget.LAST_TAB); }
-      else {
-        assertEquals("Чтение дня", text(v, R.id.t_lab)); assertTrue(d + " " + text(v, R.id.t_saint), text(v, R.id.t_saint).length() > 4);
-        assertTrue(SegodnyaWidget.LAST_TAB, SegodnyaWidget.LAST_TAB.startsWith("chtenie-" + SegodnyaWidget.ymd(d) + "-") || SegodnyaWidget.LAST_TAB.equals("calendar-" + SegodnyaWidget.ymd(d)));
-      }
-      Wid.HOUR = 19; v = apply(w.build(ctx, s[0] < 200, d, s[0], s[1]));
-      LocalDate t = d.plusDays(1);
-      if (t.getYear() <= 2027) { assertEquals("Завтра, " + Cal.dm(t), text(v, R.id.t_lab)); assertEquals("calendar-" + SegodnyaWidget.ymd(t), SegodnyaWidget.LAST_TAB); }
-      else assertTrue(SegodnyaWidget.LAST_TAB, SegodnyaWidget.LAST_TAB.equals("calendar-" + SegodnyaWidget.ymd(t)) || SegodnyaWidget.LAST_TAB.equals("calendar"));
-      assertEquals(String.valueOf(d.getDayOfMonth()), text(v, R.id.t_num));
+      String lab = v.findViewById(R.id.t_lab).getVisibility() == View.GONE ? "" : text(v, R.id.t_lab), tab = SegodnyaWidget.LAST_TAB;
+      if (lab.isEmpty()) assertEquals("calendar", tab);
+      else if (lab.equals("Чтение дня")) assertTrue(tab, tab.startsWith("chtenie-" + SegodnyaWidget.ymd(d)) || tab.equals("calendar-" + SegodnyaWidget.ymd(d)));
+      else if (lab.equals("Пища сегодня")) assertEquals("post", tab);
+      else { assertEquals("Завтра, " + Cal.dm(d.plusDays(1)), lab); assertEquals("calendar-" + SegodnyaWidget.ymd(d.plusDays(1)), tab); }
     }
-    Wid.HOUR = 13; View v = apply(w.build(ctx, false, LocalDate.of(2026, 12, 25), 350, 175));
-    assertTrue(text(v, R.id.t_saint), text(v, R.id.t_saint).startsWith("Евангелие от Луки, 21:37–22:8"));
-    Wid.HOUR = 19; v = apply(w.build(ctx, false, LocalDate.of(2026, 12, 31), 350, 175));
-    assertEquals("Завтра, 1 января", text(v, R.id.t_lab));
-    Wid.HOUR = 8; v = apply(w.build(ctx, false, LocalDate.of(2026, 12, 25), 350, 175));
+    Wid.HOUR = 7; View v = apply(w.build(ctx, false, LocalDate.of(2026, 12, 25), 350, 175));
     assertTrue(text(v, R.id.t_saint), text(v, R.id.t_saint).replace("\u0301", "").contains("Спиридон"));
     Wid.HOUR = null;
   }
