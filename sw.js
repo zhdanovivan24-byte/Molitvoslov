@@ -6,7 +6,7 @@
 //    по списку offline.json; у каждого файла там отпечаток, и изменённый файл скачивается заново,
 //    а старая копия служит, пока новая не сохранена.
 // Удаляются только собственные кэши приложения (имена начинаются с «molitvoslov-»): на том же адресе GitHub Pages могут быть другие сайты.
-const CACHE = "molitvoslov-v30";
+const CACHE = "molitvoslov-v31";
 const BIBLE_CACHE = "molitvoslov-bible-2";
 const PACK_CACHE = "molitvoslov-packs-1", MEDIA_CACHE = "molitvoslov-media-1";
 const OWN = k => k.startsWith("molitvoslov-");
