@@ -324,4 +324,47 @@ public class WidgetsInflateTest {
       d = LocalDate.of(2027, 1, 10); e.step = 1; View v = apply(e.build(ctx, false, d, 350, 175)); assertTrue(text(v, R.id.e_label).startsWith("Завтра, 11 января"));
     } finally { Wid.HOUR = null; e.step = 0; }
   }
+
+  /** «Что готовить»: стрелка «‹» бледная на текущей трапезе и ведёт назад не дальше неё; посуда на картинке подходит к блюду. */
+  @Test public void edaPrevAndDishes() throws Exception {
+    EdaWidget e = new EdaWidget(); Wid.HOUR = 13;
+    try {
+      LocalDate d = LocalDate.of(2026, 12, 23);
+      e.step = 0; String a0 = text(apply(e.build(ctx, false, d, 350, 175)), R.id.e_label); assertFalse(EdaWidget.LAST_PREV_ON);
+      e.step = 1; String a1 = text(apply(e.build(ctx, false, d, 350, 175)), R.id.e_label); assertTrue(EdaWidget.LAST_PREV_ON); assertNotEquals(a0, a1);
+      e.step = 0; assertEquals(a0, text(apply(e.build(ctx, false, d, 350, 175)), R.id.e_label));
+      Step.drop(ctx, 9); Step.dec(ctx, 9, 100); assertEquals(0, Step.get(ctx, 9, 100));
+      Step.inc(ctx, 9, 100); Step.inc(ctx, 9, 100); Step.dec(ctx, 9, 100); assertEquals(1, Step.get(ctx, 9, 100));
+      Step.dec(ctx, 9, 100); Step.dec(ctx, 9, 100); assertEquals(0, Step.get(ctx, 9, 100));
+      // Обе стрелки есть в обоих размерах, подписаны и не налезают на подпись дня
+      for (int id : new int[]{R.layout.eda_small, R.layout.eda_wide}) {
+        View n = apply(new RemoteViews(ctx.getPackageName(), id));
+        assertNotNull(n.findViewById(R.id.w_prev)); assertEquals("Назад", String.valueOf(n.findViewById(R.id.w_prev).getContentDescription()));
+      }
+      // Посуда по виду блюда
+      org.json.JSONObject rec = Post.read(ctx, "post-recepty");
+      String[][] want = {{"r-borshch", "sup"}, {"r-uha", "sup"}, {"r-okroshka", "holod"}, {"r-grechka-griby", "vtoroe"}, {"r-tarelka", "vtoroe"},
+          {"r-ryba-folga", "ryba"}, {"r-rybnye-kotlety", "ryba"}, {"r-vinegret", "salat"}, {"r-pashtet-fasol", "salat"}, {"r-olivie", "salat"},
+          {"r-ovsyanka", "miska"}, {"r-tykva-psheno", "miska"}, {"r-sochivo", "miska"}, {"r-pirog-yabloki", "pirog"}, {"r-zhavoronki", "pirog"},
+          {"r-oladi", "oladi"}, {"r-uzvar", "uzvar"}, {"r-yabloki-pech", "yabloko"}};
+      for (String[] w : want) {
+        org.json.JSONObject r = Post.recipe(rec, w[0]); assertNotNull(w[0], r);
+        int img = EdaWidget.dishImg(r);
+        assertEquals(w[0], w[1].equals("miska") ? "miska" : "eda_" + w[1], ctx.getResources().getResourceEntryName(img));
+      }
+      // На виджете видна посуда того блюда, что показано: обходим дни и стрелку
+      java.util.Set<String> pics = new java.util.TreeSet<>();
+      for (int dd = 0; dd < 45; dd++) for (int st = 0; st < 14; st++) {
+        LocalDate t = LocalDate.of(2026, 11, 28).plusDays(dd); e.step = st;
+        View v = apply(e.build(ctx, false, t, 350, 175));
+        if (EdaWidget.LAST_TAB.startsWith("post-r-")) {
+          org.json.JSONObject r = Post.recipe(rec, EdaWidget.LAST_TAB.substring(5));
+          assertEquals(EdaWidget.LAST_TAB, EdaWidget.dishImg(r), EdaWidget.LAST_IMG);
+          pics.add(ctx.getResources().getResourceEntryName(EdaWidget.LAST_IMG));
+        }
+        assertNotNull(v.findViewById(R.id.e_img));
+      }
+      assertTrue(pics.toString(), pics.size() >= 4);
+    } finally { Wid.HOUR = null; e.step = 0; }
+  }
 }

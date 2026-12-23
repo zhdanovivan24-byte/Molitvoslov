@@ -23,6 +23,11 @@ abstract class Wid extends AppWidgetProvider {
   abstract int code();
 
   static final String NEXT = "kz.molitvoslov.app.WIDGET_NEXT";
+  static final String PREV = "kz.molitvoslov.app.WIDGET_PREV";
+  /** Есть ли у виджета стрелка «‹» (пока только «Что готовить»). */
+  boolean hasPrev() { return false; }
+  /** Номер виджета на экране и час, для которых сейчас строится вид. */
+  int curId = 0; long curBucket = 0;
   /** Сколько раз нажали «›» в этот час (у этого экземпляра виджета). Ставится перед build. */
   int step = 0;
   /** Есть ли у виджета стрелка (у старых скрытых виджетов нет). */
@@ -33,9 +38,11 @@ abstract class Wid extends AppWidgetProvider {
     int w = o.getInt(AppWidgetManager.OPTION_APPWIDGET_MIN_WIDTH, 250), h = safeH(o);
     try {
       LocalDate d = LocalDate.now(ZoneId.systemDefault());
-      step = hasNext() ? Step.get(ctx, id, bucket(d)) : 0;
+      curId = id; curBucket = bucket(d);
+      step = hasNext() ? Step.get(ctx, id, curBucket) : 0;
       RemoteViews r = build(ctx, w < 200, d, w, h);
       if (hasNext()) r.setOnClickPendingIntent(R.id.w_next, next(ctx, id));
+      if (hasPrev()) r.setOnClickPendingIntent(R.id.w_prev, prev(ctx, id));
       mgr.updateAppWidget(id, r);
     } catch (Exception e) { }
   }
@@ -51,6 +58,11 @@ abstract class Wid extends AppWidgetProvider {
         .setData(Uri.parse("lampada://next/" + getClass().getSimpleName() + "/" + id));
     return PendingIntent.getBroadcast(ctx, id, i, PendingIntent.FLAG_IMMUTABLE | PendingIntent.FLAG_UPDATE_CURRENT);
   }
+  PendingIntent prev(Context ctx, int id) {
+    Intent i = new Intent(ctx, getClass()).setAction(PREV).putExtra(AppWidgetManager.EXTRA_APPWIDGET_ID, id)
+        .setData(Uri.parse("lampada://prev/" + getClass().getSimpleName() + "/" + id));
+    return PendingIntent.getBroadcast(ctx, 100000 + id, i, PendingIntent.FLAG_IMMUTABLE | PendingIntent.FLAG_UPDATE_CURRENT);
+  }
   /** Час смены: с 7 до 22 каждый час своё, ночью стоит. Номер часа в дне 0..15. */
   static int hourIndex() { return Math.max(7, Math.min(22, hour())) - 7; }
   /** Отметка «этот час этого дня» для сброса стрелки. */
@@ -62,6 +74,11 @@ abstract class Wid extends AppWidgetProvider {
   @Override public void onReceive(Context ctx, Intent intent) {
     super.onReceive(ctx, intent);
     String a = intent.getAction();
+    if (PREV.equals(a)) {
+      int id = intent.getIntExtra(AppWidgetManager.EXTRA_APPWIDGET_ID, AppWidgetManager.INVALID_APPWIDGET_ID);
+      if (id != AppWidgetManager.INVALID_APPWIDGET_ID) { Step.dec(ctx, id, bucket(LocalDate.now(ZoneId.systemDefault()))); render(ctx, AppWidgetManager.getInstance(ctx), id); }
+      return;
+    }
     if (NEXT.equals(a)) {
       int id = intent.getIntExtra(AppWidgetManager.EXTRA_APPWIDGET_ID, AppWidgetManager.INVALID_APPWIDGET_ID);
       if (id != AppWidgetManager.INVALID_APPWIDGET_ID) { Step.inc(ctx, id, bucket(LocalDate.now(ZoneId.systemDefault()))); render(ctx, AppWidgetManager.getInstance(ctx), id); }

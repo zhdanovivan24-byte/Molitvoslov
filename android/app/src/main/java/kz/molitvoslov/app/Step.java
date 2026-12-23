@@ -14,5 +14,8 @@ final class Step {
     try { return Long.parseLong(v.substring(0, k)) == bucket ? Integer.parseInt(v.substring(k + 1)) : 0; } catch (Exception e) { return 0; }
   }
   static void inc(Context ctx, int id, long bucket) { p(ctx).edit().putString("st_" + id, bucket + ":" + (get(ctx, id, bucket) + 1)).apply(); }
+  /** Стрелка «‹»: шаг назад, но не раньше текущего (0). */
+  static void dec(Context ctx, int id, long bucket) { int v = get(ctx, id, bucket); if (v > 0) put(ctx, id, bucket, v - 1); }
+  static void put(Context ctx, int id, long bucket, int v) { p(ctx).edit().putString("st_" + id, bucket + ":" + v).apply(); }
   static void drop(Context ctx, int id) { p(ctx).edit().remove("st_" + id).apply(); }
 }
