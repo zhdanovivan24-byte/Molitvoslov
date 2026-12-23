@@ -41,6 +41,9 @@ abstract class Wid extends AppWidgetProvider {
     for (int id : ids) render(ctx, mgr, id);
     return ids.length;
   }
+  /** Час для смены по частям дня; в проверках сборки подставляется нужный. */
+  static Integer HOUR = null;
+  static int hour() { return HOUR != null ? HOUR : java.time.LocalTime.now(ZoneId.systemDefault()).getHour(); }
   static void sp(RemoteViews r, int id, float sp) { r.setTextViewTextSize(id, android.util.TypedValue.COMPLEX_UNIT_SP, sp); }
   PendingIntent tick(Context ctx) {
     return PendingIntent.getBroadcast(ctx, code(), new Intent(ctx, getClass()).setAction(TICK), PendingIntent.FLAG_IMMUTABLE | PendingIntent.FLAG_UPDATE_CURRENT);

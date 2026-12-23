@@ -1021,6 +1021,12 @@ $("rDay").onclick = e => { const b = e.target.closest("[data-rd]"); if (!b || !r
   const [si, ri] = b.dataset.rd.split(".").map(Number), r = rOf(selDay)[1][si][1][ri];
   HL = { b: r[1], c: r[2]-1, v1: r[3], v2: r[5], s: r[8] || null }; goRead(r[1], r[2]-1); };
 let HL = null;
+// Открыть чтение дня в Библии, как кнопку в карточке дня; данные календаря могут ещё загружаться
+function chOpen(d, si, ri, n){
+  const x = rOf(d), r = x && x[1][si] && x[1][si][1][ri];
+  if (r && r[1] >= 0) { HL = { b: r[1], c: r[2]-1, v1: r[3], v2: r[5], s: r[8] || null }; goRead(r[1], r[2]-1); return; }
+  if (!x && n < 25) setTimeout(() => chOpen(d, si, ri, n + 1), 200);
+}
 if (today >= new Date(2026,11,1) && today <= new Date(2028,0,31)) {
   loadData("saints2027").then(d => { SAINTS = d; renderSaints(); renderWeek(); }).catch(() => { $("sDay").innerHTML = '<p class="note">Не удалось открыть список святых. <a href="https://azbyka.ru/days/'+ymdStr(today)+'">Святые дня на «Азбуке веры»</a>.</p>'; });
   loadData("readings2027").then(d => { READS = d; renderReadings(); }).catch(() => { $("rDay").innerHTML = '<p class="note">Не удалось открыть чтения. <a href="https://azbyka.ru/biblia/days">«Евангелие дня» на «Азбуке веры»</a>.</p>'; });
@@ -1900,7 +1906,10 @@ function route(){
   const T = ["today","prayers","bible","plan","calendar","vera","settings","quiz","steps","icons","temy","sprosit"].concat(APP ? ["widgets"] : []); // «Видео» пока скрыто из меню
   const pom = /^post(?:-([a-z0-9-]+))?$/.exec(location.hash.slice(1));
   const h = location.hash.slice(1), lsm = /^steps-(\d+)$/.exec(h), icm = /^icons-(\d+|test)$/.exec(h), tmm = /^temy-([a-z]+)$/.exec(h), spm = /^sprosit-(\d+)$/.exec(h);
-  const t = pom ? "post" : lsm ? "steps" : icm ? "icons" : tmm ? "temy" : spm ? "sprosit" : T.includes(h) ? h : "today";
+  // С виджета «Сегодня»: день в календаре (calendar-ГГГГММДД) или чтение дня в Библии (chtenie-ГГГГММДД-служба-чтение)
+  const cdm = /^calendar-(\d{4})(\d{2})(\d{2})$/.exec(h), chm = /^chtenie-(\d{4})(\d{2})(\d{2})-(\d+)-(\d+)$/.exec(h), dm = cdm || chm;
+  if (dm) { const dd = new Date(+dm[1], +dm[2] - 1, +dm[3], 12); if (!isNaN(dd)) { calPick(dd); try { history.replaceState(null, "", "#calendar"); } catch (e) {} if (chm) chOpen(dd, +chm[4], +chm[5], 0); } }
+  const t = pom ? "post" : lsm ? "steps" : icm ? "icons" : tmm ? "temy" : spm ? "sprosit" : dm ? "calendar" : T.includes(h) ? h : "today";
   for (const s of ["today","prayers","bible","plan","calendar","vera","settings","video","widgets","quiz","steps","icons","temy","sprosit","post"]) $(s).hidden = s != t;
   document.body.classList.toggle("pm", t == "post"); if (t == "post") showPost(pom[1] || "");
   document.body.classList.toggle("dt", t != "today"); // день, дата и пост — в шапке «Сегодня» и в «Календаре»; в остальных разделах шапка сжата
