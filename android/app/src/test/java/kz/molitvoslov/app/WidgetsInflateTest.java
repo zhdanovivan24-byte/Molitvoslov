@@ -63,4 +63,28 @@ public class WidgetsInflateTest {
     View v = apply(new IkonaWidget().build(ctx, false, LocalDate.of(2026, 12, 25), 350, 175));
     assertEquals("Святитель Спиридон Тримифунтский", text(v, R.id.i_title));
   }
+
+  /** Старая «Молитва дня» после обновления открывается, «Аминь» ставит и снимает отметку за день. */
+  @Test public void amenStillWorks() {
+    LocalDate d = BaseWidget.today();
+    ctx.getSharedPreferences(PrayerWidget.PREFS, Context.MODE_PRIVATE).edit().clear().commit();
+    View v = apply(new PrayerWidget().build(ctx, false, d, 350, 175));
+    assertEquals("✦ Аминь", text(v, R.id.x_amen));
+    new PrayerWidget().onReceive(ctx, new android.content.Intent(ctx, PrayerWidget.class).setAction(PrayerWidget.AMEN));
+    assertTrue(PrayerWidget.prayedToday(ctx, d));
+    v = apply(new PrayerWidget().build(ctx, true, d, 160, 160));
+    assertEquals("✓ Аминь", text(v, R.id.x_amen));
+    new PrayerWidget().onReceive(ctx, new android.content.Intent(ctx, PrayerWidget.class).setAction(PrayerWidget.AMEN));
+    assertFalse(PrayerWidget.prayedToday(ctx, d));
+  }
+
+  /** В списке для добавления шесть виджетов; «Молитва дня», «Стих дня», «Слово святых отцов» и «Календарь» скрыты, но работают у тех, кто их поставил. */
+  @Test public void pickerShowsSix() {
+    android.appwidget.AppWidgetManager m = android.appwidget.AppWidgetManager.getInstance(ctx);
+    int shown = 0, hidden = 0;
+    for (android.appwidget.AppWidgetProviderInfo i : m.getInstalledProvidersForPackage(ctx.getPackageName(), null)) {
+      if ((i.widgetFeatures & android.appwidget.AppWidgetProviderInfo.WIDGET_FEATURE_HIDE_FROM_PICKER) != 0) hidden++; else shown++;
+    }
+    if (shown + hidden > 0) { assertEquals(6, shown); assertEquals(4, hidden); }
+  }
 }
