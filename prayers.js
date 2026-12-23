@@ -52,6 +52,6 @@ const GROUPS = [
   { id: "osnovnye", t: "Основные молитвы", ids: ["otche", "bogoroditse", "simvol", "tsaryu", "iisusova", "dostoyno", "da_voskresnet"] },
   { id: "eda", t: "Перед едой и после", ids: ["pered_edoy", "posle_edy"] },
   { id: "ikony", t: "Иконы и святые", note: "Церковь учит прежде всего молиться Богу. Святые — наши молитвенники, и обращаться к ним можно о любой нужде, не только о названной здесь. Полные тропари и акафисты — на «Азбуке веры», а за советом лучше обратиться к священнику.", ids: ["kak_ikona", "n_zdorovie", "n_semya", "n_deti", "n_put", "n_dela", "n_ucheba", "n_skorb", "n_uzniki", "n_angel", "img_src"] },
-  { id: "akafisty", t: "Акафисты", note: "Тропари и начало акафистов сверены с «Азбукой веры». Полные тексты акафистов открываются там по ссылке: весь текст я пока не смог надёжно сверить, поэтому не встраивал его.", ids: ["akafist_nikolay", "tropar_nikolay", "akafist_spiridon", "tropar_spiridon"] },
+  { id: "akafisty", t: "Акафисты", note: "Полные тексты акафистов: тринадцать кондаков и двенадцать икосов, в конце повторения, как положено при чтении. Тропари сверены с «Азбукой веры».", ids: ["akafist_nikolay", "tropar_nikolay", "akafist_spiridon", "tropar_spiridon"] },
 ];
 const DAILY = ["iisusova", "otche", "bogoroditse", "tsaryu", "dostoyno", "troitse", "da_voskresnet", "v_ruce", "makariy_utro"];
