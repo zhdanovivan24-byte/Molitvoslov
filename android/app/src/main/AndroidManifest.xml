@@ -91,6 +91,14 @@
       </intent-filter>
       <meta-data android:name="android.appwidget.provider" android:resource="@xml/zvezda_widget_info" />
     </receiver>
+    <receiver android:name=".QuizWidget" android:exported="false" android:label="Викторина">
+      <intent-filter>
+        <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+        <action android:name="android.intent.action.BOOT_COMPLETED" />
+        <action android:name="android.intent.action.MY_PACKAGE_REPLACED" />
+      </intent-filter>
+      <meta-data android:name="android.appwidget.provider" android:resource="@xml/viktorina_widget_info" />
+    </receiver>
     <receiver android:name=".SegodnyaWidget" android:exported="false" android:label="Сегодня">
       <intent-filter>
         <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />

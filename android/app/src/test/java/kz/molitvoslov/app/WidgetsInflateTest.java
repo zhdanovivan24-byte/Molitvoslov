@@ -88,7 +88,7 @@ public class WidgetsInflateTest {
     for (android.appwidget.AppWidgetProviderInfo i : m.getInstalledProvidersForPackage(ctx.getPackageName(), null)) {
       if ((i.widgetFeatures & android.appwidget.AppWidgetProviderInfo.WIDGET_FEATURE_HIDE_FROM_PICKER) != 0) hidden++; else shown++;
     }
-    if (shown + hidden > 0) { assertEquals(6, shown); assertEquals(4, hidden); }
+    if (shown + hidden > 0) { assertEquals(7, shown); assertEquals(4, hidden); }
   }
 
   static final LocalDate[] EDGE = {LocalDate.of(2026, 12, 25), LocalDate.of(2026, 12, 31), LocalDate.of(2027, 1, 1), LocalDate.of(2027, 1, 7),
@@ -153,7 +153,7 @@ public class WidgetsInflateTest {
     assertEquals(2, Step.get(ctx, 7, 100)); assertEquals(0, Step.get(ctx, 8, 100)); assertEquals(0, Step.get(ctx, 7, 101));
     // Стрелка есть во всех шести и подписана для чтения с экрана
     for (int id : new int[]{R.layout.hram_small, R.layout.hram_wide, R.layout.hram_tall, R.layout.ikona_small, R.layout.ikona_wide, R.layout.zvezda_small, R.layout.zvezda_wide,
-        R.layout.eda_small, R.layout.eda_wide, R.layout.segodnya_small, R.layout.segodnya_wide, R.layout.lampada_small, R.layout.lampada_medium, R.layout.lampada_large}) {
+        R.layout.eda_small, R.layout.eda_wide, R.layout.segodnya_small, R.layout.segodnya_wide, R.layout.lampada_small, R.layout.lampada_medium, R.layout.lampada_large, R.layout.viktorina_list, R.layout.viktorina_grid}) {
       View n = apply(new RemoteViews(ctx.getPackageName(), id)).findViewById(R.id.w_next);
       assertNotNull(n); assertEquals("Следующее", String.valueOf(n.getContentDescription()));
     }
@@ -216,5 +216,63 @@ public class WidgetsInflateTest {
     for (String[] x : WText.ikona(ctx, 49)) assertFalse(x[1].contains("красн"));
     assertTrue(WText.otcy(ctx).size() >= 60); assertTrue(WText.kuhnya(ctx, true).size() > WText.kuhnya(ctx, false).size());
     View v = apply(new FathersWidget().build(ctx, false, LocalDate.of(2026, 12, 25), 350, 175)); assertFalse(text(v, R.id.x_text).isEmpty());
+  }
+
+  /** «Викторина»: все вопросы помещаются целиком (короткие в наименьшем размере, все 500 в крупном, и при крупном шрифте);
+   *  ответ засчитывается один раз; стрелка ведёт дальше без повторов; после всех — итог и новый круг; ход переживает перечитывание. */
+  @Test public void quizWidget() {
+    java.util.List<QuizWidget.Q> qs = QuizWidget.all(ctx);
+    assertEquals(500, qs.size());
+    android.util.DisplayMetrics dm = ctx.getResources().getDisplayMetrics(); float d0 = dm.scaledDensity;
+    QuizWidget w = new QuizWidget(); int id = 4242;
+    try {
+      for (float sc : new float[]{1f, 1.3f}) {
+        dm.scaledDensity = dm.density * sc;
+        for (int[] z : new int[][]{{250, 200}, {300, 250}}) {
+          boolean roomy = QuizWidget.roomy(z[0], z[1]);
+          for (int qi = 0; qi < qs.size(); qi++) {
+            if (!QuizWidget.inPool(qs.get(qi), roomy)) continue;
+            for (int ans = -1; ans < 4; ans += 4) {
+              QuizWidget.S s = new QuizWidget.S(); s.seed = 7; s.cur = qi; s.ans = ans < 0 ? -1 : 0; s.ord = "3120"; if (ans >= 0) { s.n = 1; QuizWidget.mark(s, qi); }
+              QuizWidget.save(ctx, id, s);
+              apply(w.build(ctx, id, z[0], z[1]));
+              assertTrue("не помещается: " + z[0] + "×" + z[1] + " шрифт " + sc + " №" + qi + " " + qs.get(qi).q, QuizWidget.FIT);
+            }
+          }
+        }
+      }
+    } finally { dm.scaledDensity = d0; }
+    // Ход: ответ один раз, стрелка без повторов, итог круга, новый круг
+    QuizWidget.p(ctx).edit().clear().commit();
+    View v = apply(w.build(ctx, id, 350, 280)); int first = QuizWidget.LAST.cur;
+    assertEquals("ВОПРОС 1 ИЗ 500", text(v, R.id.v_num));
+    String ord = QuizWidget.LAST.ord; int right = ord.indexOf('0'), wrong = (right + 1) % 4;
+    QuizWidget.answer(ctx, id, first, wrong); QuizWidget.answer(ctx, id, first, right);
+    QuizWidget.S s = QuizWidget.load(ctx, id); assertEquals(1, s.n); assertEquals(0, s.ok);
+    v = apply(w.build(ctx, id, 350, 280));
+    assertEquals("Верно 0 из 1", text(v, R.id.v_score)); assertTrue(text(v, R.id.v_fb).startsWith("✗ Неверно"));
+    assertTrue(text(v, R.id.v_o0 + 0).length() > 0);
+    java.util.Set<Integer> seen = new java.util.HashSet<>(); seen.add(first);
+    for (int k = 1; k < 500; k++) {
+      QuizWidget.next(ctx, id, true); s = QuizWidget.load(ctx, id);
+      assertFalse(s.end); assertTrue("повтор №" + s.cur, seen.add(s.cur));
+      QuizWidget.answer(ctx, id, s.cur, QuizWidget.load(ctx, id).ord.indexOf('0'));
+    }
+    s = QuizWidget.load(ctx, id); assertEquals(500, s.n); assertEquals(499, s.ok);
+    QuizWidget.next(ctx, id, true); assertTrue(QuizWidget.load(ctx, id).end);
+    v = apply(w.build(ctx, id, 350, 280)); assertTrue(text(v, R.id.v_num).contains("КРУГ ПРОЙДЕН"));
+    QuizWidget.next(ctx, id, true); s = QuizWidget.load(ctx, id); assertFalse(s.end); assertEquals(0, s.n);
+    v = apply(w.build(ctx, id, 350, 280)); assertEquals("ВОПРОС 1 ИЗ 500", text(v, R.id.v_num));
+    // Малый размер: только короткие, подпись честная
+    QuizWidget.p(ctx).edit().clear().commit();
+    v = apply(w.build(ctx, id, 250, 200)); int pool = 0; for (QuizWidget.Q q : qs) if (q.shortQ) pool++;
+    assertEquals("ВОПРОС 1 ИЗ " + pool, text(v, R.id.v_num)); assertTrue(qs.get(QuizWidget.LAST.cur).shortQ);
+    // Пропуск без ответа не засчитывает вопрос
+    int c0 = QuizWidget.LAST.cur; QuizWidget.next(ctx, id, false); assertFalse(QuizWidget.done(QuizWidget.load(ctx, id), c0));
+    // Добавили вопросы в базу: ход прежний
+    QuizWidget.S t = QuizWidget.load(ctx, id); int cur = t.cur; QuizWidget.ALL_RESET();
+    assertEquals(cur, QuizWidget.load(ctx, id).cur);
+    // Два виджета не мешают друг другу
+    QuizWidget.answer(ctx, id + 1, cur, 0); assertEquals(0, QuizWidget.load(ctx, id).n);
   }
 }

@@ -569,7 +569,7 @@ addEventListener("DOMContentLoaded", () => {
   </div>
   <div class="card quiz" id="qCard">
     <p class="lbl">Проверить себя</p>
-    <div class="phead"><h2>Викторина по Евангелию</h2></div>
+    <div class="phead"><h2>Православная викторина</h2></div>
     <p class="note" id="qSum" style="margin:8px 0 14px"></p>
     <div class="row"><a class="btn pri" href="#quiz" id="qPlay">Играть</a><a class="btn" href="#icons-test">Тест «Узнай икону»</a></div>
   </div>
@@ -744,7 +744,7 @@ addEventListener("DOMContentLoaded", () => {
 </section>
 <section id="quiz" hidden>
   <div id="qzHome">
-    <div class="qzbar"><a class="qzback" href="#vera" aria-label="Назад">‹</a><h2>Викторина по Евангелию</h2></div>
+    <div class="qzbar"><a class="qzback" href="#vera" aria-label="Назад">‹</a><h2>Православная викторина</h2></div>
     <div class="card qzhero">
       <p class="note" id="qzStat" style="margin:0 0 14px"></p>
       <button class="btn pri qzbig" id="qzGo"></button>
@@ -1141,12 +1141,13 @@ document.querySelectorAll("[data-mk]").forEach(b => b.onclick = () => { const i 
   if (m[i] && i < 2 && !m[i+1]) openStep = i + 1; renderPath(); });
 renderPath();
 
-// Викторина по Евангелию
+// Православная викторина
 let qAns = null;
 function shuffle(a, seed){ a = a.slice(); for (let i = a.length - 1; i > 0; i--) { seed = (seed * 16807) % 2147483647; const j = seed % (i + 1); [a[i], a[j]] = [a[j], a[i]]; } return a; }
 // Викторина: 30 уровней по 5 вопросов и вызов дня (хранится на устройстве)
-const QLET = "АБВГ", QB = { "Мф": 0, "Мк": 1, "Лк": 2, "Ин": 3 };
-const qRef = r => { const m = /^(Мф|Мк|Лк|Ин)\. (\d+)(?::(\d+)(?:[–-](\d+))?)?$/.exec(r); return m ? { b: QB[m[1]], c: +m[2] - 1, v1: m[3] ? +m[3] : 0, v2: m[4] ? +m[4] : m[3] ? +m[3] : 0 } : null; };
+const QLET = "АБВГ";
+const QB = Object.fromEntries(META.map((m, i) => [m[1], i]));
+const qRef = r => { const m = /^((?:\d )?[А-Яа-я]+)\.? (\d+)(?::(\d+)(?:[–-](\d+))?)?$/.exec(r || ""), b = m ? QB[m[1].replace(" ", "")] : null; return b == null ? null : { b, c: +m[2] - 1, v1: m[3] ? +m[3] : 0, v2: m[4] ? +m[4] : m[3] ? +m[3] : 0 }; };
 const qz = () => { const z = st.quiz; if (!z.lv || typeof z.lv != "object") z.lv = {}; if (!z.ds) z.ds = { last: "", s: 0 }; return z; };
 const qStars = n => n >= 5 ? 3 : n == 4 ? 2 : n == 3 ? 1 : 0;
 const qOpen = L => L == 1 || (qz().lv[L - 1] || 0) > 0;
