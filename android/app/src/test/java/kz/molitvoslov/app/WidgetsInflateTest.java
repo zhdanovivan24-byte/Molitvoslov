@@ -62,8 +62,10 @@ public class WidgetsInflateTest {
 
   /** «Икона дня» 25 декабря — святитель Спиридон в любую часть дня. */
   @Test public void spyridonOnDec25() {
+    // Подпись меняется по часу: Спиридон должен быть в заголовке или в строке под ним
     View v = apply(new IkonaWidget().build(ctx, false, LocalDate.of(2026, 12, 25), 350, 175));
-    assertEquals("Святитель Спиридон Тримифунтский", text(v, R.id.i_title));
+    String all = (text(v, R.id.i_title) + " " + text(v, R.id.i_why)).replace("\u0301", "");
+    org.junit.Assert.assertTrue(all, all.contains("Спиридон"));
   }
 
   /** Старая «Молитва дня» после обновления открывается, «Аминь» ставит и снимает отметку за день. */
