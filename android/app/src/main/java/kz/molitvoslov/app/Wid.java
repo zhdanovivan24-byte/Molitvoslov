@@ -16,6 +16,8 @@ import java.time.ZoneId;
 abstract class Wid extends AppWidgetProvider {
   static final String TICK = "kz.molitvoslov.app.WIDGET_TICK";
   abstract RemoteViews build(Context ctx, boolean small, LocalDate today, int w, int h);
+  /** Прежний будильник полуночи у старых виджетов. */
+  static final String MIDNIGHT = "kz.molitvoslov.app.MIDNIGHT";
   abstract int code();
 
   void render(Context ctx, AppWidgetManager mgr, int id) {
@@ -29,13 +31,17 @@ abstract class Wid extends AppWidgetProvider {
   @Override public void onReceive(Context ctx, Intent intent) {
     super.onReceive(ctx, intent);
     String a = intent.getAction();
-    if (TICK.equals(a) || Intent.ACTION_TIME_CHANGED.equals(a) || Intent.ACTION_TIMEZONE_CHANGED.equals(a) || Intent.ACTION_DATE_CHANGED.equals(a)) {
-      AppWidgetManager mgr = AppWidgetManager.getInstance(ctx);
-      int[] ids = mgr.getAppWidgetIds(new ComponentName(ctx, getClass()));
-      for (int id : ids) render(ctx, mgr, id);
-      if (ids.length > 0) schedule(ctx);
+    if (TICK.equals(a) || MIDNIGHT.equals(a) || Intent.ACTION_TIME_CHANGED.equals(a) || Intent.ACTION_TIMEZONE_CHANGED.equals(a) || Intent.ACTION_DATE_CHANGED.equals(a)) {
+      if (renderAll(ctx) > 0) schedule(ctx);
     }
   }
+  int renderAll(Context ctx) {
+    AppWidgetManager mgr = AppWidgetManager.getInstance(ctx);
+    int[] ids = mgr.getAppWidgetIds(new ComponentName(ctx, getClass()));
+    for (int id : ids) render(ctx, mgr, id);
+    return ids.length;
+  }
+  static void sp(RemoteViews r, int id, float sp) { r.setTextViewTextSize(id, android.util.TypedValue.COMPLEX_UNIT_SP, sp); }
   PendingIntent tick(Context ctx) {
     return PendingIntent.getBroadcast(ctx, code(), new Intent(ctx, getClass()).setAction(TICK), PendingIntent.FLAG_IMMUTABLE | PendingIntent.FLAG_UPDATE_CURRENT);
   }

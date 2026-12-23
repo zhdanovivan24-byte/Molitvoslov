@@ -50,7 +50,13 @@ public class IkonaWidget extends Wid {
     try {
       JSONArray a = items(ctx); List<WidgetLogic.Ic> L = list(a); int i = WidgetLogic.iconOfDay(L, d); JSONObject x = a.getJSONObject(i);
       r.setImageViewBitmap(R.id.i_img, image(ctx, x.getString("img"), small ? 360 : 420));
-      r.setTextViewText(R.id.i_title, x.getString("t"));
+      String t = x.getString("t"); Fit f = new Fit(ctx);
+      r.setTextViewText(R.id.i_title, t);
+      if (small) { float q = f.best(t, w - 24, 46, 13, 9, true, false, 1, 3); sp(r, R.id.i_title, q > 0 ? q : 9); }
+      else {
+        String why = why(x, L.get(i), d); float bw = w * 0.6f - 24, whyH = f.measure(why, bw, 11, false, false, 0)[0];
+        float q = f.best(t, bw, h - 30 - 16 - 4 - Math.min(whyH, 34) - 18, h >= 250 ? 22 : 18, 10, true, false, 2, 99); sp(r, R.id.i_title, q > 0 ? q : 10);
+      }
       r.setContentDescription(R.id.i_img, x.getString("t"));
       if (!small) r.setTextViewText(R.id.i_why, why(x, L.get(i), d));
       r.setOnClickPendingIntent(R.id.i_root, open(ctx, "icons-" + x.getInt("n"), 38));

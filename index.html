@@ -338,6 +338,7 @@ nav.tabs,body.app nav.tabs{grid-template-columns:repeat(5,1fr)}
 .fsdemo{margin:14px 0 0;font-family:"Literata","PT Serif",Georgia,serif;font-size:var(--fs)}
 #pBody .qzbar h2{font-size:28px}
 [hidden]{display:none!important}
+.wimg{display:block;width:100%;height:auto;border-radius:14px;margin:0 0 12px}.dlc .row{margin-top:10px}
 .upd{position:relative;border-color:var(--acc)}.updt{font-weight:700;font-size:18px;margin:0;padding-right:44px}.updx{position:absolute;top:12px;right:12px;width:40px;height:40px;border-radius:50%;border:1px solid var(--line);background:var(--card);color:var(--mute);font-size:16px;padding:0}
 #settings .size{margin-left:0}
 .calhd b{white-space:nowrap}@media(max-width:374px){.calhd b{font-size:22px}.calgrid{gap:2px}.calgrid button{font-size:15px;border-radius:10px}}
@@ -388,6 +389,13 @@ addEventListener("DOMContentLoaded", () => {
     <p class="note" id="updN" style="margin:4px 0 12px"></p>
     <div class="row"><button class="btn pri" id="updGo" type="button">Обновить</button></div>
     <p class="note">Файл скачается через браузер. Откройте его и нажмите «Установить»: отметки и настройки сохранятся.</p>
+  </div>
+  <div class="card dlc" id="dlCard" hidden>
+    <button class="updx" id="dlX" type="button" aria-label="Скрыть: кнопка останется в Настройках">✕</button>
+    <p class="lbl">Лампада для Android</p>
+    <p style="margin:0;padding-right:44px">Приложение работает без интернета, а на главный экран можно поставить красивые виджеты.</p>
+    <div class="row"><a class="btn pri" href="apk/molitvoslov.apk" download>Скачать для Android</a></div>
+    <p class="note" style="margin:10px 0 0">Откройте скачанный файл и нажмите «Установить». Если телефон спросит, разрешите установку из этого источника.</p>
   </div>
   <div class="tqb"><a class="tqbtn" href="#prayers" data-rule="utro"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="13" r="4"/><path d="M12 4v2M5.6 7.6l1.4 1.4M18.4 7.6 17 9M3 13h2M19 13h2M3 20h18"/></svg><span>Утренние молитвы</span></a><a class="tqbtn" href="#prayers" data-rule="vecher"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z"/></svg><span>Вечерние молитвы</span></a></div>
   <a class="card tcont" id="tCont" href="#bible"><span><small class="lbl">Продолжить чтение</small><b id="tContT">Библия</b><small id="tContS"></small></span><span class="lsgo" aria-hidden="true">›</span></a>
@@ -569,9 +577,13 @@ addEventListener("DOMContentLoaded", () => {
       <div class="row" style="margin-top:12px"><button class="btn" id="verChk" type="button">Проверить обновление</button><button class="btn pri" id="verGo" type="button" hidden>Обновить</button></div>
       <p class="note" id="verMsg" aria-live="polite"></p>
     </div>
+  <div id="verDl" hidden>
+      <div class="row" style="margin-top:12px"><a class="btn pri" href="apk/molitvoslov.apk" download>Скачать для Android</a></div>
+      <p class="note" style="margin:8px 0 0">Откройте скачанный файл и нажмите «Установить». Если телефон спросит, разрешите установку из этого источника.</p>
+    </div>
   </div>
   <div class="card" id="setWid" hidden>
-    <a class="lsent" href="#widgets"><span><b>Виджеты</b><small>Молитва, стих, слово святых отцов и календарь на главном экране телефона</small></span><span class="lsgo" aria-hidden="true">›</span></a>
+    <a class="lsent" href="#widgets"><span><b>Виджеты</b><small>Лампада, храм, икона дня, до праздника и ещё четыре на главном экране телефона</small></span><span class="lsgo" aria-hidden="true">›</span></a>
   </div>
 <div class="card author" >
   <p class="lbl">Об авторе</p>
@@ -620,7 +632,7 @@ addEventListener("DOMContentLoaded", () => {
 </section>
 <section id="widgets" hidden>
   <div class="qzbar"><a class="qzback" href="#settings" aria-label="К настройкам">‹</a><h2>Виджеты</h2></div>
-  <p class="note" style="margin:0 0 16px">Четыре виджета для главного экрана. Каждый можно растянуть до малого, среднего или большого размера. Тексты меняются каждый день в полночь.</p>
+  <p class="note" style="margin:0 0 16px">Восемь виджетов для главного экрана. Каждый можно растянуть от малого до большого: текст всегда показывается целиком. Тексты меняются в полночь, «Лампада» — каждый час.</p>
   <div class="card">
     <p class="lbl">Экран блокировки</p>
     <p style="margin:0">На большинстве телефонов Android виджеты на экран блокировки поставить нельзя: эту возможность убрали ещё в Android 5. Поэтому виджеты «Лампады» ставятся на главный экран.</p>
@@ -1546,51 +1558,30 @@ if (APP) { document.body.classList.add("app"); $("setWid").hidden = false; }
   if (can) { setTimeout(() => updCheck(false), 3000); document.addEventListener("visibilitychange", () => { if (!document.hidden) updCheck(false); }); }
   else if (!APP) fetch("apk/version.json", { cache: "no-store" }).then(r => r.ok ? r.json() : null).then(j => { if (good(j)) $("verT").textContent = "Версия " + j.versionName + ". На сайте и на iPhone новая версия приходит сама, когда открываете с интернетом."; }).catch(() => {});
 }
+// Кнопка «Скачать для Android»: только на сайте; в приложении и на iPhone/iPad её нет. Скрытая карточка остаётся в Настройках.
+(() => {
+  const ios = /iPhone|iPad|iPod/.test(navigator.userAgent) || (navigator.platform == "MacIntel" && navigator.maxTouchPoints > 1);
+  if (APP || ios) return;
+  $("verDl").hidden = false;
+  let off = false; try { off = localStorage.getItem("pravapp.dlhide") == "1"; } catch (e) {}
+  $("dlCard").hidden = off;
+  $("dlX").onclick = () => { $("dlCard").hidden = true; try { localStorage.setItem("pravapp.dlhide", "1"); } catch (e) {} };
+})();
 function renderWidgets(){
-  if (typeof WIDGET_TEXTS == "undefined") return;
-  const W = WIDGET_TEXTS, ep = Math.round(Date.UTC(today.getFullYear(), today.getMonth(), today.getDate()) / DAY);
-  const pick = a => a[((ep % a.length) + a.length) % a.length];
-  const cut = (t, max) => { if (t.length <= max) return t; let b = -1; for (let k = 15; k < max; k++) if (";:,.?".includes(t[k])) b = k; return b > 0 ? t.slice(0, b) + "…" : t.slice(0, max).replace(/\s+\S*$/, "") + "…"; };
-  const dm = d => d.getDate() + " " + MON[d.getMonth()];
-  const v = pick(W.verses), f = pick(W.sayings), p = pick(W.prayers);
-  const done = APP && APP.prayedToday && APP.prayedToday();
-  const amen = '<span class="wa'+(done?' on':'')+'">'+(done?'✓ Аминь':'✦ Аминь')+'</span>';
-  const who = s => s.includes(",") ? s.slice(0, s.indexOf(",")) : s;
-  // Те же правила, что в виджетах Android: сколько знаков помещается в размер, остальное с многоточием
-  const DIM = { s: [158, 158, 12, 11], m: [340, 160, 16, 12], l: [340, 340, 20, 14] };
-  const cap = (k, amen) => { const [w, h, pd, sp] = DIM[k], tw = w - 2*pd, th = h - 2*pd - (k == "s" ? 0 : 18) - (amen ? 38 : 22);
-    return Math.max(0, Math.floor(Math.floor(th / (sp*1.4)) * Math.floor(tw / (sp*0.58)) * 0.8)); };
-  const fit = (t, k, amen) => cut(t, Math.max(12, cap(k, amen)));
-  const txt = (cls, bg, lbl, t, src, extra) => '<div class="wp '+cls+' '+bg+'">'+(lbl?'<div class="wl">'+esc(lbl)+'</div>':'')+'<div class="wt">'+esc(t)+'</div>'
-    + ((src||extra) ? '<div class="wb">'+(src?'<div class="ws">'+esc(src)+'</div>':'')+(extra||'')+'</div>' : '') + '</div>';
-  const pr = k => { const c = cap(k, true), t = p[1].length <= c ? p[1] : c >= 30 ? cut(p[1], c) : p[0];
-    return txt(k, "bgp", k == "s" ? "" : "Молитва дня · "+dm(today), t, k == "s" || t == p[0] ? "" : p[0], amen); };
-  const info = dayInfo(today), old = add(today, -13), wd = WD[today.getDay()];
-  const feast = info.list.length ? info.list.slice(0, 2).map(x => x.n).join(". ") : (today.getDay()==0 ? "Воскресный день" : wd[0].toUpperCase()+wd.slice(1));
-  const feastL = info.list.length ? info.list.slice(0, 4).map(x => esc(x.n)).join("<br>") : esc(feast);
-  const all = [...feastsOf(today.getFullYear()), ...feastsOf(today.getFullYear()+1)].sort((a,b)=>a.d-b.d), nx = all.find(x => x.g && x.d > today);
-  const nd = nx ? Math.round((nx.d - today) / DAY) : 0;
-  const days = n => n + " " + (n%10==1&&n%100!=11?"день":n%10>=2&&n%10<=4&&(n%100<10||n%100>=20)?"дня":"дней");
-  const fast = info.fast[1];
-  const cal = {
-    s: '<div class="wp s bgc"><div class="wl" style="margin:0">'+esc(wd)+'</div><div class="cd">'+today.getDate()+'</div><div>'+MON[today.getMonth()]+'</div><div class="ws" style="margin-top:2px">ст. ст. '+dm(old)+'</div><div class="cfast">'+(info.fast[0]?(fast.length<=20?fast:'Постный день'):'Поста нет')+'</div></div>',
-    m: '<div class="wp m cal bgc"><div class="cl"><div class="wl" style="margin:0">'+esc(wd)+'</div><div class="cd">'+today.getDate()+'</div><div>'+MON[today.getMonth()]+'</div></div><div><div class="ws" style="margin:0">по старому стилю '+dm(old)+'</div><div class="cf" style="margin-top:4px">'+esc(feast)+'</div><div class="cfast">● '+esc(fast)+'</div></div></div>',
-    l: '<div class="wp l cal bgc"><div class="wl">'+esc(wd)+'</div><div style="display:flex;align-items:flex-end;gap:12px"><div class="cd" style="font-size:54px">'+today.getDate()+'</div><div><div>'+MON[today.getMonth()]+' '+today.getFullYear()+'</div><div class="ws" style="margin:0">по старому стилю '+dm(old)+'</div></div></div><div class="cf" style="margin-top:12px;flex:1;font-weight:400;line-height:1.5">'+feastL+'</div><div class="cfast">● '+esc(fast)+'</div>'+(nx?'<div class="ws">До праздника «'+esc(nx.n)+'» '+days(nd)+', '+dm(nx.d)+'</div>':'')+'</div>'
-  };
+  // Вся коллекция: картинка (малый и широкий вид), что показывает, кнопка «Добавить на экран». Самые красивые сверху.
   const list = [
-    ["prayer", "Молитва дня", "Короткая молитва на каждый день. Кнопка «Аминь» отмечает, что вы сегодня помолились.",
-      { s: pr("s"), m: pr("m"), l: pr("l") }],
-    ["verse", "Стих дня", "Стих из Синодального перевода Библии.",
-      { s: txt("s","bgv","", fit(v[1],"s"), v[0]), m: txt("m","bgv","Стих дня · "+dm(today), fit(v[1],"m"), v[0]), l: txt("l","bgv","Стих дня · "+dm(today), fit(v[1],"l"), v[0]) }],
-    ["fathers", "Слово святых отцов", "Изречения прп. Серафима Саровского, прп. Амвросия Оптинского и св. прав. Иоанна Кронштадтского, сверенные по их книгам.",
-      { s: txt("s","bgf","", fit(f[0],"s"), who(f[1])), m: txt("m","bgf","Слово святых отцов", fit(f[0],"m"), who(f[1])), l: txt("l","bgf","Слово святых отцов", fit(f[0],"l"), f[1]) }],
-    ["calendar", "Православный календарь", "Дата по новому и старому стилю, праздник или память святых, пост.", cal]
+  ["lampada", "Лампада", "Стих или молитва, меняется каждый час. Утром, днём, вечером и ночью свой цвет."],
+  ["hram", "Храм", "Храм по временам года: зимой снег и звёзды. Стих о доме Божием."],
+  ["ikona", "Икона дня", "Та же икона, что на «Сегодня» в приложении. Нажмите — откроется её карточка."],
+  ["zvezda", "До праздника", "Сколько дней до великого праздника и какой идёт день поста."],
+  ["prayer", "Молитва дня", "Молитва на каждый день. Кнопка «Аминь» отмечает, что вы сегодня помолились."],
+  ["segodnya", "Сегодня", "Число, старый стиль, память святых и пост по календарю приложения."],
+  ["verse", "Стих дня", "Стих из Синодального перевода Библии."],
+  ["fathers", "Слово святых отцов", "Изречения прп. Серафима Саровского, прп. Амвросия Оптинского и св. прав. Иоанна Кронштадтского."]
   ];
   const canPin = APP && APP.canPin && APP.canPin();
-  $("widList").innerHTML = list.map(([id, t, d, pv]) => '<div class="card"><h2 class="wsec" style="margin-top:0">'+esc(t)+'</h2><p class="note" style="margin:0 0 4px">'+esc(d)+'</p>'
-    + '<div class="wsize"><span>Маленький</span><span>2 × 2</span></div>' + pv.s
-    + '<div class="wsize"><span>Средний</span><span>4 × 2</span></div>' + pv.m
-    + '<div class="wsize"><span>Большой</span><span>4 × 3</span></div>' + pv.l
+  $("widList").innerHTML = list.map(([id, t, d]) => '<div class="card"><h2 class="wsec" style="margin-top:0">'+esc(t)+'</h2><p class="note" style="margin:0 0 10px">'+esc(d)+'</p>'
+    + '<img class="wimg" src="wimg/'+id+'.png" alt="Виджет «'+esc(t)+'»: малый и широкий" loading="lazy">'
     + (canPin ? '<button class="btn pri wadd" data-pin="'+id+'">Добавить на экран</button>' : '') + '</div>').join("");
   document.querySelectorAll("[data-pin]").forEach(b => b.onclick = () => { if (!APP.pinWidget(b.dataset.pin)) alert("Телефон не дал добавить виджет из приложения. Добавьте его через главный экран: подержите палец на пустом месте, «Виджеты», «Лампада»."); });
 }

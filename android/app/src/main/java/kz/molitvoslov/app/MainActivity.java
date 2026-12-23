@@ -40,8 +40,11 @@ public class MainActivity extends Activity {
       return m != null && m.isRequestPinAppWidgetSupported();
     }
     @JavascriptInterface public boolean pinWidget(String kind) {
-      Class<?> c = "verse".equals(kind) ? VerseWidget.class : "fathers".equals(kind) ? FathersWidget.class
-          : "calendar".equals(kind) ? CalendarWidget.class : "prayer".equals(kind) ? PrayerWidget.class : null;
+      java.util.Map<String, Class<?>> all = new java.util.HashMap<>();
+      all.put("lampada", LampadaWidget.class); all.put("hram", HramWidget.class); all.put("ikona", IkonaWidget.class); all.put("zvezda", ZvezdaWidget.class);
+      all.put("prayer", PrayerWidget.class); all.put("segodnya", SegodnyaWidget.class); all.put("verse", VerseWidget.class); all.put("fathers", FathersWidget.class);
+      all.put("calendar", SegodnyaWidget.class);
+      Class<?> c = all.get(kind);
       AppWidgetManager m = getSystemService(AppWidgetManager.class);
       if (c == null || m == null || !m.isRequestPinAppWidgetSupported()) return false;
       try { return m.requestPinAppWidget(new ComponentName(MainActivity.this, c), null, null); } catch (Exception e) { return false; }

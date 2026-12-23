@@ -68,27 +68,29 @@ public class LampadaWidget extends AppWidgetProvider {
     return 1;
   }
 
-  static String[] pick(ZonedDateTime now, int maxLen) {
+  /** Текст часа: из текстов этой части суток, что целиком помещаются в поле (кегль в ответе, пятым элементом). */
+  static String[] pick(ZonedDateTime now, Fit f, float bw, float bh, float mx, float mn) {
     int h = now.getHour();
     String slot = LampadaTexts.slotOf(h);
     String[][] all = LampadaTexts.of(slot);
     java.util.ArrayList<String[]> list = new java.util.ArrayList<>();
-    for (String[] x : all) if (x[1].length() <= maxLen) list.add(x);
-    if (list.isEmpty()) for (String s : LampadaTexts.SLOTS) for (String[] x : LampadaTexts.of(s)) if (x[1].length() <= maxLen) list.add(x);
+    for (String[] x : all) { float q = f.best(x[1], bw, bh, mx, mn, true, false, 2, 99); if (q > 0) list.add(new String[]{x[0], x[1], String.valueOf(q)}); }
+    if (list.isEmpty()) for (String s : LampadaTexts.SLOTS) for (String[] x : LampadaTexts.of(s)) { float q = f.best(x[1], bw, bh, mx, mn, true, false, 2, 99); if (q > 0) list.add(new String[]{x[0], x[1], String.valueOf(q)}); }
+    if (list.isEmpty()) list.add(new String[]{"1 Фес 5:16", "Всегда радуйтесь.", "10"});
     long d = LocalDate.of(now.getYear(), now.getMonthValue(), now.getDayOfMonth()).toEpochDay();
     int k = (int) Math.floorMod(h + d * 5, (long) list.size());
-    return new String[]{slot, list.get(k)[0], list.get(k)[1]};
+    return new String[]{slot, list.get(k)[0], list.get(k)[1], list.get(k)[2]};
   }
 
   static void render(Context ctx, AppWidgetManager mgr, int id) {
     try {
       int size = sizeOf(mgr, id);
-      // Узкий виджет берёт тексты покороче, чтобы ничего не обрезалось
-      int w = mgr.getAppWidgetOptions(id).getInt(AppWidgetManager.OPTION_APPWIDGET_MIN_WIDTH, 250);
-      int max = LampadaTexts.MAXLEN[size];
-      if (size == 0 && w < 140) max = 34;
-      if (size == 1 && w < 280) max = 52;
-      String[] x = pick(ZonedDateTime.now(ZoneId.systemDefault()), max);
+      // Текст всегда целиком: подбираем его и кегль по месту на экране
+      android.os.Bundle o = mgr.getAppWidgetOptions(id);
+      int w = o.getInt(AppWidgetManager.OPTION_APPWIDGET_MIN_WIDTH, 250), hh = o.getInt(AppWidgetManager.OPTION_APPWIDGET_MAX_HEIGHT, 110);
+      Fit f = new Fit(ctx);
+      float bw = size == 0 ? w - 28 : size == 1 ? w - 18 - 104 : w - 40, bh = size == 0 ? hh - 28 - 16 - 54 : size == 1 ? hh - 36 - 16 - 6 : hh - 40 - 16 - 96;
+      String[] x = pick(ZonedDateTime.now(ZoneId.systemDefault()), f, bw, bh, size == 0 ? 17 : size == 1 ? 21 : 24, size == 0 ? 10.5f : 12);
       int layout = size == 0 ? R.layout.lampada_small : size == 2 ? R.layout.lampada_large : R.layout.lampada_medium;
       RemoteViews v = new RemoteViews(ctx.getPackageName(), layout);
       v.setTextViewText(R.id.l_ref, size == 0 ? x[0] : x[0] + " · " + x[1]);
@@ -100,7 +102,7 @@ public class LampadaWidget extends AppWidgetProvider {
       v.setInt(R.id.l_root, "setBackgroundResource", bg[k]);
       v.setTextColor(R.id.l_text, ink[k]); v.setTextColor(R.id.l_ref, acc[k]);
       v.setViewVisibility(R.id.l_stars, k == 3 ? android.view.View.VISIBLE : android.view.View.GONE);
-      v.setTextViewText(R.id.l_text, x[2]);
+      v.setTextViewText(R.id.l_text, x[2]); v.setTextViewTextSize(R.id.l_text, android.util.TypedValue.COMPLEX_UNIT_SP, Float.parseFloat(x[3]));
       v.setOnClickPendingIntent(R.id.l_root, BaseWidget.open(ctx, "today", 22));
       mgr.updateAppWidget(id, v);
     } catch (Exception e) { }

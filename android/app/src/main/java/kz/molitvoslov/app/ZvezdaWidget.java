@@ -24,6 +24,13 @@ public class ZvezdaWidget extends Wid {
       r.setTextViewText(R.id.c_name, WidgetLogic.gen(name));
     }
     r.setTextViewText(R.id.c_date, Cal.dm(at));
+    // Название праздника целиком: подбираем кегль под оставшееся место
+    Fit f = new Fit(ctx); String nm = n == 0 ? WidgetLogic.nom(name) : WidgetLogic.gen(name); boolean fast = !small && WidgetLogic.fastDay(d) != null;
+    float bw, bh;
+    if (small) { float row = n == 0 ? 22 : f.measure(String.valueOf(n), 400, 40, true, false, 0)[0]; bw = w - 28; bh = h - 28 - 16 - row - 2 - 16; }
+    else { float nw = n == 0 ? 0 : f.width(String.valueOf(n), 52, true, false); bw = w - 32 - nw - 12 - 46; bh = h - 30 - 16 - 4 - (fast ? 28 : 0) - 18 - 16; }
+    float q = f.best(nm, bw, bh, small ? 14 : 17, 9.5f, false, false, 0, small ? 3 : 2);
+    sp(r, R.id.c_name, q > 0 ? q : 9.5f);
     if (!small) {
       Object[] f = WidgetLogic.fastDay(d);
       if (f == null) { r.setViewVisibility(R.id.c_fast, View.GONE); r.setViewVisibility(R.id.c_bar, View.GONE); }
