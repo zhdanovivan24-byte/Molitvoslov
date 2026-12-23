@@ -11,9 +11,11 @@ public class SegodnyaWidget extends Wid {
   @Override int code() { return 35; }
   /** Куда ведёт нажатие в последней отрисовке (для проверки в сборке). */
   static String LAST_TAB;
-  /** Память дня: по календарю приложения, иначе по встроенному месяцеслову; null — нет ничего. */
+  /** Память дня: по календарю приложения, иначе по краткому месяцеслову из data/vidzhety.json, иначе по встроенному; null — нет ничего. */
   static java.util.List<String> mem(Context ctx, LocalDate d) {
     java.util.List<String> a = Chten.saints(ctx, d); if (a != null) return a;
+    java.util.List<String[]> b = WText.svyatye(ctx, d); // данные календаря кончились — краткий месяцеслов на любой год
+    if (b != null) { java.util.List<String> o = new java.util.ArrayList<>(); for (String[] x : b) o.add(x[0]); return o; }
     String s = WidgetLogic.saints(d); return s.isEmpty() ? null : new java.util.ArrayList<>(java.util.Arrays.asList(s.split("; ")));
   }
   /** Мера поста на день из раздела «Пост»: {мера, пояснение} или null (не постный день или данных нет). */

@@ -14,12 +14,15 @@ abstract class TxtWidget extends Wid {
   static final class Look { int bg, ink, acc, art; String label, tab; }
   abstract Look look();
   /** Тексты: {текст, подпись внизу}. */
+  /** Контекст текущей отрисовки: из него тексты читаются из файла данных. */
+  Context ctx0;
   abstract String[][] items(boolean small);
   boolean amen() { return false; }
   CharSequence styled(String t) { return t; }
   void extra(Context ctx, RemoteViews r, LocalDate d) {}
 
   @Override RemoteViews build(Context ctx, boolean small, LocalDate d, int w, int h) {
+    ctx0 = ctx;
     Look k = look(); Fit f = new Fit(ctx);
     RemoteViews r = new RemoteViews(ctx.getPackageName(), small ? R.layout.txt_small : R.layout.txt_wide);
     r.setInt(R.id.x_root, "setBackgroundResource", k.bg);

@@ -190,4 +190,28 @@ public class WidgetsInflateTest {
     assertTrue(text(v, R.id.t_saint), text(v, R.id.t_saint).replace("\u0301", "").contains("Спиридон"));
     Wid.HOUR = null;
   }
+
+  /** Краткий месяцеслов: 2028 год без данных календаря, Кассиан в невисокосный год, Пасха 2028, 29 февраля 2028. */
+  @Test public void saintsAnyYear() {
+    assertNotNull(WText.svyatye(ctx, LocalDate.of(2028, 1, 14)));
+    java.util.List<String[]> k = WText.svyatye(ctx, LocalDate.of(2027, 3, 13)); // 28.02 ст. ст., год невисокосный
+    boolean kas = false; for (String[] x : k) if (x[0].contains("Кассиан")) kas = true; assertTrue("Кассиан 13.03.2027", kas);
+    java.util.List<String[]> p = WText.svyatye(ctx, LocalDate.of(2028, 4, 16)); // Пасха 2028
+    assertTrue(p.get(0)[0], p.get(0)[0].startsWith("Пасха"));
+    assertNotNull(WText.svyatye(ctx, LocalDate.of(2028, 2, 29)));
+    Wid.HOUR = 7;
+    for (LocalDate d : new LocalDate[]{LocalDate.of(2028, 1, 1), LocalDate.of(2028, 2, 29), LocalDate.of(2028, 4, 16), LocalDate.of(2028, 12, 31)}) for (int[] s : SIZES) {
+      View v = apply(new SegodnyaWidget().build(ctx, s[0] < 200, d, s[0], s[1]));
+      assertFalse(d + " " + text(v, R.id.t_saint), text(v, R.id.t_saint).startsWith("Памяти дня"));
+    }
+    Wid.HOUR = null;
+  }
+
+  /** «Икона дня»: подписи из базы текстов, у Анастасии (№49) — без «красного мафория». */
+  @Test public void iconLinesFromData() {
+    assertEquals(4, WText.ikona(ctx, 49).size());
+    for (String[] x : WText.ikona(ctx, 49)) assertFalse(x[1].contains("красн"));
+    assertTrue(WText.otcy(ctx).size() >= 60); assertTrue(WText.kuhnya(ctx, true).size() > WText.kuhnya(ctx, false).size());
+    View v = apply(new FathersWidget().build(ctx, false, LocalDate.of(2026, 12, 25), 350, 175)); assertFalse(text(v, R.id.x_text).isEmpty());
+  }
 }

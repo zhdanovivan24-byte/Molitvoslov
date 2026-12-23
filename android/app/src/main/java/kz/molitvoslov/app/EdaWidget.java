@@ -15,6 +15,15 @@ public class EdaWidget extends Wid {
   static final String[] MEAL = {"Завтрак", "Обед", "Ужин"};
   static final String[] KEY = {"z", "o", "u"};
   @Override int code() { return 49; }
+  /** Факты о посте и советы для постной кухни по очереди: {подпись, текст}. В непостный день советы без замен. */
+  static java.util.List<String[]> facts(Context ctx, boolean fast) throws Exception {
+    JSONArray fk = Post.read(ctx, "post-fakty").getJSONArray("items"); java.util.List<String[]> k = WText.kuhnya(ctx, fast), out = new java.util.ArrayList<>();
+    for (int i = 0; i < Math.max(fk.length(), k.size()); i++) {
+      if (i < fk.length()) out.add(new String[]{"Знаете ли вы", fk.getJSONObject(i).getString("x")});
+      if (i < k.size()) out.add(new String[]{"Совет для кухни", k.get(i)[0]});
+    }
+    return out;
+  }
   @Override RemoteViews build(Context ctx, boolean small, LocalDate d, int w, int h) {
     RemoteViews r = new RemoteViews(ctx.getPackageName(), small ? R.layout.eda_small : R.layout.eda_wide);
     Fit f = new Fit(ctx);
@@ -22,7 +31,7 @@ public class EdaWidget extends Wid {
       JSONObject days = Post.read(ctx, "post-dni").getJSONObject("days");
       JSONObject x = days.optJSONObject(d.toString());
       int slot = WidgetLogic.slot(hour()), hr = Math.max(7, Math.min(22, hour()));
-      String label, title, note = "", post = "", go, tab; JSONArray facts = null; int fi = 0;
+      String label, title, note = "", post = "", go, tab; java.util.List<String[]> facts = null; int fi = 0;
       if (x != null) {
         JSONObject rec = Post.read(ctx, "post-recepty"), menu = x.optJSONObject("menu");
         JSONObject dish = x.optJSONObject("dish");
@@ -37,9 +46,8 @@ public class EdaWidget extends Wid {
         post = Post.str(x, "name") + (x.isNull("n") || x.isNull("of") ? "" : ": " + x.getInt("n") + "-й день из " + x.getInt("of"));
         // Один час в каждой части дня (9, 14 и 20 часов) — факт о посте; блюдо остаётся в нижней строке и открывается нажатием
         if (step == 0 && (hr == 9 || hr == 14 || hr == 20)) {
-          JSONArray fk = Post.read(ctx, "post-fakty").getJSONArray("items");
-          facts = fk; fi = (int) Math.floorMod(d.toEpochDay() * 3 + slot, (long) fk.length());
-          label = "Знаете ли вы"; title = fk.getJSONObject(fi).getString("x");
+          facts = facts(ctx, true); fi = (int) Math.floorMod(d.toEpochDay() * 3 + slot, (long) facts.size());
+          label = facts.get(fi)[0]; title = facts.get(fi)[1];
           go = (own ? MEAL[m] : "Блюдо дня") + ": " + dname + " ›";
         } else {
           label = (own ? MEAL[m] : "Блюдо дня") + " · " + Post.str(x, "m");
@@ -49,12 +57,10 @@ public class EdaWidget extends Wid {
         }
       } else {
         // Поста нет: факт о посте каждый час и сколько дней до ближайшего постного дня
-        JSONArray fk = Post.read(ctx, "post-fakty").getJSONArray("items");
-        facts = fk; fi = (int) Math.floorMod(d.toEpochDay() * 16 + hourIndex() + step, (long) fk.length());
-        JSONObject fx = fk.getJSONObject(fi);
+        facts = facts(ctx, false); fi = (int) Math.floorMod(d.toEpochDay() * 16 + hourIndex() + step, (long) facts.size());
         LocalDate next = null;
         for (Iterator<String> it = days.keys(); it.hasNext(); ) { LocalDate t = LocalDate.parse(it.next()); if (t.isAfter(d) && (next == null || t.isBefore(next))) next = t; }
-        label = "Поста нет"; title = fx.getString("x");
+        label = "Поста нет"; title = facts.get(fi)[1];
         long n = next == null ? -1 : ChronoUnit.DAYS.between(d, next);
         post = next == null ? "" : "Ближайший постный день: " + Cal.dm(next);
         go = n > 0 ? "До поста " + n + " " + WidgetLogic.dayWord(n) : "О посте ›"; tab = "post";
@@ -69,9 +75,9 @@ public class EdaWidget extends Wid {
       float bh = small ? h - 26 - 16 - 4 - 32 - noteH : h - 30 - 16 - 16 - 4 - 20 - noteH;
       float q = f.best(title, bw, bh, small ? 16 : 20, 10, true, false, 2, 99);
       // Факт не помещается целиком — берём следующий, который помещается
-      if (facts != null) for (int j = 1; j < facts.length() && q < 0; j++) {
-        String t2 = facts.getJSONObject((fi + j) % facts.length()).getString("x"); float q2 = f.best(t2, bw, bh, small ? 16 : 20, 10, true, false, 2, 99);
-        if (q2 > 0) { title = t2; q = q2; r.setTextViewText(R.id.e_title, title); }
+      if (facts != null) for (int j = 1; j < facts.size() && q < 0; j++) {
+        String[] e2 = facts.get((fi + j) % facts.size()); float q2 = f.best(e2[1], bw, bh, small ? 16 : 20, 10, true, false, 2, 99);
+        if (q2 > 0) { title = e2[1]; q = q2; r.setTextViewText(R.id.e_title, title); if (!label.equals("Поста нет")) r.setTextViewText(R.id.e_label, e2[0]); }
       }
       if (q < 0 && !note.isEmpty()) { note = ""; noteH = 0; bh = small ? h - 78 : h - 86; q = f.best(title, bw, bh, small ? 16 : 20, 9.5f, true, false, 2, 99); }
       sp(r, R.id.e_title, q > 0 ? q : 9.5f);

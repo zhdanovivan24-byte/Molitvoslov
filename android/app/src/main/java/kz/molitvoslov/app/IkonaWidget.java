@@ -45,6 +45,13 @@ public class IkonaWidget extends Wid {
     return x.optString("who");
   }
   @Override int code() { return 37; }
+  /** Подпись, которая целиком помещается в строку: «Тропарь, глас 2», иначе до запятой, иначе первое слово. */
+  static String shortLabel(String h, int max) {
+    if (h == null || h.isEmpty()) return "Икона дня";
+    if (h.length() <= max) return h;
+    String a = h.split(",")[0].trim(); if (a.length() <= max) return a;
+    return h.split(" ")[0];
+  }
   /** Первое предложение текста (без сокращений вида «св.» в конце). */
   static String sentence(String t) {
     if (t == null) return "";
@@ -75,9 +82,14 @@ public class IkonaWidget extends Wid {
       // Подпись каждый час по очереди: название, что изображено, история, тропарь. Только то, что целиком помещается.
       java.util.List<String[]> Q = new java.util.ArrayList<>();
       Q.add(new String[]{"Икона дня", t, "t"});
-      String lk = sentence(x.optString("look")); if (!lk.isEmpty()) Q.add(new String[]{"Что на иконе", lk, "x"});
-      String hs = sentence(x.optString("hist")); if (!hs.isEmpty()) Q.add(new String[]{"История иконы", hs, "x"});
-      String[] tr = troparion(x); if (tr != null) Q.add(new String[]{small ? "Тропарь" : tr[1], tr[0], "x"});
+      // Строки из data/vidzhety.json (на что посмотреть, история, тропарь, о чём икона); нет их — из описания иконы
+      java.util.List<String[]> T = WText.ikona(ctx, x.getInt("n"));
+      if (!T.isEmpty()) for (String[] e : T) Q.add(new String[]{shortLabel(e[0], small ? 17 : 22), e[1], "x"});
+      else {
+        String lk = sentence(x.optString("look")); if (!lk.isEmpty()) Q.add(new String[]{"Что на иконе", lk, "x"});
+        String hs = sentence(x.optString("hist")); if (!hs.isEmpty()) Q.add(new String[]{"История иконы", hs, "x"});
+        String[] tr = troparion(x); if (tr != null) Q.add(new String[]{shortLabel(tr[1], small ? 17 : 22), tr[0], "x"});
+      }
       float bw = small ? w - 24 : w * 0.6f - 24;
       String why = small ? "" : why(x, L.get(i), d);
       float whyH = small ? 0 : Math.min(f.measure(t, bw, 11, false, false, 0)[0], 34);
