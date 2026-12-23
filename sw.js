@@ -6,7 +6,7 @@
 //    по списку offline.json; у каждого файла там отпечаток, и изменённый файл скачивается заново,
 //    а старая копия служит, пока новая не сохранена.
 // Удаляются только собственные кэши приложения (имена начинаются с «molitvoslov-»): на том же адресе GitHub Pages могут быть другие сайты.
-const CACHE = "molitvoslov-v42";
+const CACHE = "molitvoslov-v43";
 const BIBLE_CACHE = "molitvoslov-bible-2";
 const PACK_CACHE = "molitvoslov-packs-1", MEDIA_CACHE = "molitvoslov-media-1";
 const OWN = k => k.startsWith("molitvoslov-");
@@ -35,6 +35,8 @@ self.addEventListener("fetch", e => {
   const u = new URL(e.request.url);
   if (e.request.method !== "GET") return;
   const own = u.origin === location.origin;
+  // Файлы Android-приложения качает сам браузер, мимо этого обработчика: не сохраняем их и не отдаём старую копию вместо новой
+  if (own && /\.apk$/i.test(u.pathname)) return;
   if (own && BIBLE.test(u.pathname)) {
     // текущий набор Библии, иначе сеть (и сохранить), без сети — прежний набор самого приложения
     e.respondWith(caches.open(BIBLE_CACHE).then(c => c.match(e.request, { ignoreSearch: true }).then(r => r || fetch(e.request).then(n => { if (n.ok) c.put(e.request, n.clone()); return n; }).catch(async () => {
