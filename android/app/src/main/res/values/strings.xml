@@ -3,4 +3,5 @@
   <string name="desc_verse">Стих дня из Синодального перевода</string>
   <string name="desc_fathers">Слово святых отцов на каждый день</string>
   <string name="desc_calendar">Дата по старому стилю, праздник и пост</string>
+  <string name="desc_lampada">Лампада: стих или молитва, меняется каждый час</string>
 </resources>
