@@ -303,7 +303,7 @@ nav.tabs,body.app nav.tabs{grid-template-columns:repeat(5,1fr)}
 mark.pmn{background:var(--band);color:var(--acc);font-weight:700;border-radius:4px;padding:0 3px}
 .pmnform{display:grid;gap:10px;margin:12px 0}.pmnform label{display:grid;gap:4px;font-size:14px;color:var(--mute)}.pmnform input,.pmnform select{font:inherit;font-size:17px;padding:10px 12px;border:1px solid var(--line);border-radius:12px;background:var(--card);color:var(--ink)}
 #pomyannik>.note{margin:0 0 14px}#pmnTabs{margin:0 0 4px}#pmnList{margin:12px 0 0}#pmnAll{margin:12px 0 4px}#pomyannik>.note+.pray,#pmnPray{margin-top:16px}#pomyannik #pmnAll+.note{margin-top:14px}
-.uchtext{font-size:24px;line-height:1.7;padding:4px 0 8px}.uw{font:inherit;color:inherit}.uh{border:0;background:var(--line);color:var(--mute);border-radius:8px;padding:0 6px;cursor:pointer}.uchcur{background:var(--line);border-radius:8px}.uchh{margin:12px 0 10px}#uchBody .chips{margin-top:8px}
+.uchtext{font-family:"Literata","PT Serif",serif;font-size:24px;line-height:1.7;padding:4px 0 8px}.uw{font:inherit;color:inherit}.uh{border:0;background:var(--line);color:var(--mute);border-radius:8px;padding:0 6px;cursor:pointer}.uchcur{background:var(--line);border-radius:8px}.uchh{margin:12px 0 10px}#uchBody .chips{margin-top:8px}
 .pmn2{display:grid;grid-template-columns:1fr 1fr;gap:10px}.pmnrow{display:flex;align-items:center;gap:8px;padding:12px 16px}.pmnrow>span{flex:1;min-width:0}.pmnrow b{display:block;font-size:18px}.pmnrow small{display:block;color:var(--mute);font-size:13px}
 .shrow{margin:14px 0 0}.sharebox{position:fixed;inset:0;background:rgba(0,0,0,.35);display:flex;align-items:flex-end;justify-content:center;z-index:60;padding:12px}.sharebox[hidden]{display:none}.sharebox .card{width:100%;max-width:560px}.sharebox textarea{width:100%;font:inherit;font-size:15px;border:1px solid var(--line);border-radius:10px;padding:8px;background:var(--card);color:var(--ink)}
 .tcont{display:flex;align-items:center;gap:14px;text-decoration:none;color:var(--ink)}.tcont>span:first-child{flex:1;min-width:0}
@@ -1278,11 +1278,11 @@ function renderUchit(){
   const parts = uchParts(id), n = parts.length, k = Math.min(UCH.part, n - 1), lvl = UCH.lvl, done = (uchGet()[id] || { d: [] }).d;
   $("uchT").textContent = p.t;
   const words = parts[k].split(/\s+/);
-  const w = words.map((x, i) => { const key = k + "-" + i;
-    if (!uchHide(i, lvl) || UCH.open[key]) return '<span class="uw">'+esc(x)+'</span>';
-    if (lvl == 3) { const m = /^([^А-Яа-яЁё]*[А-Яа-яЁё])(.*?)([^А-Яа-яЁё]*)$/.exec(x); return '<button class="uw uh" data-uw="'+key+'" aria-label="Показать слово">'+esc(m ? m[1] + "…" + m[3].replace(/\u0301/g, "") : "…")+'</button>'; }
-    if (lvl == 4) return '<button class="uw uh" data-uw="'+key+'" aria-label="Показать слово">'+"·".repeat(Math.min(6, Math.max(2, x.length - 2)))+'</button>';
-    return '<button class="uw uh" data-uw="'+key+'" aria-label="Показать слово">'+"_".repeat(Math.min(8, Math.max(3, x.length)))+'</button>'; }).join(" ");
+  const w = words.map((x0, i) => { const key = k + "-" + i, pm = /^(.*?)([,.;:!?»)]*)$/.exec(x0), x = pm[1] || x0, tail = pm[1] ? esc(pm[2]) : "";
+    if (!uchHide(i, lvl) || UCH.open[key]) return '<span class="uw">'+esc(x0)+'</span>';
+    if (lvl == 3) { const m = /^([^А-Яа-яЁё]*[А-Яа-яЁё])(.*?)([^А-Яа-яЁё]*)$/.exec(x); return '<button class="uw uh" data-uw="'+key+'" aria-label="Показать слово">'+esc(m ? m[1] + "…" + m[3].replace(/\u0301/g, "") : "…")+'</button>'+tail; }
+    if (lvl == 4) return '<button class="uw uh" data-uw="'+key+'" aria-label="Показать слово">'+"·".repeat(Math.min(6, Math.max(2, x.length - 2)))+'</button>'+tail;
+    return '<button class="uw uh" data-uw="'+key+'" aria-label="Показать слово">'+"_".repeat(Math.min(8, Math.max(3, x.length)))+'</button>'+tail; }).join(" ");
   $("uchBody").innerHTML = '<p class="lbl">Часть '+(k + 1)+' из '+n+(done.includes(k) ? ' · выучена' : '')+'</p>'
     + '<div class="uchtext">'+w+'</div>'
     + '<p class="note">'+UCH_L[lvl]+'. Нажмите на спрятанное слово, чтобы подсмотреть.</p>'
