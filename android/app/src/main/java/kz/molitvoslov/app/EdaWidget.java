@@ -79,7 +79,7 @@ public class EdaWidget extends Wid {
         JSONObject rec = Post.read(ctx, "post-recepty"), menu = x.optJSONObject("menu");
         JSONObject dish = x.optJSONObject("dish");
         // Трапеза по части дня; «›» листает блюда дня (завтрак, обед, ужин). Нет своей трапезы — блюдо дня и мера подробно.
-        int m = Math.floorMod(slot + step, 3);
+        int m = slot; // «›» теперь листает вперёд по дням (ahead), здесь всегда текущая трапеза
         String id = menu == null ? "" : Post.str(menu, KEY[m]);
         JSONObject rr = Post.recipe(rec, id);
         boolean own = rr != null;
@@ -88,7 +88,7 @@ public class EdaWidget extends Wid {
         tab = rr == null ? "post-menu" : "post-" + rr.getString("id");
         post = Post.str(x, "name") + (x.isNull("n") || x.isNull("of") ? "" : ": " + x.getInt("n") + "-й день из " + x.getInt("of"));
         // Один час в каждой части дня (9, 14 и 20 часов) — факт о посте; блюдо остаётся в нижней строке и открывается нажатием
-        if (step == 0 && (hr == 9 || hr == 14 || hr == 20)) {
+        if (hr == 9 || hr == 14 || hr == 20) {
           facts = facts(ctx, true); fi = (int) Math.floorMod(d.toEpochDay() * 3 + slot, (long) facts.size());
           label = facts.get(fi)[0]; title = facts.get(fi)[1];
           go = (own ? MEAL[m] : "Блюдо дня") + ": " + dname + " ›";
@@ -100,7 +100,7 @@ public class EdaWidget extends Wid {
         }
       } else {
         // Поста нет: факт о посте каждый час и сколько дней до ближайшего постного дня
-        facts = facts(ctx, false); fi = (int) Math.floorMod(d.toEpochDay() * 16 + hourIndex() + step, (long) facts.size());
+        facts = facts(ctx, false); fi = (int) Math.floorMod(d.toEpochDay() * 16 + hourIndex(), (long) facts.size());
         LocalDate next = null;
         for (Iterator<String> it = days.keys(); it.hasNext(); ) { LocalDate t = LocalDate.parse(it.next()); if (t.isAfter(d) && (next == null || t.isBefore(next))) next = t; }
         label = "Поста нет"; title = facts.get(fi)[1];
