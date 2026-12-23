@@ -8,11 +8,14 @@ import java.time.LocalDate;
 import org.json.JSONArray;
 import org.json.JSONObject;
 
-/** Чтения дня из календаря приложения: data/kalendar-2026-12.json (до 1 января 2027) и data/readings2027.json.
+/** Чтения дня из календаря приложения: data/kalendar-2026-12.json (до 1 января 2027), data/readings2027.json и data/readings2028.json.
  *  День: [дата, службы, сверить, примечание]; служба: [название, чтения, текст, …]; чтение: [вид a/g/…, книга, глава, стих, глава2, стих2, «Лк. 21:37-22:8», …]. */
 final class Chten {
   private Chten() {}
-  private static JSONArray y27, s27; private static JSONObject x26, xs26;
+  private static final java.util.Map<Integer, JSONArray> YR = new java.util.HashMap<>(), YS = new java.util.HashMap<>(); private static JSONObject x26, xs26;
+  private static JSONArray year(Context ctx, java.util.Map<Integer, JSONArray> m, String kind, int y) throws Exception {
+    JSONArray a = m.get(y); if (a == null) { a = new JSONArray(read(ctx, kind + y)); m.put(y, a); } return a;
+  }
   private static String read(Context ctx, String name) throws Exception {
     try (InputStream in = ctx.getAssets().open("www/data/" + name + ".json")) {
       ByteArrayOutputStream b = new ByteArrayOutputStream(); byte[] buf = new byte[16384]; int n;
@@ -28,10 +31,10 @@ final class Chten {
         if (x26 == null) x26 = new JSONObject(read(ctx, "kalendar-2026-12")).getJSONObject("readings");
         return x26.optJSONArray(k);
       }
-      if (d.getYear() != 2027) return null;
-      if (y27 == null) y27 = new JSONArray(read(ctx, "readings2027"));
-      int i = d.getDayOfYear() - 1; JSONArray e = i < y27.length() ? y27.getJSONArray(i) : null;
-      return e != null && k.equals(e.getString(0)) ? e : null;
+      if (d.getYear() != 2027 && d.getYear() != 2028) return null;
+      JSONArray yy = year(ctx, YR, "readings", d.getYear());
+      int i = d.getDayOfYear() - 1; JSONArray e = i < yy.length() ? yy.getJSONArray(i) : null;
+      return e != null && k.equals(e.getString(0)) && e.getJSONArray(1).length() > 0 ? e : null;
     } catch (Exception e) { }
     return null;
   }
@@ -42,9 +45,9 @@ final class Chten {
       if (d.getYear() == 2026) {
         if (xs26 == null) xs26 = new JSONObject(read(ctx, "kalendar-2026-12")).getJSONObject("saints");
         e = xs26.optJSONArray(d.toString());
-      } else if (d.getYear() == 2027) {
-        if (s27 == null) s27 = new JSONArray(read(ctx, "saints2027"));
-        int i = d.getDayOfYear() - 1; e = i < s27.length() ? s27.getJSONArray(i) : null;
+      } else if (d.getYear() == 2027 || d.getYear() == 2028) {
+        JSONArray ss = year(ctx, YS, "saints", d.getYear());
+        int i = d.getDayOfYear() - 1; e = i < ss.length() ? ss.getJSONArray(i) : null;
         if (e != null && !e.getString(0).equals(d.minusDays(13).toString())) e = null;
       } else e = null;
       if (e == null) return null;

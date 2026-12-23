@@ -119,7 +119,7 @@ final class Cal {
     List<Item> r = new ArrayList<>();
     for (Object[] x : o) r.add(new Item(P.plusDays((Integer) x[0]), (String) x[1], false));
     add(r, sunIn(y, 12, 24, 30), "Неделя святых праотец");
-    LocalDate s = sunIn(y, 12, 31, 31); if (s == null) s = sunIn(y, 1, 1, 6); add(r, s, "Неделя святых отец, пред Рождеством");
+    add(r, sunIn(y, 12, 31, 31), "Неделя святых отец, пред Рождеством"); add(r, sunIn(y, 1, 1, 6), "Неделя святых отец, пред Рождеством"); // пред Рождеством этого года и следующего
     add(r, sunIn(y, 1, 8, 13), "Неделя по Рождестве Христовом"); add(r, sunIn(y, 1, 14, 18), "Неделя пред Богоявлением"); add(r, sunIn(y, 1, 20, 25), "Неделя по Богоявлении");
     LocalDate best = null; for (int k = -3; k <= 3; k++) { LocalDate x = md(y, 2, 7).plusDays(k); if (x.getDayOfWeek() == DayOfWeek.SUNDAY) best = x; }
     add(r, best, "Собор новомучеников и исповедников Церкви Русской");

@@ -202,6 +202,10 @@ public class WidgetsInflateTest {
     java.util.List<String[]> p = WText.svyatye(ctx, LocalDate.of(2028, 4, 16)); // Пасха 2028
     assertTrue(p.get(0)[0], p.get(0)[0].startsWith("Пасха"));
     assertNotNull(WText.svyatye(ctx, LocalDate.of(2028, 2, 29)));
+    // Чтения 2028 года: Пасха — Евангелие от Иоанна; день без чтений в данных — null, виджет берёт запасной текст
+    Object[] pr = Chten.main(ctx, LocalDate.of(2028, 4, 16)); assertNotNull(pr); assertTrue(String.valueOf(pr[0]), String.valueOf(pr[0]).startsWith("Евангелие от Иоанна, 1:1"));
+    assertNull(Chten.main(ctx, LocalDate.of(2028, 7, 18)));
+    assertNotNull(Chten.saints(ctx, LocalDate.of(2028, 6, 25)));
     Wid.HOUR = 7;
     for (LocalDate d : new LocalDate[]{LocalDate.of(2028, 1, 1), LocalDate.of(2028, 2, 29), LocalDate.of(2028, 4, 16), LocalDate.of(2028, 12, 31)}) for (int[] s : SIZES) {
       View v = apply(new SegodnyaWidget().build(ctx, s[0] < 200, d, s[0], s[1]));
@@ -305,9 +309,14 @@ public class WidgetsInflateTest {
       // Конец данных: декабрь 2027 → январь 2028
       d = LocalDate.of(2027, 12, 29);
       for (int st = 0; st <= 14; st++) { e.step = st; apply(e.build(ctx, false, d, 350, 175)); apply(e.build(ctx, true, d, 146, 146)); }
-      // После конца меню (2028): в пост виджет говорит о посте, а не «Поста нет»
-      e.step = 0; View p = apply(e.build(ctx, false, LocalDate.of(2028, 3, 1), 350, 175)); assertEquals("Великий пост", text(p, R.id.e_label));
+      // Меню 2028 года: Великий пост, день 3 из 48; Светлая седмица без поста
+      e.step = 0; View p = apply(e.build(ctx, false, LocalDate.of(2028, 3, 1), 350, 175)); assertTrue(text(p, R.id.e_post), text(p, R.id.e_post).startsWith("Великий пост: 3-й день из 48"));
       p = apply(e.build(ctx, false, LocalDate.of(2028, 4, 20), 350, 175)); assertEquals("Поста нет", text(p, R.id.e_label));
+      // Конец меню: декабрь 2028 → январь 2029 и дальше
+      d = LocalDate.of(2028, 12, 29);
+      for (int st = 0; st <= 14; st++) { e.step = st; apply(e.build(ctx, false, d, 350, 175)); apply(e.build(ctx, true, d, 146, 146)); }
+      // После конца меню (2029): в пост виджет говорит о посте, а не «Поста нет»
+      p = apply(e.build(ctx, false, LocalDate.of(2029, 3, 1), 350, 175)); assertEquals("Великий пост", text(p, R.id.e_label));
       // Без поста сегодня — вперёд всё равно можно
       d = LocalDate.of(2027, 1, 10); e.step = 1; View v = apply(e.build(ctx, false, d, 350, 175)); assertTrue(text(v, R.id.e_label).startsWith("Завтра, 11 января"));
     } finally { Wid.HOUR = null; e.step = 0; }
