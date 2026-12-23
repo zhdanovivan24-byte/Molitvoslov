@@ -22,6 +22,8 @@ jobs:
           cp index.html prayers.js cu.js meta.js path.js widgets.js packs.js nt.json ot.json nc.json manifest.json icon-192.png $W/
           cp -r icons fonts data lessons $W/
           sed -i '/serviceWorker/d' $W/index.html
+      - name: Check widget layouts (only classes allowed in widgets)
+        run: python3 android/check_layouts.py android/app/src/main/res
       - name: Build unsigned release APK
         run: gradle -p android assembleRelease --no-daemon
       - name: Publish unsigned APK to branch apk-unsigned
