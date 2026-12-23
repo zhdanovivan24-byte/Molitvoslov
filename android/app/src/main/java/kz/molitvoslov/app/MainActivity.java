@@ -78,6 +78,13 @@ public class MainActivity extends Activity {
     @JavascriptInterface public void openUpdate() {
       runOnUiThread(() -> { try { startActivity(new Intent(Intent.ACTION_VIEW, Uri.parse(UPD_APK))); } catch (Exception e) { } });
     }
+    /** «Поделиться»: обычное меню телефона (WhatsApp, Telegram, СМС…); во встроенном окне navigator.share не работает. */
+    @JavascriptInterface public void share(final String title, final String text) {
+      runOnUiThread(() -> { try {
+        Intent i = new Intent(Intent.ACTION_SEND); i.setType("text/plain"); i.putExtra(Intent.EXTRA_SUBJECT, title); i.putExtra(Intent.EXTRA_TEXT, text);
+        startActivity(Intent.createChooser(i, "Поделиться"));
+      } catch (Exception e) { } });
+    }
     @JavascriptInterface public boolean prayedToday() { return PrayerWidget.prayedToday(MainActivity.this, BaseWidget.today()); }
   }
 
