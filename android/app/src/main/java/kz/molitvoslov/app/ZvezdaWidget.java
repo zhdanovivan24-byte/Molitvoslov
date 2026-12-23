@@ -60,12 +60,16 @@ public class ZvezdaWidget extends Wid {
       r.setTextViewText(R.id.c_date, t); sp(r, R.id.c_date, q > 0 ? q : 8.5f);
     } else {
       // Широкий: счёт одним блоком сверху, главное — факт, стих или день поста крупно (каждый час и по стрелке «›»)
+      // Шапка одной строкой-блоком: «15 | дней до Рождества Христова, 7 января»; подпись сверху не нужна
+      r.setViewVisibility(R.id.c_label, View.GONE); r.setViewVisibility(R.id.c_word, View.GONE); r.setViewVisibility(R.id.c_date, View.GONE);
+      String hd = (n == 0 ? "Сегодня " + nm : WidgetLogic.dayWord(n) + " до " + nm) + ", " + Cal.dm(at);
+      r.setTextViewText(R.id.c_name, hd);
       float nw = n == 0 ? 0 : ft.width(String.valueOf(n), 36, true, false);
       float hb = w - 32 - nw - 10 - 64;
-      float nq = ft.best(nm, hb, 38, 14, 10, false, false, 0, 2); if (nq < 0) nq = 10;
+      float nq = ft.best(hd, hb, 44, 15, 10, false, true, 0, 2); if (nq < 0) nq = 10;
       sp(r, R.id.c_name, nq);
-      float head = Math.max(n == 0 ? 0 : ft.line(36, true, false), 16 + ft.measure(nm, hb, nq, false, false, 0)[0] + 16) + 2;
-      float bw = w - 32 - 50, room = h - 12 - 12 - 16 - head - 6;
+      float head = Math.max(n == 0 ? 0 : ft.line(36, true, false), ft.measure(hd, hb, nq, false, true, 0)[0]) + 2;
+      float bw = w - 32 - 50, room = h - 12 - 12 - head - 6;
       java.util.List<Object[]> Q = new java.util.ArrayList<>();
       if (f != null) { String t = f[0] + ": " + f[1] + "-й день из " + f[2]; float q = ft.best(t, bw, room - 10, 16, 10, true, false, 2, 3); if (q > 0) Q.add(new Object[]{t, q, true}); }
       for (String t : about(ctx, name)) { float q = ft.best(t, bw, room, 17, 11, true, false, 2, 99); if (q > 0) Q.add(new Object[]{t, q, false}); }
