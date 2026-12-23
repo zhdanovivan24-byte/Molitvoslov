@@ -4,4 +4,8 @@
   <string name="desc_fathers">Слово святых отцов на каждый день</string>
   <string name="desc_calendar">Дата по старому стилю, праздник и пост</string>
   <string name="desc_lampada">Лампада: стих или молитва, меняется каждый час</string>
+  <string name="desc_ikona">Икона дня: та же, что в приложении на «Сегодня»</string>
+  <string name="desc_zvezda">Сколько дней до великого праздника и день поста</string>
+  <string name="desc_segodnya">Дата, старый стиль, память святых и пост</string>
+  <string name="desc_hram">Храм по временам года и стих о доме Божием</string>
 </resources>

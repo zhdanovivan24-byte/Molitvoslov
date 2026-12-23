@@ -1,0 +1,49 @@
+package kz.molitvoslov.app;
+
+import android.app.AlarmManager;
+import android.app.PendingIntent;
+import android.appwidget.AppWidgetManager;
+import android.appwidget.AppWidgetProvider;
+import android.content.ComponentName;
+import android.content.Context;
+import android.content.Intent;
+import android.os.Bundle;
+import android.widget.RemoteViews;
+import java.time.LocalDate;
+import java.time.ZoneId;
+
+/** Основа новых виджетов: малый или широкий вид, перерисовка после полуночи, при смене времени и пояса, открытие приложения. */
+abstract class Wid extends AppWidgetProvider {
+  static final String TICK = "kz.molitvoslov.app.WIDGET_TICK";
+  abstract RemoteViews build(Context ctx, boolean small, LocalDate today, int w, int h);
+  abstract int code();
+
+  void render(Context ctx, AppWidgetManager mgr, int id) {
+    Bundle o = mgr.getAppWidgetOptions(id);
+    int w = o.getInt(AppWidgetManager.OPTION_APPWIDGET_MIN_WIDTH, 250), h = o.getInt(AppWidgetManager.OPTION_APPWIDGET_MAX_HEIGHT, 110);
+    try { mgr.updateAppWidget(id, build(ctx, w < 200, LocalDate.now(ZoneId.systemDefault()), w, h)); } catch (Exception e) { }
+  }
+  @Override public void onUpdate(Context ctx, AppWidgetManager mgr, int[] ids) { for (int id : ids) render(ctx, mgr, id); schedule(ctx); }
+  @Override public void onAppWidgetOptionsChanged(Context ctx, AppWidgetManager mgr, int id, Bundle opts) { render(ctx, mgr, id); }
+  @Override public void onDisabled(Context ctx) { AlarmManager am = (AlarmManager) ctx.getSystemService(Context.ALARM_SERVICE); if (am != null) am.cancel(tick(ctx)); }
+  @Override public void onReceive(Context ctx, Intent intent) {
+    super.onReceive(ctx, intent);
+    String a = intent.getAction();
+    if (TICK.equals(a) || Intent.ACTION_TIME_CHANGED.equals(a) || Intent.ACTION_TIMEZONE_CHANGED.equals(a) || Intent.ACTION_DATE_CHANGED.equals(a)) {
+      AppWidgetManager mgr = AppWidgetManager.getInstance(ctx);
+      int[] ids = mgr.getAppWidgetIds(new ComponentName(ctx, getClass()));
+      for (int id : ids) render(ctx, mgr, id);
+      if (ids.length > 0) schedule(ctx);
+    }
+  }
+  PendingIntent tick(Context ctx) {
+    return PendingIntent.getBroadcast(ctx, code(), new Intent(ctx, getClass()).setAction(TICK), PendingIntent.FLAG_IMMUTABLE | PendingIntent.FLAG_UPDATE_CURRENT);
+  }
+  /** Неточный будильник без пробуждения на 1 минуту после ближайшей полуночи. */
+  void schedule(Context ctx) {
+    AlarmManager am = (AlarmManager) ctx.getSystemService(Context.ALARM_SERVICE); if (am == null) return;
+    long at = LocalDate.now(ZoneId.systemDefault()).plusDays(1).atStartOfDay(ZoneId.systemDefault()).toInstant().toEpochMilli() + 60000;
+    am.set(AlarmManager.RTC, at, tick(ctx));
+  }
+  static PendingIntent open(Context ctx, String tab, int req) { return BaseWidget.open(ctx, tab, req); }
+}

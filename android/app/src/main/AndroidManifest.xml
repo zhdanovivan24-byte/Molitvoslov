@@ -42,5 +42,45 @@
       </intent-filter>
       <meta-data android:name="android.appwidget.provider" android:resource="@xml/lampada_widget_info" />
     </receiver>
+    <receiver android:name=".IkonaWidget" android:exported="false" android:label="Икона дня">
+      <intent-filter>
+        <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+        <action android:name="kz.molitvoslov.app.WIDGET_TICK" />
+        <action android:name="android.intent.action.TIME_SET" />
+        <action android:name="android.intent.action.TIMEZONE_CHANGED" />
+        <action android:name="android.intent.action.DATE_CHANGED" />
+      </intent-filter>
+      <meta-data android:name="android.appwidget.provider" android:resource="@xml/ikona_widget_info" />
+    </receiver>
+    <receiver android:name=".ZvezdaWidget" android:exported="false" android:label="До праздника">
+      <intent-filter>
+        <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+        <action android:name="kz.molitvoslov.app.WIDGET_TICK" />
+        <action android:name="android.intent.action.TIME_SET" />
+        <action android:name="android.intent.action.TIMEZONE_CHANGED" />
+        <action android:name="android.intent.action.DATE_CHANGED" />
+      </intent-filter>
+      <meta-data android:name="android.appwidget.provider" android:resource="@xml/zvezda_widget_info" />
+    </receiver>
+    <receiver android:name=".SegodnyaWidget" android:exported="false" android:label="Сегодня">
+      <intent-filter>
+        <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+        <action android:name="kz.molitvoslov.app.WIDGET_TICK" />
+        <action android:name="android.intent.action.TIME_SET" />
+        <action android:name="android.intent.action.TIMEZONE_CHANGED" />
+        <action android:name="android.intent.action.DATE_CHANGED" />
+      </intent-filter>
+      <meta-data android:name="android.appwidget.provider" android:resource="@xml/segodnya_widget_info" />
+    </receiver>
+    <receiver android:name=".HramWidget" android:exported="false" android:label="Храм">
+      <intent-filter>
+        <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+        <action android:name="kz.molitvoslov.app.WIDGET_TICK" />
+        <action android:name="android.intent.action.TIME_SET" />
+        <action android:name="android.intent.action.TIMEZONE_CHANGED" />
+        <action android:name="android.intent.action.DATE_CHANGED" />
+      </intent-filter>
+      <meta-data android:name="android.appwidget.provider" android:resource="@xml/hram_widget_info" />
+    </receiver>
   </application>
 </manifest>

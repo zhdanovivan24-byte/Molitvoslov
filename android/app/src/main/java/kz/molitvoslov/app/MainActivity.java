@@ -92,7 +92,7 @@ public class MainActivity extends Activity {
 
   static String urlFor(Intent i) {
     String t = i == null ? null : i.getStringExtra(EXTRA_TAB);
-    return t != null && t.matches("[a-z]{2,12}") ? START + "#" + t : START;
+    return t != null && t.matches("[a-z]{2,12}(-\\d{1,3})?") ? START + "#" + t : START;
   }
 
   @Override protected void onCreate(Bundle state) {

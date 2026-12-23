@@ -1,15 +1,9 @@
 <?xml version="1.0" encoding="utf-8"?>
-<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android" android:id="@+id/l_root"
-  android:layout_width="match_parent" android:layout_height="match_parent" android:background="@drawable/bg_lampada">
-  <ImageView android:layout_width="64dp" android:layout_height="102dp" android:layout_gravity="top|end" android:layout_marginEnd="26dp"
-    android:src="@drawable/lampada_lamp" android:scaleType="fitXY" android:contentDescription="Лампада" />
-  <LinearLayout android:layout_width="match_parent" android:layout_height="match_parent" android:orientation="vertical"
-    android:paddingLeft="22dp" android:paddingTop="22dp" android:paddingBottom="22dp" android:paddingRight="22dp">
-    <TextView android:id="@+id/l_ref" android:layout_width="match_parent" android:paddingRight="90dp" android:layout_height="wrap_content"
-      android:textColor="#E6BD6A" android:textSize="14sp" android:textStyle="bold" android:maxLines="1" android:ellipsize="end" />
-    <TextView android:id="@+id/l_text" android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="1"
-      android:layout_marginTop="62dp" android:gravity="center_vertical|start" android:textColor="#F4EADB" android:fontFamily="serif"
-      android:lineSpacingExtra="2dp" android:autoSizeTextType="uniform" android:autoSizeMinTextSize="10sp"
-      android:autoSizeMaxTextSize="26sp" android:autoSizeStepGranularity="1sp" />
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android" android:id="@+id/l_root" android:layout_width="match_parent" android:layout_height="match_parent" android:background="@drawable/bg_l_vecher">
+  <ImageView android:id="@+id/l_stars" android:layout_width="match_parent" android:layout_height="match_parent" android:src="@drawable/zvezdy" android:scaleType="centerCrop" android:visibility="gone" android:importantForAccessibility="no" />
+  <ImageView android:layout_width="120dp" android:layout_height="match_parent" android:layout_gravity="end" android:src="@drawable/lampada_svet" android:scaleType="fitStart" android:contentDescription="Лампада" />
+  <LinearLayout android:layout_width="match_parent" android:layout_height="match_parent" android:orientation="vertical" android:paddingLeft="22dp" android:paddingTop="22dp" android:paddingBottom="22dp" android:paddingRight="22dp">
+    <TextView android:id="@+id/l_ref" android:layout_width="match_parent" android:paddingRight="110dp" android:layout_height="wrap_content" android:textColor="#E7C27A" android:textSize="12sp" android:textStyle="bold" android:maxLines="1" android:ellipsize="end" />
+    <TextView android:id="@+id/l_text" android:layout_width="match_parent" android:layout_height="0dp" android:textColor="#F6EAD6" android:textSize="14sp" android:fontFamily="serif" android:lineSpacingExtra="2dp" android:gravity="center_vertical|start" android:layout_weight="1" android:layout_marginTop="96dp" android:autoSizeTextType="uniform" android:autoSizeMinTextSize="10sp" android:autoSizeMaxTextSize="26sp" android:autoSizeStepGranularity="1sp" />
   </LinearLayout>
 </FrameLayout>

@@ -92,6 +92,14 @@ public class LampadaWidget extends AppWidgetProvider {
       int layout = size == 0 ? R.layout.lampada_small : size == 2 ? R.layout.lampada_large : R.layout.lampada_medium;
       RemoteViews v = new RemoteViews(ctx.getPackageName(), layout);
       v.setTextViewText(R.id.l_ref, size == 0 ? x[0] : x[0] + " · " + x[1]);
+      // Свой фон и цвет букв на утро, день, вечер и ночь; ночью звёзды
+      int k = java.util.Arrays.asList(LampadaTexts.SLOTS).indexOf(x[0]);
+      int[] bg = {R.drawable.bg_l_utro, R.drawable.bg_l_den, R.drawable.bg_l_vecher, R.drawable.bg_l_noch};
+      int[] ink = {0xFFF6EAD6, 0xFF33271C, 0xFFF6EAD6, 0xFFE8E6F0}, acc = {0xFFFFE2AA, 0xFF8A2F2B, 0xFFE7C27A, 0xFFE7C27A};
+      if (k < 0) k = 2;
+      v.setInt(R.id.l_root, "setBackgroundResource", bg[k]);
+      v.setTextColor(R.id.l_text, ink[k]); v.setTextColor(R.id.l_ref, acc[k]);
+      v.setViewVisibility(R.id.l_stars, k == 3 ? android.view.View.VISIBLE : android.view.View.GONE);
       v.setTextViewText(R.id.l_text, x[2]);
       v.setOnClickPendingIntent(R.id.l_root, BaseWidget.open(ctx, "today", 22));
       mgr.updateAppWidget(id, v);

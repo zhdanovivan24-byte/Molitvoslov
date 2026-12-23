@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android" android:id="@+id/c_root" android:layout_width="match_parent" android:layout_height="match_parent" android:background="@drawable/bg_zvezda">
+  <ImageView android:layout_width="match_parent" android:layout_height="match_parent" android:src="@drawable/zvezdy" android:scaleType="centerCrop" android:importantForAccessibility="no" />
+  <ImageView android:layout_width="120dp" android:layout_height="120dp" android:layout_gravity="top|end" android:layout_marginTop="8dp" android:layout_marginRight="8dp" android:src="@drawable/zvezda_svet" android:scaleType="fitCenter" android:contentDescription="Вифлеемская звезда" />
+  <LinearLayout android:layout_width="match_parent" android:layout_height="match_parent" android:orientation="vertical" android:padding="18dp">
+    <TextView android:id="@+id/c_label" android:layout_width="match_parent" android:layout_height="wrap_content" android:textColor="#E7C27A" android:textSize="11sp" android:textStyle="bold" android:maxLines="1" />
+    <LinearLayout android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="1" android:orientation="horizontal" android:gravity="center_vertical">
+      <TextView android:id="@+id/c_num" android:layout_width="wrap_content" android:layout_height="wrap_content" android:textColor="#FFF0D2" android:textSize="54sp" android:fontFamily="serif" android:includeFontPadding="false" android:maxLines="1" />
+      <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="vertical" android:layout_marginLeft="14dp">
+        <TextView android:id="@+id/c_word" android:layout_width="match_parent" android:layout_height="wrap_content" android:textColor="#F6EAD6" android:textSize="15sp" android:textStyle="bold" android:maxLines="1" />
+        <TextView android:id="@+id/c_name" android:layout_width="match_parent" android:layout_height="wrap_content" android:textColor="#F6EAD6" android:textSize="13sp" android:maxLines="2" android:autoSizeTextType="uniform" android:autoSizeMinTextSize="10sp" android:autoSizeMaxTextSize="15sp" android:autoSizeStepGranularity="1sp" />
+        <TextView android:id="@+id/c_date" android:layout_width="match_parent" android:layout_height="wrap_content" android:textColor="#E7C27A" android:textSize="12sp" android:maxLines="1" />
+      </LinearLayout>
+    </LinearLayout>
+    <TextView android:id="@+id/c_fast" android:layout_width="match_parent" android:layout_height="wrap_content" android:textColor="#DCD6EB" android:textSize="11sp" android:maxLines="1" android:layout_marginTop="6dp" />
+    <ProgressBar android:id="@+id/c_bar" style="@android:style/Widget.ProgressBar.Horizontal" android:layout_width="match_parent" android:layout_height="6dp" android:layout_marginTop="4dp" android:layout_marginRight="110dp" android:max="40" android:progress="26" android:progressTint="#E7C27A" android:progressBackgroundTint="#5A5488" />
+  </LinearLayout>
+</FrameLayout>
