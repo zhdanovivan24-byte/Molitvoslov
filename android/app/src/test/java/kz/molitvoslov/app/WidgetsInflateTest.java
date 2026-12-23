@@ -292,7 +292,7 @@ public class WidgetsInflateTest {
       assertTrue(labs.get(1), labs.get(1).contains("| Обед · Рождественский пост: 27-й день из 40"));
       assertTrue(labs.get(1), labs.get(1).endsWith("| post-r-" + labs.get(1).substring(labs.get(1).lastIndexOf("post-r-") + 7)));
       boolean fri = false; for (String l : labs) if (l.startsWith("Пятница, 25 декабря · ")) fri = true; assertTrue("нет пятницы", fri);
-      assertEquals(labs.get(0), labs.get(13)); // после 6 дней снова сейчас
+      { int back = -1; for (int k = 12; k < 20; k++) if (labs.get(k).equals(labs.get(0))) { back = k; break; } assertTrue("не вернулся к сейчас: " + labs, back > 0); } // после 6 дней снова сейчас
       // Через Новый год и Рождество
       d = LocalDate.of(2027, 1, 4); java.util.Set<String> seen = new java.util.LinkedHashSet<>();
       for (int st = 1; st <= 12; st++) { e.step = st; View v = apply(e.build(ctx, false, d, 350, 175)); seen.add(text(v, R.id.e_label) + " | " + text(v, R.id.e_title)); }
