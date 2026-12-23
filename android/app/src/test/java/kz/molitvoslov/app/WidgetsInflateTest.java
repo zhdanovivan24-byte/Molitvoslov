@@ -131,7 +131,7 @@ public class WidgetsInflateTest {
     Wid.HOUR = 19; v = apply(w.build(ctx, false, LocalDate.of(2026, 12, 31), 350, 175));
     assertEquals("Завтра, 1 января", text(v, R.id.t_lab));
     Wid.HOUR = 8; v = apply(w.build(ctx, false, LocalDate.of(2026, 12, 25), 350, 175));
-    assertTrue(text(v, R.id.t_saint), text(v, R.id.t_saint).contains("Спиридон"));
+    assertTrue(text(v, R.id.t_saint), text(v, R.id.t_saint).replace("\u0301", "").contains("Спиридон"));
     Wid.HOUR = null;
   }
 }
