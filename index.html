@@ -234,6 +234,9 @@ body.app nav.tabs{grid-template-columns:repeat(5,1fr)}
 .wadd{margin-top:14px;width:100%}
 .ncb{display:block;font-size:12px;font-weight:400;color:var(--mute)}.bpro{font-style:italic;color:var(--mute)}.bhd{font-weight:700;text-align:center;margin:14px 0}.ncnote{margin:0 0 12px}.gr{color:var(--gold2)}.grb{border-left:3px solid var(--line);padding-left:12px;margin:14px 0}
 .qzbar{display:flex;align-items:center;gap:12px;margin:0 0 14px}.qzbar h2{font-size:30px}
+.qzback.ret{width:auto;padding:0 14px;border-radius:22px;font-size:15px;font-weight:600;white-space:nowrap;text-decoration:none}
+.retbar{display:inline-flex;align-items:center;min-height:40px;margin:0 0 12px;padding:0 14px;border-radius:20px;border:1px solid var(--line);background:var(--card);color:inherit;font:inherit;font-size:15px;font-weight:600;cursor:pointer}
+.retbar[hidden]{display:none}
 .qzback{flex:none;width:44px;height:44px;border-radius:50%;border:1px solid var(--line);background:var(--card);display:inline-flex;align-items:center;justify-content:center;font-size:24px;line-height:1;color:var(--ink);text-decoration:none}
 .qzhd{display:flex;flex-direction:column;flex:1;text-align:center;margin-right:56px}.qzhd b{font-family:"Cormorant Garamond","PT Serif",Georgia,serif;font-size:26px;line-height:1.1}.qzhd small{color:var(--mute);font-size:14px}
 .qzbig{width:100%;justify-content:center;min-height:52px;font-size:17px;border-radius:26px}
@@ -388,6 +391,7 @@ addEventListener("DOMContentLoaded", () => {
 <svg class="rule" viewBox="0 0 400 14" preserveAspectRatio="none" aria-hidden="true"><path d="M0 7h180M220 7h180" stroke="currentColor" stroke-width="1"/><path d="M200 1l6 6-6 6-6-6z" fill="currentColor"/></svg>
 
 <main class="wrap">
+<button id="retBar" class="retbar" type="button" hidden></button>
 <section id="today">
   <div class="card upd" id="updCard" hidden>
     <button class="updx" id="updX" type="button" aria-label="Скрыть: напоминание останется в Настройках">✕</button>
@@ -1910,9 +1914,9 @@ function route(){
   const cdm = /^calendar-(\d{4})(\d{2})(\d{2})$/.exec(h), chm = /^chtenie-(\d{4})(\d{2})(\d{2})-(\d+)-(\d+)$/.exec(h), dm = cdm || chm;
   // С виджетов «Лампада» и «Храм»: стих в Библии (stih-книга-глава-стих)
   const stm = /^stih-(\d+)-(\d+)-(\d+)$/.exec(h);
-  if (stm) { const b = +stm[1], c = +stm[2], v = +stm[3]; try { history.replaceState(null, "", "#today"); } catch (e) {}
+  if (stm) { const b = +stm[1], c = +stm[2], v = +stm[3]; try { history.replaceState(null, "", "#today"); TRAIL.length = 0; } catch (e) {}
     if (META[b] && c >= 1 && c <= META[b][2]) { HL = { b, c: c-1, v1: v, v2: v, s: null }; goRead(b, c-1); return; } }
-  if (dm) { const dd = new Date(+dm[1], +dm[2] - 1, +dm[3], 12); if (!isNaN(dd)) { calPick(dd); try { history.replaceState(null, "", "#calendar"); } catch (e) {} if (chm) chOpen(dd, +chm[4], +chm[5], 0); } }
+  if (dm) { const dd = new Date(+dm[1], +dm[2] - 1, +dm[3], 12); if (!isNaN(dd)) { calPick(dd); try { history.replaceState(null, "", "#today"); history.pushState(null, "", "#calendar"); TRAIL.length = 0; TRAIL.push("today"); FROM.calendar = "today"; } catch (e) {} if (chm) chOpen(dd, +chm[4], +chm[5], 0); } }
   const t = pom ? "post" : lsm ? "steps" : icm ? "icons" : tmm ? "temy" : spm ? "sprosit" : dm ? "calendar" : T.includes(h) ? h : "today";
   for (const s of ["today","prayers","bible","plan","calendar","vera","settings","video","widgets","quiz","steps","icons","temy","sprosit","post"]) $(s).hidden = s != t;
   document.body.classList.toggle("pm", t == "post"); if (t == "post") showPost(pom[1] || "");
@@ -2103,8 +2107,40 @@ document.querySelector("nav.tabs").addEventListener("click", e => { const a = e.
 $("setBack").onclick = () => { if (prevHash != null && prevHash != "settings") history.back(); else location.hash = "#today"; };
 // «Назад» возвращает страницу, с которой пришли (список вопросов, тем, икон, уроков или главную), на то же место, а не в начало
 const SCR = {}, FROM = {}; let prevHash = null;
+// История переходов: откуда пришли. Кнопка «‹» вверху подписана тем, куда ведёт, и делает то же, что «Назад» телефона.
+const TRAIL = []; let navReset = false;
+const NAVL = { today: "К «Сегодня»", prayers: "К молитвам", bible: "К Библии", plan: "К плану чтения", calendar: "К календарю", vera: "К разделу «Вера»", settings: "К настройкам",
+  quiz: "К викторине", steps: "К урокам", icons: "К иконам", temy: "К темам", sprosit: "К вопросам", post: "К разделу «Пост»", widgets: "К виджетам" };
+function navLabel(h){ let m;
+  if ((m = /^sprosit-(\d+)$/.exec(h))) return "К вопросу " + m[1];
+  if ((m = /^steps-(\d+)$/.exec(h))) return "К уроку " + m[1];
+  if (/^temy-/.test(h)) return "К теме";
+  if (/^icons-\d+$/.test(h)) return "К иконе";
+  if (/^post-r-/.test(h)) return "К рецепту";
+  if (/^post-recepty/.test(h)) return "К рецептам";
+  if (h == "post-menu") return "К меню поста";
+  if (/^post-./.test(h)) return "К статье о посте";
+  return NAVL[h] || NAVL[h.split("-")[0]] || "Назад"; }
+function navUpdate(){
+  document.querySelectorAll(".qzback.ret").forEach(b => { b.classList.remove("ret"); b.innerHTML = b.dataset.o; if (b.dataset.al) b.setAttribute("aria-label", b.dataset.al); });
+  const bar = $("retBar"); bar.hidden = true;
+  if (!TRAIL.length || (history.state || {}).pv) return;
+  const lab = navLabel(TRAIL[TRAIL.length - 1]), sec = [...document.querySelectorAll("main.wrap > section")].find(x => !x.hidden);
+  if (!sec) return;
+  const vis = [...sec.querySelectorAll(".qzback")].filter(b => !b.closest("[hidden]"));
+  if (vis.some(b => b.textContent.trim() == "✕")) return; // идёт тест или викторина: свой выход
+  const b = vis[0];
+  if (b) { b.dataset.o = b.innerHTML; b.dataset.al = b.getAttribute("aria-label") || ""; b.classList.add("ret"); b.textContent = "‹ " + lab; b.setAttribute("aria-label", lab); }
+  else { bar.textContent = "‹ " + lab; bar.setAttribute("aria-label", lab); sec.prepend(bar); bar.hidden = false; }
+}
+document.addEventListener("click", e => { const b = e.target.closest(".qzback.ret, #retBar"); if (!b) return; e.preventDefault(); e.stopPropagation(); history.back(); }, true);
+// Вкладка меню начинает раздел с начала: прежняя цепочка «откуда пришли» сбрасывается
+document.querySelector("nav.tabs").addEventListener("click", e => { const a = e.target.closest("a[data-t]"); if (!a) return;
+  TRAIL.length = 0; navReset = (location.hash.slice(1) || "today") != a.dataset.t; navUpdate(); }, true);
 addEventListener("hashchange", e => { const o = (e.oldURL || "").split("#")[1] || "today", n = location.hash.slice(1) || "today";
-  SCR[o] = scrY(); prevHash = o; const back = FROM[o] === n; if (!back) FROM[n] = o; route();
+  SCR[o] = scrY(); prevHash = o; const back = FROM[o] === n; if (!back) FROM[n] = o;
+  if (back) { if (TRAIL.length && TRAIL[TRAIL.length - 1] == n) TRAIL.pop(); } else if (!navReset && o != n) TRAIL.push(o);
+  navReset = false; route(); navUpdate(); setTimeout(navUpdate, 0); setTimeout(navUpdate, 500);
   const y = back ? SCR[n] : null; if (y == null) { scrTo(0); return; }
   let k = 0; const t = () => { scrTo(y); if (Math.abs(scrY() - y) > 2 && ++k < 20) setTimeout(t, 50); }; t(); });
 // Стрелка «‹»: если пришли с той страницы, куда она ведёт, это шаг назад по истории, чтобы кнопка «Назад» телефона потом не возвращала в вопрос
@@ -2116,6 +2152,7 @@ document.addEventListener("click", e => { const sm = e.target.closest("#gList de
   setTimeout(() => { try { const hs = history.state || {};
     if (d.open) { pvOpen = d; if (hs.pv) history.replaceState({ pv: 1, py: hs.py, pc: hs.pc, ph: hs.ph }, ""); else { history.replaceState(Object.assign({}, hs, { py: y }), ""); history.pushState({ pv: 1, py: y, pc: hs.pc || pcat, ph: hs.ph }, "", "#prayers"); } }
     else if (hs.pv && pvOpen == d) { pvOpen = null; history.back(); } } catch (x) {} }, 0); });
+addEventListener("popstate", () => setTimeout(navUpdate, 0));
 addEventListener("popstate", e => { const hs = e.state || {}, keep = y => { let k = 0; const t = () => { scrTo(y); if (Math.abs(scrY() - y) > 2 && ++k < 20) setTimeout(t, 50); }; t(); };
   if (location.hash == "#bible" && !$("bible").hidden) { if (hs.bv == "list") { showBible("list"); keep(hs.y || 0); } else if (hs.bv == "read") { showBible(); scrTo(0); } }
   if (location.hash == "#prayers" && !$("prayers").hidden && !hs.pv && pvOpen) { const d = pvOpen; pvOpen = null; if (d.isConnected && d.open) d.open = false; keep(hs.py || 0); }
