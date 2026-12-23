@@ -77,10 +77,16 @@ small{color:var(--mute)}
     <p>Молитвослов, Библия, календарь, иконы и помянник. Работает и без интернета.</p>
     <div class="btns">
       <a class="btn" href="index.html">Открыть «Лампаду»</a>
-      <a class="btn" href="apk/molitvoslov.apk">Скачать для Android</a>
+      <a class="btn" id="apkLink" href="apk/molitvoslov.apk">Скачать для Android</a>
     </div>
     <p><small>Тексты молитв: «Азбука веры» (azbyka.ru).</small></p>
   </section>
 </main>
+<script>
+// Ссылка на файл последней версии под своим именем (из apk/version.json); без интернета остаётся общий адрес
+fetch("apk/version.json", { cache: "no-store" }).then(r => r.ok ? r.json() : null).then(j => {
+  if (j && /^apk\/lampada-1\.0\.\d{1,5}\.apk$/.test(j.apk || "")) document.getElementById("apkLink").href = j.apk;
+}).catch(() => {});
+</script>
 </body>
 </html>

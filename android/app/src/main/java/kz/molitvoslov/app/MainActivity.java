@@ -31,6 +31,10 @@ public class MainActivity extends Activity {
   /** Обновления: номер последней версии и сам APK лежат только на нашем сайте. */
   static final String UPD_JSON = "https://zhdanovivan24-byte.github.io/Molitvoslov/apk/version.json";
   static final String UPD_APK = "https://zhdanovivan24-byte.github.io/Molitvoslov/apk/molitvoslov.apk";
+  static final String UPD_BASE = "https://zhdanovivan24-byte.github.io/Molitvoslov/";
+  /** Файл последней версии под своим именем (из version.json, поле apk): его содержимое никогда не меняется,
+   *  поэтому браузер не может склеить куски двух выпусков. Пока не прочитан, качаем по старому имени. */
+  static volatile String updApk = null;
   WebView web;
 
   /** Мост для вкладки «Виджеты»: добавить виджет на главный экран, если телефон это умеет. */
@@ -69,6 +73,7 @@ public class MainActivity extends Activity {
           c.setConnectTimeout(8000); c.setReadTimeout(8000); c.setUseCaches(false); c.setInstanceFollowRedirects(false);
           if (c.getResponseCode() != 200) err = "bad";
           else { InputStream in = c.getInputStream(); byte[] b = new byte[4096]; int n = 0, r; while (n < b.length && (r = in.read(b, n, b.length - n)) > 0) n += r; body = new String(b, 0, n, "UTF-8"); }
+          if (body != null) { try { String a = new JSONObject(body).optString("apk", ""); if (a.matches("apk/lampada-1\\.0\\.\\d{1,5}\\.apk")) updApk = UPD_BASE + a; } catch (Exception e) { } }
         } catch (IOException e) { err = "net"; } catch (Exception e) { err = "bad"; } finally { if (c != null) c.disconnect(); }
         final String js = "window.lampadaUpd&&lampadaUpd(" + (body == null ? "null" : JSONObject.quote(body)) + "," + (err == null ? "null" : JSONObject.quote(err)) + ")";
         runOnUiThread(() -> { if (web != null) web.evaluateJavascript(js, null); });
@@ -76,7 +81,16 @@ public class MainActivity extends Activity {
     }
     /** «Обновить»: APK скачивается браузером телефона только с нашего адреса; установку подтверждает человек. */
     @JavascriptInterface public void openUpdate() {
-      runOnUiThread(() -> { try { startActivity(new Intent(Intent.ACTION_VIEW, Uri.parse(UPD_APK))); } catch (Exception e) { } });
+      new Thread(() -> {
+        String got = null; { HttpURLConnection c = null; try {
+          c = (HttpURLConnection) new URL(UPD_JSON + "?t=" + (System.currentTimeMillis() / 60000)).openConnection();
+          c.setConnectTimeout(5000); c.setReadTimeout(5000); c.setUseCaches(false); c.setInstanceFollowRedirects(false);
+          if (c.getResponseCode() == 200) { InputStream in = c.getInputStream(); byte[] b = new byte[4096]; int n = 0, r; while (n < b.length && (r = in.read(b, n, b.length - n)) > 0) n += r;
+            String a = new JSONObject(new String(b, 0, n, "UTF-8")).optString("apk", ""); if (a.matches("apk/lampada-1\\.0\\.\\d{1,5}\\.apk")) got = UPD_BASE + a; }
+        } catch (Exception e) { } finally { if (c != null) c.disconnect(); } }
+        final String u = got != null ? got : updApk != null ? updApk : UPD_APK;
+        runOnUiThread(() -> { try { startActivity(new Intent(Intent.ACTION_VIEW, Uri.parse(u))); } catch (Exception e) { } });
+      }).start();
     }
     /** «Поделиться»: обычное меню телефона (WhatsApp, Telegram, СМС…); во встроенном окне navigator.share не работает. */
     @JavascriptInterface public void share(final String title, final String text) {
