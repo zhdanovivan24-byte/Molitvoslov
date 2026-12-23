@@ -5,6 +5,6 @@ const PACKS_ENABLED = [
   { id: "p_psal", t: "Псалтирь", file: "pack-psalter" },
   { id: "p_pasch", t: "Часы Пасхи", file: "pack-paschal" },
   { id: "p_dop", t: "Ещё молитвы", file: "pack-dop" },        // Ефрем Сирин, Оптинские старцы, о умножении любви, благодарственная
-  { id: "p_aka", file: "pack-akathists", into: "akafisty" },   // ещё 4 акафиста в группе «Акафисты»
+  { id: "p_aka", file: "pack-akathists", into: "akafisty" },   // ещё 6 акафистов в группе «Акафисты»
   { id: "p_lives", file: "pack-lives", kind: "lives" }          // краткие жития в «Святых дня» и у икон
 ];
