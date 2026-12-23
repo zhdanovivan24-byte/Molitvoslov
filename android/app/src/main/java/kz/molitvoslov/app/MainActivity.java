@@ -58,7 +58,8 @@ public class MainActivity extends Activity {
       try { return getPackageManager().getPackageInfo(getPackageName(), 0).versionName; } catch (Exception e) { return ""; }
     }
     /** Читает version.json с сайта в фоне (не из WebView: без ограничений CORS и без кэша) и отдаёт ответ странице. */
-    @JavascriptInterface public void checkUpdate() {
+    // Проба: проверка обновлений выключена (метод не виден странице), чтобы проба не предлагала рабочую версию.
+    public void checkUpdate() {
       new Thread(() -> {
         String body = null, err = null; HttpURLConnection c = null;
         try {

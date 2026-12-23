@@ -1,7 +1,7 @@
-name: Android APK
+name: Android APK (proba)
 on:
   push:
-    branches: [main]
+    branches: [proba-lampada]
     paths: ["android/**", "index.html", "*.js", "*.json", "icons/**", "fonts/**", "data/**", ".github/workflows/android.yml"]
   workflow_dispatch:
 permissions:
@@ -24,12 +24,12 @@ jobs:
           sed -i '/serviceWorker/d' $W/index.html
       - name: Build unsigned release APK
         run: gradle -p android assembleRelease --no-daemon
-      - name: Publish unsigned APK to branch apk-unsigned
+      - name: Publish unsigned APK to branch apk-proba-unsigned
         run: |
-          mkdir out && cp android/app/build/outputs/apk/release/app-release-unsigned.apk out/molitvoslov-unsigned.apk
+          mkdir out && cp android/app/build/outputs/apk/release/app-release-unsigned.apk out/lampada-proba-unsigned.apk
           cd out
-          git init -q && git checkout -q -b apk-unsigned
+          git init -q && git checkout -q -b apk-proba-unsigned
           git config user.name "github-actions" && git config user.email "github-actions@users.noreply.github.com"
           echo "$GITHUB_SHA run $GITHUB_RUN_NUMBER" > BUILD.txt
           git add . && git commit -qm "Unsigned APK for $GITHUB_SHA (run $GITHUB_RUN_NUMBER)"
-          git push -f "https://x-access-token:${{ secrets.GITHUB_TOKEN }}@github.com/${{ github.repository }}" apk-unsigned
+          git push -f "https://x-access-token:${{ secrets.GITHUB_TOKEN }}@github.com/${{ github.repository }}" apk-proba-unsigned
