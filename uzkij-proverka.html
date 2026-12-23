@@ -1,4 +1,4 @@
 <!doctype html><html lang="ru"><meta charset="utf-8"><meta name="robots" content="noindex"><title>Проверка узких экранов</title>
 <style>body{margin:0;background:#888;display:flex;gap:8px;padding:8px}iframe{border:0;background:#fff;height:860px}</style>
 <iframe id="a" width="360"></iframe><iframe id="b" width="390"></iframe>
-<script>const h=location.hash||"#today";document.getElementById("a").src="index.html?n=1&"+location.search.slice(1)+h;document.getElementById("b").src="index.html?n=2&"+location.search.slice(1)+h;</script></html>
+<script>const P=new URLSearchParams(location.search).get("p")||"index.html",h=location.hash||"#today";document.getElementById("a").src=P+"?n=1&"+location.search.slice(1)+h;document.getElementById("b").src=P+"?n=2&"+location.search.slice(1)+h;</script></html>
