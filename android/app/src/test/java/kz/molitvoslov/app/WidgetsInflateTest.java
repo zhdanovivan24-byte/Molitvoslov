@@ -305,6 +305,9 @@ public class WidgetsInflateTest {
       // Конец данных: декабрь 2027 → январь 2028
       d = LocalDate.of(2027, 12, 29);
       for (int st = 0; st <= 14; st++) { e.step = st; apply(e.build(ctx, false, d, 350, 175)); apply(e.build(ctx, true, d, 146, 146)); }
+      // После конца меню (2028): в пост виджет говорит о посте, а не «Поста нет»
+      e.step = 0; View p = apply(e.build(ctx, false, LocalDate.of(2028, 3, 1), 350, 175)); assertEquals("Великий пост", text(p, R.id.e_label));
+      p = apply(e.build(ctx, false, LocalDate.of(2028, 4, 20), 350, 175)); assertEquals("Поста нет", text(p, R.id.e_label));
       // Без поста сегодня — вперёд всё равно можно
       d = LocalDate.of(2027, 1, 10); e.step = 1; View v = apply(e.build(ctx, false, d, 350, 175)); assertTrue(text(v, R.id.e_label).startsWith("Завтра, 11 января"));
     } finally { Wid.HOUR = null; e.step = 0; }

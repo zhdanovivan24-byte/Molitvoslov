@@ -6,7 +6,7 @@
 //    по списку offline.json; у каждого файла там отпечаток, и изменённый файл скачивается заново,
 //    а старая копия служит, пока новая не сохранена.
 // Удаляются только собственные кэши приложения (имена начинаются с «molitvoslov-»): на том же адресе GitHub Pages могут быть другие сайты.
-const CACHE = "molitvoslov-v37";
+const CACHE = "molitvoslov-v38";
 const BIBLE_CACHE = "molitvoslov-bible-2";
 const PACK_CACHE = "molitvoslov-packs-1", MEDIA_CACHE = "molitvoslov-media-1";
 const OWN = k => k.startsWith("molitvoslov-");
@@ -16,7 +16,7 @@ const PACK = /\/data\/pack-[\w-]+\.json$/;
 const MEDIA = /\/(icons\/[\w.-]+\.(jpg|png)|lessons\/[\w.-]+\.(jpg|png|svg)|fonts\/[\w./-]+\.(woff2|otf))$/;
 const SHELL = ["./", "index.html", "prayers.js", "cu.js", "meta.js", "path.js", "widgets.js", "packs.js", "manifest.json", "icon-192.png", "fonts/fonts.css"];
 // Небольшие тексты разделов сохраняются заранее, чтобы без интернета открывался любой раздел, а не только уже открытый
-const DATA = ["rules", "akathists", "lessons", "sprosit", "temy", "icons", "memo-nikolski", "saints2027", "readings2027", "kalendar-2026-12"].map(n => "data/" + n + ".json");
+const DATA = ["rules", "akathists", "lessons", "sprosit", "temy", "icons", "memo-nikolski", "saints2027", "saints2028", "readings2027", "kalendar-2026-12"].map(n => "data/" + n + ".json");
 
 self.addEventListener("install", e => {
   e.waitUntil(caches.open(CACHE).then(c => c.addAll(SHELL).then(() => Promise.all(DATA.map(u => c.add(u).catch(() => {})))))); // сбой одного текста не ломает остальные

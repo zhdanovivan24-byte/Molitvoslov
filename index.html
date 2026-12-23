@@ -921,19 +921,24 @@ function dayInfo(d){
 // Офлайн-данные: святые и чтения 2027 года, полные правила и акафисты (грузятся по требованию)
 const DATA = {};
 function loadData(n){ if (!DATA[n]) DATA[n] = Promise.resolve().then(() => fetch("data/" + n + ".json")).then(r => { if (!r.ok) throw new Error(r.status); return r.json(); }).catch(e => { delete DATA[n]; throw e; }); return DATA[n]; }
-const Y27 = d => d.getFullYear() == 2027;
-const idx27 = d => Math.round((Date.UTC(d.getFullYear(), d.getMonth(), d.getDate()) - Date.UTC(2027,0,1)) / DAY);
-let SAINTS = null, READS = null, XS = null, XR = null; // XS/XR: дни до 1 января 2027 (data/kalendar-2026-12.json), по дате нового стиля
-const sOf = d => Y27(d) ? (SAINTS && SAINTS[idx27(d)]) || null : (XS && XS[ymdStr(d)]) || null;
-const rOf = d => Y27(d) ? (READS && READS[idx27(d)]) || null : (XR && XR[ymdStr(d)]) || null;
+// Святые: data/saints2027.json, data/saints2028.json (2028 — неподвижные памяти по старому стилю из месяцеслова 2027, 29 февраля ст. ст. — прп. Кассиан).
+// Чтения: data/readings2027.json. Год без файла — справка о праздниках и постах считается сама, святые и чтения — ссылкой на «Азбуку веры».
+const SAINT_Y = [2027, 2028], READ_Y = [2027], SY = {}, RY = {};
+const Y27 = d => SAINT_Y.includes(d.getFullYear()), YR = d => READ_Y.includes(d.getFullYear());
+const idxY = d => Math.round((Date.UTC(d.getFullYear(), d.getMonth(), d.getDate()) - Date.UTC(d.getFullYear(),0,1)) / DAY);
+let XS = null, XR = null; // XS/XR: дни до 1 января 2027 (data/kalendar-2026-12.json), по дате нового стиля
+const sOf = d => Y27(d) ? (SY[d.getFullYear()] && SY[d.getFullYear()][idxY(d)]) || null : (XS && XS[ymdStr(d)]) || null;
+const rOf = d => YR(d) ? (RY[d.getFullYear()] && RY[d.getFullYear()][idxY(d)]) || null : (XR && XR[ymdStr(d)]) || null;
 const ymdStr = d => d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());
 // Выбранный в календаре день; данные святых и чтений есть на 22–31 декабря 2026 и на весь 2027 год
 let selDay = today;
-const calHas = d => Y27(d) || (d.getFullYear() == 2026 && d.getMonth() == 11 && d.getDate() >= 22);
-const CAL_RANGE = 'В приложении святые дня есть на 22–31 декабря 2026 года и на весь 2027 год.';
+const in26 = d => d.getFullYear() == 2026 && d.getMonth() == 11 && d.getDate() >= 22;
+const calHas = d => Y27(d) || in26(d), calHasR = d => YR(d) || in26(d);
+const CAL_RANGE = 'В приложении святые дня есть с 22 декабря 2026 года по 31 декабря 2028 года, чтения — по 31 декабря 2027 года.';
 function calLoad(d){
-  if (Y27(d) && !SAINTS) loadData("saints2027").then(x => { SAINTS = x; renderSaints(); renderWeek(); }).catch(() => {});
-  if (Y27(d) && !READS) loadData("readings2027").then(x => { READS = x; renderReadings(); }).catch(() => {});
+  const y = d.getFullYear();
+  if (Y27(d) && !SY[y]) loadData("saints" + y).then(x => { SY[y] = x; renderSaints(); renderWeek(); }).catch(() => {});
+  if (YR(d) && !RY[y]) loadData("readings" + y).then(x => { RY[y] = x; renderReadings(); }).catch(() => {});
   if (calHas(d) && !Y27(d) && !XS) loadData("kalendar-2026-12").then(x => { XS = x.saints || {}; XR = x.readings || {}; renderSaints(); renderReadings(); renderWeek(); }).catch(() => {});
 }
 // Сегодня: короткая карточка «Святые и чтения дня» (полностью — в календаре)
@@ -945,7 +950,7 @@ function renderSum(){
   if (x && x[1].length) h += '<p class="sums">'+x[1].slice(0, 3).map(esc).join("; ")+(x[1].length > 3 ? '; и другие' : '')+'</p>';
   if (r) { const lit = r[1].filter(sv => sv[0] == "Лит."), refs = (lit.length ? lit : r[1]).flatMap(sv => sv[1].map(q => q[6]));
     if (refs.length) h += '<p class="sumr"><b>Чтения:</b> '+esc(refs.slice(0, 4).join(", "))+'</p>'; }
-  if (!x && calHas(today) && today >= new Date(2026,11,1) && today <= new Date(2028,0,31)) h += '<p class="note" style="margin:0">Загружаю…</p>';
+  if (!x && calHas(today)) h += '<p class="note" style="margin:0">Загружаю…</p>';
   el.innerHTML = h || '<p class="note" style="margin:0">'+CAL_RANGE+'</p>';
 }
 // Сегодня: два ближайших дня; нажатие открывает день в календаре
@@ -1002,12 +1007,13 @@ function renderSaints(){
     + x[2].map(n => '<p class="sfeast">'+esc(n)+'</p>').join("")
     + (x[1].length ? '<ul class="slist">'+x[1].slice(0, top).map(n=>'<li>'+esc(n)+'</li>').join("")+'</ul>' : '')
     + (more > 0 ? '<details class="wsaints"><summary>Ещё '+more+' ▾</summary><ul>'+x[1].slice(top).map(n=>'<li>'+esc(n)+'</li>').join("")+'</ul></details>' : '')
-    + x[3].map(n => '<p class="sld">'+esc(n)+'</p>').join("");
+    + x[3].map(n => '<p class="sld">'+esc(n)+'</p>').join("")
+    + (today.getFullYear() > 2027 ? '<p class="note">На '+today.getFullYear()+' год святые перенесены по старому стилю из месяцеслова 2027 года. Переходящие памяти, кроме главных праздников, здесь не показаны; полный список — <a href="https://azbyka.ru/days/'+ymdStr(today)+'">на «Азбуке веры»</a>.</p>' : '');
 }
 const SVC = { "Лит.": "На литургии", "Утр.": "На утрене", "На веч.:": "На вечерне", "На 6-м часе:": "На шестом часе", "На 1-м часе:": "На первом часе", "На 3-м часе:": "На третьем часе", "На 9-м часе:": "На девятом часе" };
 function renderReadings(){
   const el = $("rDay"), today = selDay; renderSum();
-  if (!calHas(today)) { el.innerHTML = '<p class="note">'+CAL_RANGE.replace("святые", "чтения")+' На этот день: <a href="https://azbyka.ru/biblia/days">«Евангелие дня» на «Азбуке веры»</a>.</p>'; return; }
+  if (!calHasR(today)) { el.innerHTML = '<p class="note">Чтения на этот день в приложение пока не внесены (они есть по 31 декабря 2027 года). На этот день: <a href="https://azbyka.ru/biblia/days">«Евангелие дня» на «Азбуке веры»</a>.</p>'; return; }
   if (!rOf(today)) { el.innerHTML = '<p class="note">Загружаю…</p>'; return; }
   const [, svcs, review, lnote] = rOf(today);
   const hasLit = svcs.some(s => s[0] == "Лит.");
@@ -1031,11 +1037,13 @@ function chOpen(d, si, ri, n){
   if (r && r[1] >= 0) { HL = { b: r[1], c: r[2]-1, v1: r[3], v2: r[5], s: r[8] || null }; goRead(r[1], r[2]-1); return; }
   if (!x && n < 25) setTimeout(() => chOpen(d, si, ri, n + 1), 200);
 }
-if (today >= new Date(2026,11,1) && today <= new Date(2028,0,31)) {
-  loadData("saints2027").then(d => { SAINTS = d; renderSaints(); renderWeek(); }).catch(() => { $("sDay").innerHTML = '<p class="note">Не удалось открыть список святых. <a href="https://azbyka.ru/days/'+ymdStr(today)+'">Святые дня на «Азбуке веры»</a>.</p>'; });
-  loadData("readings2027").then(d => { READS = d; renderReadings(); }).catch(() => { $("rDay").innerHTML = '<p class="note">Не удалось открыть чтения. <a href="https://azbyka.ru/biblia/days">«Евангелие дня» на «Азбуке веры»</a>.</p>'; });
+if (calHas(today) || calHas(add(today, 7))) {
+  const ty = Y27(today) ? today.getFullYear() : 2027;
+  loadData("saints" + ty).then(d => { SY[ty] = d; renderSaints(); renderWeek(); }).catch(() => { $("sDay").innerHTML = '<p class="note">Не удалось открыть список святых. <a href="https://azbyka.ru/days/'+ymdStr(today)+'">Святые дня на «Азбуке веры»</a>.</p>'; });
+  if (calHasR(today)) loadData("readings" + (YR(today) ? today.getFullYear() : 2027)).then(d => { RY[YR(today) ? today.getFullYear() : 2027] = d; renderReadings(); }).catch(() => { $("rDay").innerHTML = '<p class="note">Не удалось открыть чтения. <a href="https://azbyka.ru/biblia/days">«Евангелие дня» на «Азбуке веры»</a>.</p>'; });
   if (today < new Date(2027,0,1)) loadData("kalendar-2026-12").then(d => { XS = d.saints || {}; XR = d.readings || {}; renderSaints(); renderReadings(); renderWeek(); }).catch(() => {});
 }
+if (add(today, 2).getFullYear() != today.getFullYear()) calLoad(add(today, 2)); // 30–31 декабря: «завтра» и «послезавтра» уже в новом году
 renderSaints(); renderReadings();
 const WS = ["Вс","Пн","Вт","Ср","Чт","Пт","Сб"];
 let weekOff = 0;

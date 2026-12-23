@@ -107,6 +107,9 @@ public class EdaWidget extends Wid {
         long n = next == null ? -1 : ChronoUnit.DAYS.between(d, next);
         post = next == null ? "" : "Ближайший постный день: " + Cal.dm(next);
         go = n > 0 ? "До поста " + n + " " + WidgetLogic.dayWord(n) : "О посте ›"; tab = "post";
+        // Меню по дням внесено по 31 декабря 2027 года; дальше пост считается по календарю, а блюда — в разделе «Пост»
+        Object[] fz = Cal.fast(d);
+        if ((Boolean) fz[0]) { label = String.valueOf(fz[1]); post = "Постные блюда — в разделе «Пост»"; go = "Рецепты ›"; tab = "post"; }
       }
       r.setTextViewText(R.id.e_label, label); r.setTextViewText(R.id.e_title, title); r.setTextViewText(R.id.e_go, go);
       { float lw = small ? w - 28 : w - 36 - 52, lq = f.best(label, lw, 19, small ? 11 : 12, 8, false, true, 0, 1); sp(r, R.id.e_label, lq > 0 ? lq : 8);
