@@ -247,12 +247,12 @@ public class WidgetsInflateTest {
     assertTrue("крупный шрифт: не помещаются " + big, big.size() <= 3);
     // Ход: ответ один раз, стрелка без повторов, итог круга, новый круг
     QuizWidget.p(ctx).edit().clear().commit();
-    View v = apply(w.build(ctx, id, 350, 280)); int first = QuizWidget.LAST.cur;
+    View v = apply(w.build(ctx, id, 350, 320)); int first = QuizWidget.LAST.cur;
     assertEquals("ВОПРОС 1 ИЗ 500", text(v, R.id.v_num));
     String ord = QuizWidget.LAST.ord; int right = ord.indexOf('0'), wrong = (right + 1) % 4;
     QuizWidget.answer(ctx, id, first, wrong); QuizWidget.answer(ctx, id, first, right);
     QuizWidget.S s = QuizWidget.load(ctx, id); assertEquals(1, s.n); assertEquals(0, s.ok);
-    v = apply(w.build(ctx, id, 350, 280));
+    v = apply(w.build(ctx, id, 350, 320));
     assertEquals("Верно 0 из 1", text(v, R.id.v_score)); assertTrue(text(v, R.id.v_fb).startsWith("✗ Неверно"));
     assertTrue(text(v, R.id.v_o0 + 0).length() > 0);
     java.util.Set<Integer> seen = new java.util.HashSet<>(); seen.add(first);
@@ -263,9 +263,9 @@ public class WidgetsInflateTest {
     }
     s = QuizWidget.load(ctx, id); assertEquals(500, s.n); assertEquals(499, s.ok);
     QuizWidget.next(ctx, id, true); assertTrue(QuizWidget.load(ctx, id).end);
-    v = apply(w.build(ctx, id, 350, 280)); assertTrue(text(v, R.id.v_num).contains("КРУГ ПРОЙДЕН"));
+    v = apply(w.build(ctx, id, 350, 320)); assertTrue(text(v, R.id.v_num).contains("КРУГ ПРОЙДЕН"));
     QuizWidget.next(ctx, id, true); s = QuizWidget.load(ctx, id); assertFalse(s.end); assertEquals(0, s.n);
-    v = apply(w.build(ctx, id, 350, 280)); assertEquals("ВОПРОС 1 ИЗ 500", text(v, R.id.v_num));
+    v = apply(w.build(ctx, id, 350, 320)); assertEquals("ВОПРОС 1 ИЗ 500", text(v, R.id.v_num));
     // Малый размер: только короткие, подпись честная
     QuizWidget.p(ctx).edit().clear().commit();
     v = apply(w.build(ctx, id, 290, 280)); int pool = 0; for (QuizWidget.Q q : qs) if (q.shortQ) pool++;
