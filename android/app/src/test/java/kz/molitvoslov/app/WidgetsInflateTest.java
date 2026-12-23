@@ -54,10 +54,13 @@ public class WidgetsInflateTest {
 
   /** «Что готовить» 23 декабря: блюдо из меню дня, нажатие ведёт на рецепт. Поста нет — факт о посте. */
   @Test public void edaShowsDishOrFact() {
-    View v = apply(new EdaWidget().build(ctx, false, LocalDate.of(2026, 12, 23), 350, 175));
-    assertTrue(text(v, R.id.e_label).contains("Без масла"));
-    View n = apply(new EdaWidget().build(ctx, false, LocalDate.of(2027, 1, 10), 350, 175));
-    assertEquals("Поста нет", text(n, R.id.e_label));
+    Wid.HOUR = 19; // в 9, 14 и 20 часов виджет показывает факт о посте, поэтому час задан явно
+    try {
+      View v = apply(new EdaWidget().build(ctx, false, LocalDate.of(2026, 12, 23), 350, 175));
+      assertTrue(text(v, R.id.e_label), text(v, R.id.e_label).contains("Без масла"));
+      View n = apply(new EdaWidget().build(ctx, false, LocalDate.of(2027, 1, 10), 350, 175));
+      assertEquals("Поста нет", text(n, R.id.e_label));
+    } finally { Wid.HOUR = null; }
   }
 
   /** «Икона дня» 25 декабря — святитель Спиридон в любую часть дня. */
