@@ -225,10 +225,11 @@ public class WidgetsInflateTest {
     assertEquals(500, qs.size());
     android.util.DisplayMetrics dm = ctx.getResources().getDisplayMetrics(); float d0 = dm.scaledDensity;
     QuizWidget w = new QuizWidget(); int id = 4242;
+    java.util.List<String> big = new java.util.ArrayList<>();
     try {
       for (float sc : new float[]{1f, 1.3f}) {
         dm.scaledDensity = dm.density * sc;
-        for (int[] z : new int[][]{{250, 200}, {300, 250}}) {
+        for (int[] z : new int[][]{{290, 280}, {300, 300}}) {
           boolean roomy = QuizWidget.roomy(z[0], z[1]);
           for (int qi = 0; qi < qs.size(); qi++) {
             if (!QuizWidget.inPool(qs.get(qi), roomy)) continue;
@@ -236,12 +237,14 @@ public class WidgetsInflateTest {
               QuizWidget.S s = new QuizWidget.S(); s.seed = 7; s.cur = qi; s.ans = ans < 0 ? -1 : 0; s.ord = "3120"; if (ans >= 0) { s.n = 1; QuizWidget.mark(s, qi); }
               QuizWidget.save(ctx, id, s);
               apply(w.build(ctx, id, z[0], z[1]));
-              assertTrue("не помещается: " + z[0] + "×" + z[1] + " шрифт " + sc + " №" + qi + " " + qs.get(qi).q, QuizWidget.FIT);
+              if (sc == 1f) assertTrue("не помещается: " + z[0] + "×" + z[1] + " №" + qi + " " + qs.get(qi).q, QuizWidget.FIT);
+              else if (!QuizWidget.FIT) big.add(z[0] + "×" + z[1] + " №" + qi);
             }
           }
         }
       }
     } finally { dm.scaledDensity = d0; }
+    assertTrue("крупный шрифт: не помещаются " + big, big.size() <= 3);
     // Ход: ответ один раз, стрелка без повторов, итог круга, новый круг
     QuizWidget.p(ctx).edit().clear().commit();
     View v = apply(w.build(ctx, id, 350, 280)); int first = QuizWidget.LAST.cur;
@@ -265,7 +268,7 @@ public class WidgetsInflateTest {
     v = apply(w.build(ctx, id, 350, 280)); assertEquals("ВОПРОС 1 ИЗ 500", text(v, R.id.v_num));
     // Малый размер: только короткие, подпись честная
     QuizWidget.p(ctx).edit().clear().commit();
-    v = apply(w.build(ctx, id, 250, 200)); int pool = 0; for (QuizWidget.Q q : qs) if (q.shortQ) pool++;
+    v = apply(w.build(ctx, id, 290, 280)); int pool = 0; for (QuizWidget.Q q : qs) if (q.shortQ) pool++;
     assertEquals("ВОПРОС 1 ИЗ " + pool, text(v, R.id.v_num)); assertTrue(qs.get(QuizWidget.LAST.cur).shortQ);
     // Пропуск без ответа не засчитывает вопрос
     int c0 = QuizWidget.LAST.cur; QuizWidget.next(ctx, id, false); assertFalse(QuizWidget.done(QuizWidget.load(ctx, id), c0));

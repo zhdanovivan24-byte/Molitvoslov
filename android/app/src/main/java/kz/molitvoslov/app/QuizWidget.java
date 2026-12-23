@@ -108,17 +108,15 @@ public class QuizWidget extends AppWidgetProvider {
   }
 
   // ---------- рисунок ----------
-  static boolean roomy(float w, float h) { return w >= 300 && h >= 250; }
+  static boolean roomy(float w, float h) { return w >= 300 && h >= 300; }
 
   RemoteViews build(Context ctx, int id, float w, float h) {
-    Fit ft = new Fit(ctx); List<Q> qs = all(ctx); boolean roomy = roomy(w, h), grid = w >= 280;
+    Fit ft = new Fit(ctx); List<Q> qs = all(ctx); boolean roomy = roomy(w, h), grid = true;
     S s = load(ctx, id);
     if (!s.end && (s.cur < 0 || s.cur >= qs.size() || (s.ans < 0 && !inPool(qs.get(s.cur), roomy)))) { go(qs, s, roomy); save(ctx, id, s); }
-    RemoteViews r = new RemoteViews(ctx.getPackageName(), grid ? R.layout.viktorina_grid : R.layout.viktorina_list);
-    r.setOnClickPendingIntent(R.id.w_next, bc(ctx, id, NEXT, 9, -1, -1, roomy));
     int pool = poolSize(qs, roomy), dn = doneIn(qs, s, roomy);
-    r.setTextViewText(R.id.v_score, s.n == 0 ? "" : "Верно " + s.ok + " из " + s.n);
     if (qs.isEmpty() || s.end) {
+      RemoteViews r = head(ctx, id, R.layout.viktorina_grid, s, roomy);
       r.setTextViewText(R.id.v_num, qs.isEmpty() ? "ВИКТОРИНА" : "ВИКТОРИНА · КРУГ ПРОЙДЕН");
       r.setTextViewText(R.id.v_q, qs.isEmpty() ? "Вопросы не загрузились." : "Все " + pool + " вопросов пройдены: верно " + s.ok + " из " + s.n + ".");
       sp(r, R.id.v_q, 17);
@@ -130,12 +128,8 @@ public class QuizWidget extends AppWidgetProvider {
       return r;
     }
     Q q = qs.get(s.cur); boolean answered = s.ans >= 0;
-    r.setViewVisibility(R.id.v_opts, View.VISIBLE);
-    r.setTextViewText(R.id.v_num, "ВОПРОС " + (answered ? dn : dn + 1) + " ИЗ " + pool);
-    r.setTextViewText(R.id.v_q, q.q);
-    r.setOnClickPendingIntent(R.id.v_q, BaseWidget.open(ctx, "quiz", 700000 + id));
-    // Подбор размеров: вопрос и варианты целиком, внизу место хотя бы на две строки пояснения
-    float W = w - 32, H = h - 10 - 10 - 18 - 6 - 8 - 6 - 30, colW = grid ? (W - 6) / 2 : W;
+    // Подбор размеров: вопрос и варианты целиком (сначала 2×2, не влезло — столбиком), внизу место на строку ответа
+    float W = w - 32, H = h - 10 - 10 - 18 - 6 - 8 - 6 - 22;
     float qsz = -1, osz = 11, oh = 0;
     String[] shown = new String[OPT.length];
     for (int k = 0; k < OPT.length; k++) {
@@ -144,20 +138,25 @@ public class QuizWidget extends AppWidgetProvider {
       shown[k] = t;
     }
     search:
-    for (float os = 14; os >= 10.5f; os -= 0.5f) {
+    for (int mode = 0; mode < 2; mode++) { grid = mode == 0; float colW = grid ? (W - 6) / 2 : W;
+    for (float os = 14; os >= 9f; os -= 0.5f) {
       float sum = 0;
       for (int k = 0; k < OPT.length; k += grid ? 2 : 1) {
-        float a = Math.max(40, ft.measure(shown[k], colW - 20, os, false, false, 1)[0] + 12);
-        if (grid) a = Math.max(a, Math.max(40, ft.measure(shown[k + 1], colW - 20, os, false, false, 1)[0] + 12));
+        float a = Math.max(36, ft.measure(shown[k], colW - 16, os, false, false, 1)[0] + 12);
+        if (grid) a = Math.max(a, Math.max(36, ft.measure(shown[k + 1], colW - 16, os, false, false, 1)[0] + 12));
         sum += a + 6;
       }
       sum -= 6;
-      for (float qz = Math.min(18, os + 4); qz >= Math.max(11, os); qz -= 0.5f) {
+      for (float qz = Math.min(18, os + 4); qz >= Math.max(10, os); qz -= 0.5f) {
         float hq = ft.measure(q.q, W, qz, true, true, 1)[0];
         if (hq + sum <= H) { qsz = qz; osz = os; oh = hq + sum; break search; }
       }
-    }
-    FIT = qsz >= 0; if (qsz < 0) { qsz = 11; osz = 10.5f; oh = H; }
+    }}
+    FIT = qsz >= 0; if (qsz < 0) { grid = false; qsz = 10; osz = 9; oh = H; }
+    RemoteViews r = head(ctx, id, grid ? R.layout.viktorina_grid : R.layout.viktorina_list, s, roomy);
+    r.setTextViewText(R.id.v_num, "ВОПРОС " + (answered ? dn : dn + 1) + " ИЗ " + pool);
+    r.setTextViewText(R.id.v_q, q.q);
+    r.setOnClickPendingIntent(R.id.v_q, BaseWidget.open(ctx, "quiz", 700000 + id));
     sp(r, R.id.v_q, qsz);
     for (int k = 0; k < OPT.length; k++) {
       int src = k < s.ord.length() ? s.ord.charAt(k) - '0' : k;
@@ -184,13 +183,19 @@ public class QuizWidget extends AppWidgetProvider {
       String full = head + q.ex + (link.isEmpty() ? "" : " " + link), shortT = head + (link.isEmpty() ? q.ex : link);
       String t = full; float fz = ft.best(full, fbW, fbH, 12, 10, false, false, 1, 9);
       if (fz < 0) { t = shortT; fz = ft.best(shortT, fbW, fbH, 12, 10, false, false, 1, 9); }
-      if (fz < 0) { t = head.trim(); fz = 11; }
+      if (fz < 0) { t = head + (link.isEmpty() ? "" : link); fz = 10; }
       r.setTextViewText(R.id.v_fb, t); sp(r, R.id.v_fb, fz);
       r.setTextColor(R.id.v_fb, ok ? 0xFF1F6B40 : 0xFF8A2F2B);
       r.setOnClickPendingIntent(R.id.v_fb, q.b >= 0 ? BaseWidget.open(ctx, "stih-" + q.b + "-" + q.c + "-" + Math.max(1, q.v), 710000 + id)
           : BaseWidget.open(ctx, "quiz", 700000 + id));
     }
     LAST = s; return r;
+  }
+  RemoteViews head(Context ctx, int id, int layout, S s, boolean roomy) {
+    RemoteViews r = new RemoteViews(ctx.getPackageName(), layout);
+    r.setOnClickPendingIntent(R.id.w_next, bc(ctx, id, NEXT, 9, -1, -1, roomy));
+    r.setTextViewText(R.id.v_score, s.n == 0 ? "" : "Верно " + s.ok + " из " + s.n);
+    return r;
   }
   static S LAST; static boolean FIT = true; // для проверок
 
