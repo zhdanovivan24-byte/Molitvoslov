@@ -53,7 +53,7 @@ public class SegodnyaWidget extends Wid {
     String sep = (String) cur[3];
     // Пост: строка под текстом; кегль по месту.
     float bw = small ? w - 28 : w - 96 - 1 - 30;
-    float fastH = Math.max(small ? 34 : 36, f.measure(fast, bw - 42, small ? 10 : 12, false, true, 0)[0]);
+    float fastH = Math.max(40, f.measure(fast, bw - 52, small ? 10 : 12, false, true, 0)[0]);
     float labH = lab == null ? 0 : (small ? 14 : 16) + 4;
     float row = small ? Math.max(45, f.measure(String.valueOf(d.getDayOfMonth()), 400, 36, true, false, 0)[0]) : 0;
     float bh = (small ? h - 24 - row - 4 - 4 - fastH : h - 28 - 16 - 4 - 4 - fastH) - labH;
@@ -62,7 +62,7 @@ public class SegodnyaWidget extends Wid {
     for (int k = parts.size(); k >= 1 && q < 0; k--) { String t = String.join(sep, parts.subList(0, k)); q = f.best(t, bw, bh, mx, k == 1 ? 9 : mn, true, false, 2, 99); if (q > 0) text = t; }
     boolean showFast = true;
     // Совсем тесно (узкий экран, длинное имя): строку поста убираем, первая часть остаётся целиком
-    if (q < 0) { showFast = false; q = f.best(text, bw, bh + fastH - (small ? 34 : 36), mx, 8.5f, true, false, 2, 99); }
+    if (q < 0) { showFast = false; q = f.best(text, bw, bh + fastH - 40, mx, 8.5f, true, false, 2, 99); }
     if (q < 0) q = 8.5f;
     r.setTextViewText(R.id.t_lab, lab == null ? "" : lab); r.setViewVisibility(R.id.t_lab, lab == null ? View.GONE : View.VISIBLE);
     r.setTextViewText(R.id.t_saint, text); sp(r, R.id.t_saint, q);

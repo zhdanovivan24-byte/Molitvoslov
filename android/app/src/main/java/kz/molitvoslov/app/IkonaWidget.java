@@ -96,7 +96,7 @@ public class IkonaWidget extends Wid {
       java.util.List<String[]> ok = new java.util.ArrayList<>(); java.util.List<Float> qs = new java.util.ArrayList<>();
       for (String[] c : Q) {
         float q = small ? f.best(c[1], bw, 46, 13, 9, true, false, 1, 3)
-                        : f.best(c[1], bw, h - 30 - 16 - 4 - (c[2].equals("t") ? Math.min(f.measure(why, bw, 11, false, false, 0)[0], 34) : whyH) - 18, h >= 250 ? 22 : 18, c[2].equals("t") ? 10 : 11, true, false, 2, 99);
+                        : f.best(c[1], bw, h - 30 - 16 - 4 - 24 - (c[2].equals("t") ? Math.min(f.measure(why, bw, 11, false, false, 0)[0], 34) : whyH) - 18, h >= 250 ? 22 : 18, c[2].equals("t") ? 10 : 11, true, false, 2, 99);
         if (q > 0 || c[2].equals("t")) { ok.add(c); qs.add(q > 0 ? q : (small ? 9f : 10f)); }
       }
       int k = Math.floorMod(hourIndex(), ok.size()); String[] c = ok.get(k);

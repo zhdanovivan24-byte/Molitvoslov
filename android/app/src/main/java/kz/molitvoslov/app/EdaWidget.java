@@ -66,20 +66,20 @@ public class EdaWidget extends Wid {
         go = n > 0 ? "До поста " + n + " " + WidgetLogic.dayWord(n) : "О посте ›"; tab = "post";
       }
       r.setTextViewText(R.id.e_label, label); r.setTextViewText(R.id.e_title, title); r.setTextViewText(R.id.e_go, go);
-      { float gw = small ? w - 28 - 44 : w - 36 - 84, gq = f.best(go, gw, small ? 22 : 20, 12, 8.5f, false, true, 0, 1); sp(r, R.id.e_go, gq > 0 ? gq : 8.5f); }
+      { float gw = small ? w - 28 - 52 : w - 36 - 84, gq = f.best(go, gw, small ? 22 : 20, 12, 8.5f, false, true, 0, 1); sp(r, R.id.e_go, gq > 0 ? gq : 8.5f); }
       if (!small) r.setTextViewText(R.id.e_post, post);
       // Место под название и приписку: приписку меряем, остальное — названию (целиком, кегль по месту)
       float bw = small ? w - 28 : w - 36 - 80, nw = small ? w - 28 : w - 36 - 84;
       if (!small) bw = Math.min(bw, w - 36 - 44); // стрелка сверху справа: название ниже неё, но подпись трапезы — короче
       float noteH = note.isEmpty() ? 0 : f.measure(note, nw, small ? 10 : 11, false, false, 0)[0] + 2;
-      float bh = small ? h - 26 - 16 - 4 - 32 - noteH : h - 30 - 16 - 16 - 4 - 20 - noteH;
+      float bh = small ? h - 26 - 16 - 4 - 40 - noteH : h - 30 - 16 - 16 - 4 - 20 - noteH;
       float q = f.best(title, bw, bh, small ? 16 : 20, 10, true, false, 2, 99);
       // Факт не помещается целиком — берём следующий, который помещается
       if (facts != null) for (int j = 1; j < facts.size() && q < 0; j++) {
         String[] e2 = facts.get((fi + j) % facts.size()); float q2 = f.best(e2[1], bw, bh, small ? 16 : 20, 10, true, false, 2, 99);
         if (q2 > 0) { title = e2[1]; q = q2; r.setTextViewText(R.id.e_title, title); if (!label.equals("Поста нет")) r.setTextViewText(R.id.e_label, e2[0]); }
       }
-      if (q < 0 && !note.isEmpty()) { note = ""; noteH = 0; bh = small ? h - 78 : h - 86; q = f.best(title, bw, bh, small ? 16 : 20, 9.5f, true, false, 2, 99); }
+      if (q < 0 && !note.isEmpty()) { note = ""; noteH = 0; bh = small ? h - 86 : h - 86; q = f.best(title, bw, bh, small ? 16 : 20, 9.5f, true, false, 2, 99); }
       sp(r, R.id.e_title, q > 0 ? q : 9.5f);
       r.setTextViewText(R.id.e_note, note); r.setViewVisibility(R.id.e_note, note.isEmpty() ? View.GONE : View.VISIBLE);
       r.setOnClickPendingIntent(R.id.e_root, open(ctx, tab, 50));

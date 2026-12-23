@@ -95,7 +95,7 @@ public class MainActivity extends Activity {
 
   static String urlFor(Intent i) {
     String t = i == null ? null : i.getStringExtra(EXTRA_TAB);
-    return t != null && t.matches("[a-z]{2,12}(-[a-z0-9]{1,40}){0,5}") ? START + "#" + t : START;
+    return t != null && t.matches("[a-z]{2,12}(-[a-z0-9]{1,40}){0,5}") ? START + "?w=1#" + t : START;
   }
 
   @Override protected void onCreate(Bundle state) {
@@ -125,7 +125,14 @@ public class MainActivity extends Activity {
 
   @Override protected void onNewIntent(Intent i) {
     super.onNewIntent(i);
-    if (i.getStringExtra(EXTRA_TAB) != null) web.loadUrl(urlFor(i));
+    String t = i.getStringExtra(EXTRA_TAB);
+    if (t == null) return;
+    String u = web.getUrl();
+    // Приложение уже открыто: без перезагрузки, но прежняя история сбрасывается и «Назад» ведёт на «Сегодня»
+    if (u != null && u.startsWith(START) && t.matches("[a-z]{2,12}(-[a-z0-9]{1,40}){0,5}")) {
+      web.clearHistory();
+      web.evaluateJavascript("window.fromWidget ? fromWidget('" + t + "') : (location.hash = '#" + t + "')", null);
+    } else web.loadUrl(urlFor(i));
   }
 
   @Override protected void onSaveInstanceState(Bundle out) { super.onSaveInstanceState(out); web.saveState(out); }

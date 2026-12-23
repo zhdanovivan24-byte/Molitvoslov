@@ -30,7 +30,7 @@ abstract class Wid extends AppWidgetProvider {
 
   void render(Context ctx, AppWidgetManager mgr, int id) {
     Bundle o = mgr.getAppWidgetOptions(id);
-    int w = o.getInt(AppWidgetManager.OPTION_APPWIDGET_MIN_WIDTH, 250), h = o.getInt(AppWidgetManager.OPTION_APPWIDGET_MAX_HEIGHT, 110);
+    int w = o.getInt(AppWidgetManager.OPTION_APPWIDGET_MIN_WIDTH, 250), h = safeH(o);
     try {
       LocalDate d = LocalDate.now(ZoneId.systemDefault());
       step = hasNext() ? Step.get(ctx, id, bucket(d)) : 0;
@@ -38,6 +38,12 @@ abstract class Wid extends AppWidgetProvider {
       if (hasNext()) r.setOnClickPendingIntent(R.id.w_next, next(ctx, id));
       mgr.updateAppWidget(id, r);
     } catch (Exception e) { }
+  }
+  /** Высота поля: меньшая из двух, что сообщает лаунчер (в портрете и альбоме), минус 6dp запаса.
+   *  Некоторые лаунчеры сообщают высоту больше настоящей, и тогда текст уходил за край. */
+  static int safeH(Bundle o) {
+    int a = o.getInt(AppWidgetManager.OPTION_APPWIDGET_MIN_HEIGHT, 0), b = o.getInt(AppWidgetManager.OPTION_APPWIDGET_MAX_HEIGHT, 110);
+    int h = a > 0 ? Math.min(a, b) : b; return Math.max(60, h - 6);
   }
   /** Нажатие на «›»: своё для каждого виджета на экране. */
   PendingIntent next(Context ctx, int id) {

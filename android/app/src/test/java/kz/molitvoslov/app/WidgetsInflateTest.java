@@ -23,7 +23,7 @@ public class WidgetsInflateTest {
   final Context ctx = ApplicationProvider.getApplicationContext();
   static final LocalDate[] DAYS = {LocalDate.of(2026, 12, 23), LocalDate.of(2026, 12, 25), LocalDate.of(2027, 1, 6), LocalDate.of(2027, 1, 7),
       LocalDate.of(2027, 1, 10), LocalDate.of(2027, 3, 15), LocalDate.of(2027, 5, 2), LocalDate.of(2027, 8, 28)};
-  static final int[][] SIZES = {{146, 146}, {170, 170}, {300, 146}, {350, 175}, {350, 350}};
+  static final int[][] SIZES = {{134, 134}, {146, 146}, {170, 170}, {244, 134}, {300, 146}, {350, 175}, {350, 240}, {350, 350}};
 
   View apply(RemoteViews r) {
     View v = r.apply(ctx, new FrameLayout(ctx));
@@ -139,6 +139,8 @@ public class WidgetsInflateTest {
     assertNotEquals(a, text(apply(hw.build(ctx, false, d, 350, 175)), R.id.h_text));
     IkonaWidget iw = new IkonaWidget(); View v0 = apply(iw.build(ctx, false, d, 350, 175)); iw.step = 1; View v1 = apply(iw.build(ctx, false, d, 350, 175));
     assertNotEquals(text(v0, R.id.i_why) + text(v0, R.id.i_title), text(v1, R.id.i_why) + text(v1, R.id.i_title));
+    ZvezdaWidget zw = new ZvezdaWidget(); String z0 = text(apply(zw.build(ctx, false, d, 300, 146)), R.id.c_fast);
+    for (int st = 1; st <= 4; st++) { zw.step = st; String z1 = text(apply(zw.build(ctx, false, d, 300, 146)), R.id.c_fast); assertNotEquals("До праздника, стрелка " + st, z0, z1); z0 = z1; }
     EdaWidget ew = new EdaWidget(); String e0 = text(apply(ew.build(ctx, false, d, 350, 175)), R.id.e_label); ew.step = 1;
     assertNotEquals(e0, text(apply(ew.build(ctx, false, d, 350, 175)), R.id.e_label));
     SegodnyaWidget sw = new SegodnyaWidget(); String s0 = SegodnyaWidget.LAST_TAB; apply(sw.build(ctx, false, d, 350, 175)); s0 = SegodnyaWidget.LAST_TAB; sw.step = 1; apply(sw.build(ctx, false, d, 350, 175));
@@ -150,7 +152,7 @@ public class WidgetsInflateTest {
     Step.inc(ctx, 7, 100); Step.inc(ctx, 7, 100);
     assertEquals(2, Step.get(ctx, 7, 100)); assertEquals(0, Step.get(ctx, 8, 100)); assertEquals(0, Step.get(ctx, 7, 101));
     // Стрелка есть во всех шести и подписана для чтения с экрана
-    for (int id : new int[]{R.layout.hram_small, R.layout.hram_wide, R.layout.ikona_small, R.layout.ikona_wide, R.layout.zvezda_small, R.layout.zvezda_wide,
+    for (int id : new int[]{R.layout.hram_small, R.layout.hram_wide, R.layout.hram_tall, R.layout.ikona_small, R.layout.ikona_wide, R.layout.zvezda_small, R.layout.zvezda_wide,
         R.layout.eda_small, R.layout.eda_wide, R.layout.segodnya_small, R.layout.segodnya_wide, R.layout.lampada_small, R.layout.lampada_medium, R.layout.lampada_large}) {
       View n = apply(new RemoteViews(ctx.getPackageName(), id)).findViewById(R.id.w_next);
       assertNotNull(n); assertEquals("Следующее", String.valueOf(n.getContentDescription()));

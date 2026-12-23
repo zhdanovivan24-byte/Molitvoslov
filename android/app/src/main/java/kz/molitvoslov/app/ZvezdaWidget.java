@@ -56,30 +56,33 @@ public class ZvezdaWidget extends Wid {
       // Малый: дата праздника; «›» показывает день поста (если пост идёт)
       String[] Q = f == null ? new String[]{Cal.dm(at)} : new String[]{Cal.dm(at), f[0] + ": " + f[1] + "-й день из " + f[2]};
       String t = Q[Math.floorMod(step, Q.length)];
-      float q = ft.best(t, w - 28 - 36, 30, 11, 8.5f, false, true, 0, 2);
+      float q = ft.best(t, w - 28 - 52, 38, 11, 8.5f, false, true, 0, 2);
       r.setTextViewText(R.id.c_date, t); sp(r, R.id.c_date, q > 0 ? q : 8.5f);
     } else {
-      // Нижняя строка каждый час по очереди: день поста (с полоской), факты о празднике, стихи. Только то, что целиком помещается в 2 строки.
-      float bw = w - 32 - 42;
+      // Широкий: счёт одним блоком сверху, главное — факт, стих или день поста крупно (каждый час и по стрелке «›»)
+      float nw = n == 0 ? 0 : ft.width(String.valueOf(n), 36, true, false);
+      float hb = w - 32 - nw - 10 - 64;
+      float nq = ft.best(nm, hb, 38, 14, 10, false, false, 0, 2); if (nq < 0) nq = 10;
+      sp(r, R.id.c_name, nq);
+      float head = Math.max(n == 0 ? 0 : ft.line(36, true, false), 16 + ft.measure(nm, hb, nq, false, false, 0)[0] + 16) + 2;
+      float bw = w - 32 - 50, room = h - 12 - 12 - 16 - head - 6;
       java.util.List<Object[]> Q = new java.util.ArrayList<>();
-      if (f != null) Q.add(new Object[]{f[0] + ": " + f[1] + "-й день из " + f[2], 11f, true});
-      for (String t : about(ctx, name)) { float q = ft.best(t, bw, 34, 12, 9.5f, false, false, 0, 2); if (q > 0) Q.add(new Object[]{t, q, false}); }
-      if (Q.isEmpty()) { r.setViewVisibility(R.id.c_fast, View.GONE); r.setViewVisibility(R.id.c_bar, View.GONE); }
+      if (f != null) { String t = f[0] + ": " + f[1] + "-й день из " + f[2]; float q = ft.best(t, bw, room - 10, 16, 10, true, false, 2, 3); if (q > 0) Q.add(new Object[]{t, q, true}); }
+      for (String t : about(ctx, name)) { float q = ft.best(t, bw, room, 17, 11, true, false, 2, 99); if (q > 0) Q.add(new Object[]{t, q, false}); }
+      if (Q.isEmpty()) { r.setViewVisibility(R.id.c_fast, View.INVISIBLE); r.setViewVisibility(R.id.c_bar, View.GONE); }
       else {
-        Object[] c0 = Q.get(Math.floorMod(hourIndex() + step, Q.size())); String t = (String) c0[0]; float q = (Float) c0[1];
-        r.setViewVisibility(R.id.c_fast, View.VISIBLE); r.setTextViewText(R.id.c_fast, t); sp(r, R.id.c_fast, q);
-        if ((Boolean) c0[2]) {
-          long k = (Long) f[1], all = (Long) f[2];
-          r.setViewVisibility(R.id.c_bar, View.VISIBLE); r.setInt(R.id.c_fast, "setMaxLines", 1); r.setProgressBar(R.id.c_bar, (int) all, (int) k, false); bottom = 28;
-        } else {
-          r.setViewVisibility(R.id.c_bar, View.GONE); r.setInt(R.id.c_fast, "setMaxLines", 2); bottom = ft.measure(t, bw, q, false, false, 0)[0] + 4;
-        }
+        Object[] c0 = Q.get(Math.floorMod(hourIndex() + step, Q.size())); String t = (String) c0[0];
+        r.setViewVisibility(R.id.c_fast, View.VISIBLE); r.setTextViewText(R.id.c_fast, t); sp(r, R.id.c_fast, (Float) c0[1]);
+        if ((Boolean) c0[2]) { long k = (Long) f[1], all = (Long) f[2]; r.setViewVisibility(R.id.c_bar, View.VISIBLE); r.setProgressBar(R.id.c_bar, (int) all, (int) k, false); }
+        else r.setViewVisibility(R.id.c_bar, View.GONE);
       }
+      r.setOnClickPendingIntent(R.id.c_root, open(ctx, "calendar", 34));
+      return r;
     }
     // Название праздника целиком: кегль по оставшемуся месту
     float bw, bh;
-    if (small) { float row = n == 0 ? 22 : ft.measure(String.valueOf(n), 400, 40, true, false, 0)[0]; bw = w - 28; bh = h - 28 - 16 - row - 2 - 30; }
-    else { float nw = n == 0 ? 0 : ft.width(String.valueOf(n), 52, true, false); bw = w - 32 - nw - 12 - 46; bh = h - 30 - 16 - 4 - bottom - 18 - 16; }
+    if (small) { float row = n == 0 ? 22 : ft.measure(String.valueOf(n), 400, 40, true, false, 0)[0]; bw = w - 28; bh = h - 28 - 16 - row - 2 - 38 - 8; }
+    else { float nw = n == 0 ? 0 : ft.width(String.valueOf(n), 52, true, false); bw = w - 32 - nw - 12 - 46; bh = h - 16 - 14 - 16 - 4 - bottom - 40; }
     float q = ft.best(nm, bw, bh, small ? 14 : 17, 9.5f, false, false, 0, small ? 3 : 2);
     sp(r, R.id.c_name, q > 0 ? q : 9.5f);
     r.setOnClickPendingIntent(R.id.c_root, open(ctx, "calendar", 34));

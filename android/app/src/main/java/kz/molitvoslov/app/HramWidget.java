@@ -52,9 +52,10 @@ public class HramWidget extends Wid {
     {R.drawable.hram_zima_d, R.drawable.hram_zima_v}, {R.drawable.hram_vesna_d, R.drawable.hram_vesna_v},
     {R.drawable.hram_leto_d, R.drawable.hram_leto_v}, {R.drawable.hram_osen_d, R.drawable.hram_osen_v}};
   /** Земля под храмом, как в рисунке: днём и вечером. */
-  static final int[][] GROUND = {{0xFFECF0FA, 0xFFECF0FA}, {0xFF84B25C, 0xFF486232}, {0xFF969648, 0xFF525227}, {0xFFB0703A, 0xFF603D1F}};
-  /** Текст и подписи: утром и днём тёмные, вечером светлые (контраст не ниже 4,5 на всём небе). */
-  static final int[] INK = {0xFF2A2118, 0xFF2A2118, 0xFFF6EAD6}, ACC = {0xFF7A2622, 0xFF7A2622, 0xFFE7C27A};
+  static final int[][] GROUND = {{R.drawable.bg_g_zima_d, R.drawable.bg_g_zima_v}, {R.drawable.bg_g_vesna_d, R.drawable.bg_g_vesna_v},
+    {R.drawable.bg_g_leto_d, R.drawable.bg_g_leto_v}, {R.drawable.bg_g_osen_d, R.drawable.bg_g_osen_v}};
+  /** Текст и подписи: утром и днём тёмные (подписи тёмно-синие, контраст не ниже 7 на всём небе), вечером светлые. */
+  static final int[] INK = {0xFF2A2118, 0xFF2A2118, 0xFFF6EAD6}, ACC = {0xFF1C2A4A, 0xFF1C2A4A, 0xFFE7C27A};
 
   /** Номер стиха среди подходящих: каждый час следующий (16 смен в день), стрелка добавляет шаги. */
   static int verseIndex(LocalDate d, int hi, int step, int n) { return (int) Math.floorMod(d.toEpochDay() * 16 + hi + step, (long) n); }
@@ -65,17 +66,19 @@ public class HramWidget extends Wid {
   @Override RemoteViews build(Context ctx, boolean small, LocalDate d, int w, int h) {
     int s = season(d), slot = WidgetLogic.slot(hour()); boolean eve = slot == 2; Fit f = new Fit(ctx);
     // Стих целиком: берём из тех, что помещаются в поле (малый — над храмом, широкий — слева от храма)
-    float bw = small ? w - 28 : w * 0.56f - 24, bh = small ? h - 12 - 58 - 16 - 6 : h - 32 - 16 - 4 - 16;
-    float mx = small ? 15 : h >= 250 ? 22 : 18, mn = small ? 10.5f : 12;
+    // Высокий (от 200dp): стих на всю ширину сверху, храм справа внизу; низкий широкий: стих слева, храм справа
+    boolean tall = !small && h >= 200;
+    float bw = small ? w - 28 : tall ? w - 36 : w * 0.56f - 24, bh = small ? h - 12 - 58 - 16 - 6 : tall ? h - 14 - 16 - 16 - 79 - 4 : h - 32 - 16 - 4 - 16;
+    float mx = small ? 15 : tall ? 24 : 18, mn = small ? 10.5f : 12;
     java.util.List<String[]> ok = new java.util.ArrayList<>(); java.util.List<Float> sz = new java.util.ArrayList<>();
     for (String[] x : WText.hram(ctx)) { float q = f.best(x[1], bw, bh, mx, mn, true, false, 2, 99); if (q > 0) { ok.add(x); sz.add(q); } }
     if (ok.isEmpty()) { ok.add(new String[]{VERSES[1][0], VERSES[1][1], "-1", "1", "1"}); sz.add(10f); }
     int vi = verseIndex(d, hourIndex(), step, ok.size()); String[] v = ok.get(vi);
-    RemoteViews r = new RemoteViews(ctx.getPackageName(), small ? R.layout.hram_small : R.layout.hram_wide);
+    RemoteViews r = new RemoteViews(ctx.getPackageName(), small ? R.layout.hram_small : tall ? R.layout.hram_tall : R.layout.hram_wide);
     r.setInt(R.id.h_root, "setBackgroundResource", BG[s][slot]);
     r.setImageViewResource(R.id.h_church, star(d) ? (eve ? R.drawable.hram_zima_v_z : R.drawable.hram_zima_d_z) : ART[s][eve ? 1 : 0]);
     r.setImageViewResource(R.id.w_next, eve ? R.drawable.next_l : R.drawable.next_d);
-    r.setInt(R.id.h_ground, "setBackgroundColor", GROUND[s][eve ? 1 : 0]);
+    r.setInt(R.id.h_ground, "setBackgroundResource", GROUND[s][eve ? 1 : 0]);
     r.setViewVisibility(R.id.h_stars, eve ? View.VISIBLE : View.GONE);
     r.setTextViewText(R.id.h_label, small ? v[0] : "Храм · " + NAME[s].toLowerCase() + ", " + PART[slot]);
     r.setTextViewText(R.id.h_text, v[1]); r.setTextViewText(R.id.h_ref, v[0]); sp(r, R.id.h_text, sz.get(vi));

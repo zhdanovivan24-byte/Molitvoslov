@@ -95,7 +95,7 @@ public class LampadaWidget extends AppWidgetProvider {
   static void render(Context ctx, AppWidgetManager mgr, int id) {
     try {
       android.os.Bundle o = mgr.getAppWidgetOptions(id);
-      int w = o.getInt(AppWidgetManager.OPTION_APPWIDGET_MIN_WIDTH, 250), hh = o.getInt(AppWidgetManager.OPTION_APPWIDGET_MAX_HEIGHT, 110);
+      int w = o.getInt(AppWidgetManager.OPTION_APPWIDGET_MIN_WIDTH, 250), hh = Wid.safeH(o);
       ZonedDateTime now = ZonedDateTime.now(ZoneId.systemDefault());
       RemoteViews v = build(ctx, sizeOf(mgr, id), w, hh, now, Step.get(ctx, id, bucket(now)));
       Intent i = new Intent(ctx, LampadaWidget.class).setAction(NEXT).putExtra(AppWidgetManager.EXTRA_APPWIDGET_ID, id).setData(android.net.Uri.parse("lampada://next/LampadaWidget/" + id));
