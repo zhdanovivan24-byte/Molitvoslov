@@ -1768,7 +1768,7 @@ const pstDay = d => PST && PST.days[ymdStr(d)];
 const pstMera = { bezmasla: "Без масла", maslo: "С маслом", ryba: "Рыба" };
 const pstOk = (mera, r) => mera == "ryba" ? true : mera == "maslo" ? r.mera != "ryba" : r.mera == "bezmasla" || r.suho; // что можно в такой день
 const pstR = id => PST.rec[id];
-const pstLink = id => { const r = pstR(id); return r ? '<a href="#post-r-'+esc(id)+'">'+esc(r.t)+'</a>' : ""; };
+const pstLink = id => { const r = pstR(id); return r ? '<a href="#post-'+esc(id)+'">'+esc(r.t)+'</a>' : ""; };
 // Тексты статей: оставляем только простые теги и ссылки внутри приложения или на https
 function pstHtml(h){
   const t = document.createElement("template"); t.innerHTML = h;
@@ -1790,7 +1790,7 @@ function pstCardHtml(x, d){
   const dish = x.dish && pstR(x.dish.id);
   return '<p class="lbl">Пост сегодня</p><p class="pday">'+esc(nm)+'</p>' + (x.day ? '<p class="pstd" style="margin-top:2px">'+esc(x.day)+'</p>' : '')
     + '<p class="pstm"><b>'+esc(x.m)+'.</b> '+esc(x.mt)+'</p>' + (x.zam ? '<p class="pstz">'+esc(x.zam)+'</p>' : '') + (x.diff ? '<p class="pstd">'+esc(x.diff)+'</p>' : '')
-    + (dish ? '<a class="pstdish" href="#post-r-'+esc(dish.id)+'"><span><small>Блюдо дня</small><b>'+esc(x.dish.t)+'</b></span><span class="lsgo" aria-hidden="true">›</span></a>' : '')
+    + (dish ? '<a class="pstdish" href="#post-'+esc(dish.id)+'"><span><small>Блюдо дня</small><b>'+esc(x.dish.t)+'</b></span><span class="lsgo" aria-hidden="true">›</span></a>' : '')
     + '<p class="more"><a href="#post-menu">Меню на каждый день и рецепты ›</a></p>';
 }
 function renderPostCard(){
