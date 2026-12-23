@@ -278,4 +278,35 @@ public class WidgetsInflateTest {
     // Два виджета не мешают друг другу
     QuizWidget.answer(ctx, id + 1, cur, 0); assertEquals(0, QuizWidget.load(ctx, id).n);
   }
+
+  /** «Что готовить»: стрелка ведёт вперёд по дням — оставшиеся сегодня трапезы, затем обед и ужин на 6 дней, затем снова сейчас;
+   *  мера и день поста того самого дня; переходы через полночь, Новый год, 6 и 7 января и конец данных. */
+  @Test public void edaAhead() {
+    EdaWidget e = new EdaWidget(); Wid.HOUR = 19;
+    try {
+      LocalDate d = LocalDate.of(2026, 12, 23);
+      java.util.List<String> labs = new java.util.ArrayList<>();
+      for (int st = 0; st < 20; st++) { e.step = st; for (int[] z : new int[][]{{146, 146}, {350, 175}}) {
+        View v = apply(e.build(ctx, z[0] < 200, d, z[0], z[1])); if (z[0] > 200) labs.add(text(v, R.id.e_label) + " | " + text(v, R.id.e_post) + " | " + text(v, R.id.e_title) + " | " + EdaWidget.LAST_TAB); } }
+      assertTrue(labs.get(1), labs.get(1).startsWith("Завтра, 24 декабря · "));
+      assertTrue(labs.get(1), labs.get(1).contains("| Обед · Рождественский пост: 27-й день из 40"));
+      assertTrue(labs.get(1), labs.get(1).endsWith("| post-r-" + labs.get(1).substring(labs.get(1).lastIndexOf("post-r-") + 7)));
+      boolean fri = false; for (String l : labs) if (l.startsWith("Пятница, 25 декабря · ")) fri = true; assertTrue("нет пятницы", fri);
+      assertEquals(labs.get(0), labs.get(13)); // после 6 дней снова сейчас
+      // Через Новый год и Рождество
+      d = LocalDate.of(2027, 1, 4); java.util.Set<String> seen = new java.util.LinkedHashSet<>();
+      for (int st = 1; st <= 12; st++) { e.step = st; View v = apply(e.build(ctx, false, d, 350, 175)); seen.add(text(v, R.id.e_label) + " | " + text(v, R.id.e_title)); }
+      String all = String.join("\n", seen);
+      assertTrue(all, all.contains("Среда, 6 января · "));
+      assertTrue(all, all.contains("Четверг, 7 января · Поста нет | Святки, поста нет"));
+      d = LocalDate.of(2026, 12, 30); seen.clear();
+      for (int st = 1; st <= 14; st++) { e.step = st; View v = apply(e.build(ctx, true, d, 146, 146)); seen.add(text(v, R.id.e_label)); }
+      assertTrue(seen.toString(), seen.toString().contains("Пт, 1 янв"));
+      // Конец данных: декабрь 2027 → январь 2028
+      d = LocalDate.of(2027, 12, 29);
+      for (int st = 0; st <= 14; st++) { e.step = st; apply(e.build(ctx, false, d, 350, 175)); apply(e.build(ctx, true, d, 146, 146)); }
+      // Без поста сегодня — вперёд всё равно можно
+      d = LocalDate.of(2027, 1, 10); e.step = 1; View v = apply(e.build(ctx, false, d, 350, 175)); assertTrue(text(v, R.id.e_label).startsWith("Завтра, 11 января"));
+    } finally { Wid.HOUR = null; e.step = 0; }
+  }
 }

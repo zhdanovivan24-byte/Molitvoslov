@@ -24,6 +24,27 @@ public class EdaWidget extends Wid {
     }
     return out;
   }
+  static final String[] WDN = {"Понедельник", "Вторник", "Среда", "Четверг", "Пятница", "Суббота", "Воскресенье"};
+  static final String[] WDS = {"Пн", "Вт", "Ср", "Чт", "Пт", "Сб", "Вс"};
+  static String dayName(LocalDate today, LocalDate t, boolean small) {
+    long k = ChronoUnit.DAYS.between(today, t); String dm = Cal.dm(t);
+    if (small) dm = t.getDayOfMonth() + " " + dm.substring(dm.indexOf(' ') + 1, Math.min(dm.length(), dm.indexOf(' ') + 4));
+    return (k == 0 ? "Сегодня" : k == 1 ? "Завтра" : small ? WDS[t.getDayOfWeek().getValue() - 1] : WDN[t.getDayOfWeek().getValue() - 1]) + ", " + dm;
+  }
+  /** Стрелка «›» листает вперёд: оставшиеся сегодня трапезы, затем обед и ужин на 6 дней вперёд, затем снова сейчас.
+   *  День без поста — одна строка «Поста нет». Нет данных о дне — день пропускается. {день от сегодня, трапеза или −1}. */
+  static java.util.List<int[]> ahead(JSONObject days, LocalDate d, int slot) {
+    java.util.List<int[]> q = new java.util.ArrayList<>();
+    JSONObject x0 = days.optJSONObject(d.toString());
+    if (x0 != null) for (int m = slot + 1; m < 3; m++) q.add(new int[]{0, m});
+    for (int k = 1; k <= 6; k++) {
+      JSONObject x = days.optJSONObject(d.plusDays(k).toString());
+      if (x != null) { q.add(new int[]{k, 1}); q.add(new int[]{k, 2}); }
+      else q.add(new int[]{k, -1});
+    }
+    return q;
+  }
+  static String LAST_TAB; // для проверок
   @Override RemoteViews build(Context ctx, boolean small, LocalDate d, int w, int h) {
     RemoteViews r = new RemoteViews(ctx.getPackageName(), small ? R.layout.eda_small : R.layout.eda_wide);
     Fit f = new Fit(ctx);
@@ -32,7 +53,29 @@ public class EdaWidget extends Wid {
       JSONObject x = days.optJSONObject(d.toString());
       int slot = WidgetLogic.slot(hour()), hr = Math.max(7, Math.min(22, hour()));
       String label, title, note = "", post = "", go, tab; java.util.List<String[]> facts = null; int fi = 0;
-      if (x != null) {
+      java.util.List<int[]> aq = ahead(days, d, slot); int pos = aq.isEmpty() ? 0 : Math.floorMod(step, aq.size() + 1);
+      if (pos > 0) {
+        // Будущая трапеза: день и мера того самого дня; нажатие открывает рецепт показанного блюда
+        int[] a = aq.get(pos - 1); LocalDate td = d.plusDays(a[0]); JSONObject tx = days.optJSONObject(td.toString());
+        String dn = dayName(d, td, small);
+        if (tx == null) {
+          Object[] fz = Cal.fast(td); boolean isF = (Boolean) fz[0]; String ft = String.valueOf(fz[1]);
+          if (isF) { label = dn; title = ft; post = "Постные блюда — в разделе «Пост»"; go = "О посте ›"; }
+          else { label = small ? dn : dn + " · Поста нет"; title = ft.equals("Поста нет") ? "Поста нет, можно есть всё" : ft; post = "Можно есть всё"; go = "О посте ›"; }
+          tab = "post";
+        } else {
+          JSONObject rec = Post.read(ctx, "post-recepty"), menu = tx.optJSONObject("menu"), dish = tx.optJSONObject("dish");
+          String id = menu == null ? "" : Post.str(menu, KEY[a[1]]); JSONObject rr = Post.recipe(rec, id); boolean own = rr != null;
+          if (!own) rr = Post.recipe(rec, dish == null ? "" : Post.str(dish, "id"));
+          String dname = rr == null ? Post.str(dish, "t") : small ? rr.optString("short", rr.getString("t")) : rr.getString("t");
+          String meal = own ? MEAL[a[1]] : "Блюдо дня";
+          tab = rr == null ? "post-menu" : "post-" + rr.getString("id");
+          label = small ? dn + " · " + meal : dn + " · " + Post.str(tx, "m");
+          post = meal + " · " + Post.str(tx, "name") + (tx.isNull("n") || tx.isNull("of") ? "" : ": " + tx.getInt("n") + "-й день из " + tx.getInt("of"));
+          title = dname; go = "Рецепт ›";
+          if (small) note = Post.str(tx, "m"); else if (!tx.isNull("zam")) note = Post.str(tx, "zam"); else if (!own) note = Post.str(tx, "mt");
+        }
+      } else if (x != null) {
         JSONObject rec = Post.read(ctx, "post-recepty"), menu = x.optJSONObject("menu");
         JSONObject dish = x.optJSONObject("dish");
         // Трапеза по части дня; «›» листает блюда дня (завтрак, обед, ужин). Нет своей трапезы — блюдо дня и мера подробно.
@@ -66,6 +109,8 @@ public class EdaWidget extends Wid {
         go = n > 0 ? "До поста " + n + " " + WidgetLogic.dayWord(n) : "О посте ›"; tab = "post";
       }
       r.setTextViewText(R.id.e_label, label); r.setTextViewText(R.id.e_title, title); r.setTextViewText(R.id.e_go, go);
+      { float lw = small ? w - 28 : w - 36 - 52, lq = f.best(label, lw, 19, small ? 11 : 12, 8, false, true, 0, 1); sp(r, R.id.e_label, lq > 0 ? lq : 8);
+        if (!small) { float pq = f.best(post, w - 36, 19, 11, 8, false, false, 0, 1); sp(r, R.id.e_post, pq > 0 ? pq : 8); } }
       { float gw = small ? w - 28 - 52 : w - 36 - 84, gq = f.best(go, gw, small ? 22 : 20, 12, 8.5f, false, true, 0, 1); sp(r, R.id.e_go, gq > 0 ? gq : 8.5f); }
       if (!small) r.setTextViewText(R.id.e_post, post);
       // Место под название и приписку: приписку меряем, остальное — названию (целиком, кегль по месту)
@@ -82,7 +127,7 @@ public class EdaWidget extends Wid {
       if (q < 0 && !note.isEmpty()) { note = ""; noteH = 0; bh = small ? h - 86 : h - 86; q = f.best(title, bw, bh, small ? 16 : 20, 9.5f, true, false, 2, 99); }
       sp(r, R.id.e_title, q > 0 ? q : 9.5f);
       r.setTextViewText(R.id.e_note, note); r.setViewVisibility(R.id.e_note, note.isEmpty() ? View.GONE : View.VISIBLE);
-      r.setOnClickPendingIntent(R.id.e_root, open(ctx, tab, 50));
+      r.setOnClickPendingIntent(R.id.e_root, open(ctx, tab, 50)); LAST_TAB = tab;
     } catch (Exception e) {
       r.setTextViewText(R.id.e_label, "Пост"); r.setTextViewText(R.id.e_title, "Откройте раздел «Пост»"); r.setTextViewText(R.id.e_go, "");
       r.setOnClickPendingIntent(R.id.e_root, open(ctx, "post", 50));
