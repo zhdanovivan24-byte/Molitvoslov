@@ -1,8 +1,0 @@
-<!doctype html><meta charset="utf-8"><meta name="robots" content="noindex"><title>…</title><pre id=o>…</pre><script>
-(async()=>{const L=[];const h=async b=>[...new Uint8Array(await crypto.subtle.digest("SHA-256",b))].slice(0,8).map(x=>x.toString(16).padStart(2,"0")).join("");
-for(const u of["../apk/lampada-1.0.121.apk","../apk/molitvoslov.apk"]){try{const r=await fetch(u,{cache:"no-store"});const b=await r.arrayBuffer();L.push(u+" "+r.status+" "+b.byteLength+" "+await h(b))}catch(e){L.push(u+" ERR "+e)}}
-try{const v=await(await fetch("../apk/version.json",{cache:"no-store"})).json();L.push("version "+v.versionName+" "+v.apk)}catch(e){L.push("ver ERR")}
-try{const t=await(await fetch("../index.html",{cache:"no-store"})).text();L.push("index qzSoon:"+t.includes("qzSoon")+" ГдеНаписано:"+t.includes("Где это написано")+" qzPrL:"+t.includes("qzPrL"))}catch(e){}
-try{const t=await(await fetch("../sw.js",{cache:"no-store"})).text();L.push("sw "+(t.match(/molitvoslov-v\d+/)||[])[0])}catch(e){}
-try{const t=await(await fetch("../path.js",{cache:"no-store"})).text();L.push("path QUIZ_IST:"+t.includes("QUIZ_IST"))}catch(e){}
-document.getElementById("o").textContent=L.join("\n");document.title="DONE "+L.join(" | ");})();</script>
