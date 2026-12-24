@@ -1,0 +1,10 @@
+<!doctype html><meta charset="utf-8"><title>…</title><body><pre id="o"></pre><script>
+(async()=>{const o=[],h=async b=>[...new Uint8Array(await crypto.subtle.digest("SHA-256",b))].map(x=>x.toString(16).padStart(2,"0")).join("").slice(0,16);
+for(const f of ["apk/lampada-1.0.111.apk","apk/molitvoslov.apk"]){try{const r=await fetch(f+"?n="+Date.now(),{cache:"no-store"});const b=await r.arrayBuffer();o.push(f+" "+r.status+" "+b.byteLength+" "+await h(b));}catch(e){o.push(f+" ERR "+e.message)}}
+const v=await (await fetch("apk/version.json?n="+Date.now(),{cache:"no-store"})).json();o.push("version "+v.versionCode+" "+v.apk);
+const ix=await (await fetch("index.html?n="+Date.now(),{cache:"no-store"})).text();o.push("index testnote="+ix.includes("testnote")+" syRestore="+ix.includes("syRestore"));
+const sw=await (await fetch("sw.js?n="+Date.now(),{cache:"no-store"})).text();o.push("sw "+(/molitvoslov-v\d+/.exec(sw)||[""])[0]);
+const ph=await fetch("prihod.html?n="+Date.now(),{cache:"no-store"});o.push("prihod "+ph.status);
+const rd=await (await fetch("data/readings2027.json?n="+Date.now(),{cache:"no-store"})).json();o.push("seg2027 "+rd.every(d=>d[1].every(s=>s[1].every(r=>r.length>8))));
+document.title="RES "+o.join(" | ");document.getElementById("o").textContent=o.join("\n");})();
+</script>
