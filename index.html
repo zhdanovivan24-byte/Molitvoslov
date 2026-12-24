@@ -256,7 +256,7 @@ body.app nav.tabs{grid-template-columns:repeat(5,1fr)}
 .qzopts button.ok{border:2px solid var(--ok-line);background:var(--ok-bg)}.qzopts button.ok .qzl{background:var(--ok-line);border-color:var(--ok-line);color:var(--card)}.qzopts button.ok .qzi{color:var(--ok-line)}
 .qzopts button.bad{border:2px solid var(--red);background:var(--bad-bg)}.qzopts button.bad .qzl{background:var(--red);border-color:var(--red);color:var(--card)}.qzopts button.bad .qzi{color:var(--red)}
 .qzopts button.dim{opacity:.55}
-.qzex{border:1px solid var(--ok-line);border-radius:18px;padding:14px 16px;margin:0 0 14px;background:var(--card)}.qzex a{color:var(--acc);font-weight:700}
+.qzex{border:1px solid var(--ok-line);border-radius:18px;padding:14px 16px;margin:14px 0 14px;background:var(--card)}.qzex a{color:var(--acc);font-weight:700}
 .qzstars{font-size:34px;letter-spacing:6px;color:var(--gold2);margin:8px 0}
 .qzbtns{display:grid;gap:10px;margin-top:14px}
 body.qm main>.card{display:none}
@@ -820,8 +820,10 @@ addEventListener("DOMContentLoaded", () => {
     <p class="qzq" id="qzQ"></p>
     <p class="qzfb" id="qzFb" aria-live="polite"></p>
     <div class="qzopts" id="qzO"></div>
-    <div class="qzex" id="qzEx" hidden><p class="lbl" style="margin:0 0 6px">Объяснение</p><p id="qzExT" style="margin:0 0 8px"></p><a href="#bible" id="qzRef"></a></div>
     <button class="btn pri qzbig" id="qzNext" hidden>Дальше</button>
+    <div class="qzex" id="qzEx" hidden><p class="lbl" style="margin:0 0 6px">Объяснение</p><p id="qzExT" style="margin:0 0 8px"></p><a href="#bible" id="qzRef"></a>
+<div id="qzSrc" hidden style="margin-top:10px"><button class="chip" id="qzChk" aria-expanded="false">Где это написано</button>
+<div id="qzSrcB" hidden><p id="qzSrcC" style="margin:8px 0"></p><a href="#" id="qzSrcA"></a></div></div></div>
   </div>
   <div id="qzRes" hidden>
     <div class="card qzhero" style="text-align:center">
@@ -1457,14 +1459,24 @@ $("qzO").onclick = e => { const b = e.target.closest("[data-i]"); if (!b || !G |
   $("qzFb").className = "qzfb " + (ok ? "ok" : "bad");
   $("qzFb").textContent = ok ? "✓ Верно!" : "✗ Не беда, верный ответ отмечен.";
   $("qzExT").textContent = QUIZ_EX[G.qs[G.k]] || "";
-  $("qzRef").textContent = "Открыть в Библии: " + q.r + " →"; $("qzRef").hidden = !qRef(q.r);
+  $("qzRef").textContent = "Открыть в Библии: " + q.r + " →"; $("qzRef").hidden = !qRef(q.r); qzIst(G.qs[G.k]);
   $("qzEx").hidden = false;
   $("qzNext").textContent = G.k + 1 < G.qs.length ? "Дальше" : "Итог";
-  $("qzNext").hidden = false; save(); };
+  $("qzNext").hidden = false; save(); G.at = Date.now();
+  // «Дальше» сразу под ответами; если она ниже края экрана, плавно сдвигаем ровно настолько, чтобы её было видно
+  const nr = $("qzNext").getBoundingClientRect(), sr = SC.getBoundingClientRect(), over = nr.bottom + 12 - sr.bottom;
+  if (over > 0) { try { SC.scrollBy({ top: over, behavior: "smooth" }); } catch (e) { SC.scrollTop += over; } } };
+const qzSoon = () => G && G.at && Date.now() - G.at < 450; // второе касание по ответу не нажимает «Дальше»
+function qzIst(n){ const s = QUIZ_IST[n]; $("qzSrc").hidden = !s; $("qzSrcB").hidden = true; $("qzChk").setAttribute("aria-expanded", "false"); if (!s) return;
+  const web = s[0][0] != "#", a = $("qzSrcA"); $("qzSrcC").textContent = "«" + s[2] + "»"; a.textContent = s[1] + " →"; a.href = s[0];
+  if (web && !APP) { a.target = "_blank"; a.rel = "noopener"; } else { a.removeAttribute("target"); a.removeAttribute("rel"); } }
+$("qzSrcA").onclick = e => { const h = $("qzSrcA").getAttribute("href") || ""; if (h[0] != "#") return; qzKeep = true; // свой раздел: «Назад» вернёт к тому же вопросу
+  const m = /^#calendar-(\d{4})(\d{2})(\d{2})$/.exec(h); if (m) { e.preventDefault(); calPick(new Date(+m[1], +m[2] - 1, +m[3], 12)); location.hash = "#calendar"; } };
+$("qzChk").onclick = () => { const b = $("qzSrcB"); b.hidden = !b.hidden; $("qzChk").setAttribute("aria-expanded", String(!b.hidden)); };
 $("qzRef").onclick = e => { e.preventDefault(); if (!G) return; const r = qRef(QUIZ[G.qs[G.k]].r); if (!r) return; qzKeep = true;
   if (typeof HL != "undefined") HL = r.v1 ? { b: r.b, c: r.c, v1: r.v1, v2: r.v2 } : null;
   goRead(r.b, r.c); };
-$("qzNext").onclick = () => { if (!G) return; G.k++; if (G.k < G.qs.length) { qzQ(); scrTo(0); return; } qzEnd(); };
+$("qzNext").onclick = () => { if (!G || qzSoon()) return; G.k++; if (G.k < G.qs.length) { qzQ(); scrTo(0); return; } qzEnd(); };
 function qzEnd(){
   const z = qz(), n = G.r, tot = G.qs.length; $("qzBar").style.width = "100%";
   if (G.mode == "dl") {
