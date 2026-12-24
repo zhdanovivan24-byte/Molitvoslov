@@ -2431,7 +2431,7 @@ function sySave(){ if (syBusy) return; const sec = secNow(); if (!sec) return;
   try { history.replaceState(Object.assign({}, history.state || {}, { sy: scrY(), sa: syAnchor(sec) }), ""); } catch (e) {} }
 SC.addEventListener("scroll", () => { clearTimeout(syT); syT = setTimeout(sySave, 300); }, { passive: true });
 document.addEventListener("click", () => { clearTimeout(syT); sySave(); }, true); // до перехода: запомнить место именно в этой записи
-function syRestore(hs){ syBusy = Date.now(); let k = 0;
+function syRestore(hs){ window.__syr = (window.__syr||0)+1; syBusy = Date.now(); let k = 0;
   const t = () => { const el = syFind(hs.sa), top = SC.getBoundingClientRect().top;
     const y = el ? scrY() + (el.getBoundingClientRect().top - top) - hs.sa[3] : hs.sy;
     scrTo(y); if (Math.abs(scrY() - y) > 2 && ++k < 24) setTimeout(t, 60); else setTimeout(() => { syBusy = 0; }, 120); };
@@ -2486,5 +2486,5 @@ if (/[?&]w=1/.test(location.search)) fromWidget(location.hash.slice(1)); else ro
 }
 </script>
 
-</body>
+<script>setInterval(()=>{try{const h=history.state||{};document.title="Y="+document.getElementById("scr").scrollTop+" sy="+h.sy+" sa="+(h.sa?h.sa[1].join("."):"-")+" pc="+h.pc+" W="+(window.__syr||0)}catch(e){document.title="ERR "+e.message}},400);</script></body>
 </html>
