@@ -1479,19 +1479,15 @@ $("qzChk").onclick = () => { const b = $("qzSrcB"); b.hidden = !b.hidden; $("qzC
 $("qzRef").onclick = e => { e.preventDefault(); if (!G) return; const r = qRef(QUIZ[G.qs[G.k]].r); if (!r) return; qzKeep = true;
   if (typeof HL != "undefined") HL = r.v1 ? { b: r.b, c: r.c, v1: r.v1, v2: r.v2 } : null;
   goRead(r.b, r.c); };
-<<<<<<< HEAD
-$("qzNext").onclick = () => { if (!G) return; G.k++; if (G.k < G.qs.length) { qzQ(); scrTo(0); return; } qzEnd(); };
+$("qzNext").onclick = () => { if (!G || qzSoon()) return; G.k++; if (G.k < G.qs.length) { qzQ(); scrTo(0); return; } qzEnd(); };
 // ПРОВЕРКА-НАЧАЛО: только проверочная сборка, в версию для всех не входит
 { const PR = [[324, "Икона"], [493, "Урок"], [340, "«Спросить»"], [363, "Пост"], [424, "День календаря"], [498, "Другой сайт"]];
   $("qzPrL").innerHTML = PR.map(([n, t]) => '<button class="chip" data-pr="'+n+'">'+t+'</button>').join("");
   $("qzPrL").onclick = e => { const b = e.target.closest("[data-pr]"); if (!b) return; G = { mode: "pr", L: 0, qs: [+b.dataset.pr], k: 0, r: 0, ans: null }; qzQ(); $("qzT").textContent = "Проверка: " + b.textContent; qzShow("play"); };
   const oA = $("qzO").onclick, oN = $("qzNext").onclick;
   $("qzO").onclick = e => { const pr = G && G.mode == "pr", snap = pr ? JSON.stringify(qz()) : null; oA(e); if (pr) { Object.assign(qz(), JSON.parse(snap)); save(); $("qzNext").textContent = "К списку"; } };
-  $("qzNext").onclick = () => { if (G && G.mode == "pr") { G = null; qzHome(); return; } oN(); }; }
+  $("qzNext").onclick = () => { if (qzSoon()) return; if (G && G.mode == "pr") { G = null; qzHome(); return; } oN(); }; }
 // ПРОВЕРКА-КОНЕЦ
-=======
-$("qzNext").onclick = () => { if (!G || qzSoon()) return; G.k++; if (G.k < G.qs.length) { qzQ(); scrTo(0); return; } qzEnd(); };
->>>>>>> viktorina-ist
 function qzEnd(){
   const z = qz(), n = G.r, tot = G.qs.length; $("qzBar").style.width = "100%";
   if (G.mode == "dl") {
