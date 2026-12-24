@@ -404,6 +404,12 @@ addEventListener("DOMContentLoaded", () => {
 <button id="retBar" class="retbar" type="button" hidden></button>
 <section id="today">
   <p class="testnote">Тестовая редакционная версия: тексты и разделы ещё проверяются и правятся. Замечания можно написать автору в WhatsApp (Настройки → Об авторе).</p>
+  <div class="card upd" id="newAddr" hidden>
+    <p class="lbl">Новый адрес</p>
+    <p style="margin:0">У «Лампады» теперь короткий адрес: <b>lampada-app.github.io</b>. Имена из Помянника и закладки сначала скопируйте здесь, а на новом адресе вставьте: Настройки → «Перенос записей».</p>
+    <div class="row" style="margin-top:12px"><button class="btn pri" id="naCopy" type="button">Скопировать мои записи</button><a class="btn" href="https://lampada-app.github.io/">Открыть новый адрес</a></div>
+    <p class="note" id="naMsg" aria-live="polite" style="margin:8px 0 0"></p>
+  </div>
   <div class="card upd" id="updCard" hidden>
     <button class="updx" id="updX" type="button" aria-label="Скрыть: напоминание останется в Настройках">✕</button>
     <p class="lbl">Обновление</p>
@@ -637,6 +643,14 @@ addEventListener("DOMContentLoaded", () => {
     <p id="offT" style="margin:0" aria-live="polite">Проверяю, что сохранено…</p>
     <div class="row" style="margin-top:12px"><button class="btn" id="offGo" type="button" hidden>Сохранить всё сейчас</button></div>
     <p class="note" style="margin:8px 0 0">На сайте тексты, картинки и шрифты сохраняются в браузере после первого открытия с интернетом. Библия — отдельно, в разделе «Библия». Браузер может удалить сохранённое, если на телефоне мало места.</p>
+  </div>
+  <div class="card" id="mvCard" hidden>
+    <p class="lbl">Перенос записей</p>
+    <p style="margin:0">Имена из Помянника, закладки, отметки чтения и настройки хранятся только здесь, на вашем телефоне. На новый адрес или другой телефон их можно перенести.</p>
+    <div class="row" style="margin-top:12px"><button class="btn" id="mvCopy" type="button">Скопировать мои записи</button><button class="btn" id="mvPaste" type="button">Вставить записи</button></div>
+    <div id="mvBox" hidden><textarea id="mvT" rows="4" aria-label="Скопированные записи" placeholder="Нажмите сюда и вставьте скопированный текст" style="width:100%;margin-top:12px;font-size:16px" autocomplete="off" autocapitalize="off" spellcheck="false"></textarea>
+      <div class="row" style="margin-top:8px"><button class="btn pri" id="mvGo" type="button">Перенести</button></div></div>
+    <p class="note" id="mvMsg" aria-live="polite" style="margin:8px 0 0"></p>
   </div>
   <div class="card" id="verCard">
     <p class="lbl">Версия</p>
@@ -1248,7 +1262,7 @@ function renderPmnP(){ const k = PMN_TAB, g = $("pmnG").value || "m", v = $("pmn
 function pmnReset(){ $("pmnForm").reset(); delete $("pmnG").dataset.hand; delete $("pmnF").dataset.hand; $("pmnForm").dataset.edit = ""; $("pmnAdd").textContent = "Добавить"; $("pmnHint").textContent = ""; }
 
 // Поделиться: в приложении Android — своё меню «Поделиться» телефона, в браузере — navigator.share, иначе копия в буфер и ссылка WhatsApp
-const SITE = "https://zhdanovivan24-byte.github.io/Molitvoslov/";
+const SITE = "https://lampada-app.github.io/";
 function shareText(title, text, link){
   const body = title + "\n\n" + text + (link ? "\n\n" + link : "");
   const A = window.MolitvoslovApp;
@@ -1852,6 +1866,52 @@ if (APP) { document.body.classList.add("app"); $("setWid").hidden = false; }
   else if (!APP) fetch("apk/version.json", { cache: "no-store" }).then(r => r.ok ? r.json() : null).then(j => { if (good(j)) $("verT").textContent = "Версия " + j.versionName + ". На сайте и на iPhone новая версия приходит сама, когда открываете с интернетом.";
     // «Скачать для Android» ведёт на файл этой версии под своим именем: он не меняется, и браузер не склеит куски разных выпусков
     if (good(j) && /^apk\/lampada-1\.0\.\d{1,5}\.apk$/.test(j.apk || "")) document.querySelectorAll('a[href="apk/molitvoslov.apk"]').forEach(a => { a.href = j.apk; }); }).catch(() => {});
+}
+// Перенос записей между адресами и телефонами: человек сам копирует текст и сам его вставляет, в интернет ничего не отправляется
+const MV_HEAD = "LAMPADA1:", MV_KEY = /^pravapp\.(v1|theme|cu|pomyannik|uchit|lastg|rule|form|bm|dlhide|steps|icons|lit|occ|pkpos(\.\w{1,30})?)$/, MV_JSON = /^pravapp\.(v1|pomyannik|uchit|bm|steps|icons|pkpos(\.\w{1,30})?)$/;
+function mvPack(){
+  const o = {}; for (let i = 0; i < localStorage.length; i++) { const k = localStorage.key(i); if (MV_KEY.test(k)) o[k] = localStorage.getItem(k); }
+  let b = ""; new TextEncoder().encode(JSON.stringify(o)).forEach(c => { b += String.fromCharCode(c); });
+  return MV_HEAD + btoa(b);
+}
+// Разбор вставленного: только известные записи и без знаков разметки; при любой ошибке null
+function mvParse(t){
+  try {
+    t = String(t).replace(/\s+/g, ""); if (!t.startsWith(MV_HEAD) || t.length > 2e6) return null;
+    const o = JSON.parse(new TextDecoder("utf-8", { fatal: true }).decode(Uint8Array.from(atob(t.slice(MV_HEAD.length)), c => c.charCodeAt(0)))), r = {};
+    const clean = x => typeof x == "string" ? !/[<>"'`&]/.test(x) : x && typeof x == "object" ? Object.entries(x).every(([k, v]) => clean(k) && clean(v)) : true;
+    if (!o || typeof o != "object" || Array.isArray(o)) return null;
+    for (const [k, v] of Object.entries(o)) { if (!MV_KEY.test(k) || typeof v != "string") continue;
+      if (!MV_JSON.test(k)) { if (clean(v)) r[k] = v; continue; }
+      let j = null; try { j = JSON.parse(v); } catch (e) {} if (j && typeof j == "object" && (k == PMN_K || clean(j))) r[k] = j; } // имена при показе и так экранируются
+    const P = r[PMN_K]; if (P) { const ok = a => (Array.isArray(a) ? a : []).filter(e => e && typeof e.f == "string" && e.f).map(e => ({ n: String(e.n || e.f), g: e.g == "f" ? "f" : "m", f: e.f, p: String(e.p || ""), grp: PMN_GR[e.grp] ? e.grp : "s" })); r[PMN_K] = { v: 1, z: ok(P.z), u: ok(P.u) }; }
+    if (r["pravapp.bm"] && !Array.isArray(r["pravapp.bm"])) delete r["pravapp.bm"];
+    return Object.keys(r).length ? r : null;
+  } catch (e) { return null; } }
+// Имена и закладки складываются с теми, что уже есть; остальное заменяется
+function mvMerge(r){
+  const add = (a, b, id) => { const S = new Set(a.map(id)); return a.concat(b.filter(x => !S.has(id(x)) && S.add(id(x)))); }, nm = e => [e.f, e.p || "", e.grp || "s"].join("|");
+  if (r[PMN_K]) { const L = pmnGet(); r[PMN_K] = { v: 1, z: add(L.z, r[PMN_K].z, nm), u: add(L.u, r[PMN_K].u, nm) }; }
+  if (r["pravapp.bm"]) r["pravapp.bm"] = add(BM, r["pravapp.bm"].filter(Array.isArray), x => x[0] + "|" + x[1]);
+  return r; }
+const mvCount = r => { const P = r[PMN_K] || { z: [], u: [] }; return "Имён в Помяннике: " + (P.z.length + P.u.length) + ", закладок: " + (r["pravapp.bm"] || []).length + "."; };
+function mvCopyTo(msg){
+  const t = mvPack(), r = mvParse(t), good = () => { $(msg).textContent = "Скопировано. " + (r ? mvCount(r) + " " : "") + "В этом тексте есть ваши имена: вставляйте его только в «Лампаду» и никому не отправляйте."; };
+  const old = () => { const a = document.createElement("textarea"); a.value = t; a.style.cssText = "position:fixed;top:0;opacity:0"; document.body.appendChild(a); a.select(); a.setSelectionRange(0, t.length); let ok = false; try { ok = document.execCommand("copy"); } catch (e) {} a.remove();
+    if (ok) good(); else $(msg).textContent = "Не удалось скопировать. Попробуйте ещё раз."; };
+  if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(t).then(good, old); else old(); }
+if (!APP) {
+  $("mvCard").hidden = false;
+  $("mvCopy").onclick = () => mvCopyTo("mvMsg");
+  $("mvPaste").onclick = () => { $("mvBox").hidden = false; $("mvMsg").textContent = ""; $("mvT").focus(); };
+  $("mvGo").onclick = () => { const r = mvParse($("mvT").value);
+    if (!r) { $("mvMsg").textContent = "Это не похоже на записи «Лампады». Скопируйте их ещё раз и вставьте целиком."; return; }
+    if (!confirm(mvCount(r) + " Имена и закладки добавятся к здешним, отметки чтения и настройки заменятся. Перенести?")) return;
+    try { for (const [k, v] of Object.entries(mvMerge(r))) localStorage.setItem(k, typeof v == "string" ? v : JSON.stringify(v)); }
+    catch (e) { $("mvMsg").textContent = "Не удалось сохранить: в браузере мало места или закрыто хранение."; return; }
+    try { sessionStorage.setItem("pravapp.mv", "1"); } catch (e) {} location.reload(); };
+  try { if (sessionStorage.getItem("pravapp.mv")) { sessionStorage.removeItem("pravapp.mv"); $("mvMsg").textContent = "Готово, записи перенесены."; } } catch (e) {}
+  if (location.hostname == "zhdanovivan24-byte.github.io") { $("newAddr").hidden = false; $("naCopy").onclick = () => mvCopyTo("naMsg"); }
 }
 // Кнопка «Скачать для Android»: только на сайте; в приложении и на iPhone/iPad её нет. Скрытая карточка остаётся в Настройках.
 (() => {

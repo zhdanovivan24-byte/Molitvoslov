@@ -28,13 +28,38 @@ public class MainActivity extends Activity {
   static final String HOST = "appassets.androidplatform.net";
   static final String START = "https://" + HOST + "/assets/www/index.html";
   static final String EXTRA_TAB = "tab";
-  /** Обновления: номер последней версии и сам APK лежат только на нашем сайте. */
-  static final String UPD_JSON = "https://zhdanovivan24-byte.github.io/Molitvoslov/apk/version.json";
-  static final String UPD_APK = "https://zhdanovivan24-byte.github.io/Molitvoslov/apk/molitvoslov.apk";
-  static final String UPD_BASE = "https://zhdanovivan24-byte.github.io/Molitvoslov/";
+  /** Обновления: номер последней версии и сам APK лежат только на наших сайтах. Сначала короткий адрес, если он не ответил — прежний. */
+  static final String[] UPD_BASES = { "https://lampada-app.github.io/", "https://zhdanovivan24-byte.github.io/Molitvoslov/" };
+  static final String UPD_APK = UPD_BASES[1] + "apk/molitvoslov.apk";
   /** Файл последней версии под своим именем (из version.json, поле apk): его содержимое никогда не меняется,
    *  поэтому браузер не может склеить куски двух выпусков. Пока не прочитан, качаем по старому имени. */
   static volatile String updApk = null;
+
+  /** Ответ одного адреса: body — годный version.json, иначе err: "net" (нет связи) или "bad" (ответ не тот). */
+  static final class Upd { String body, err, apk; }
+  /** Читает version.json по одному адресу; переадресации не выполняются. */
+  static Upd readUpd(String base, int timeout) {
+    Upd u = new Upd(); HttpURLConnection c = null;
+    try {
+      c = (HttpURLConnection) new URL(base + "apk/version.json?t=" + (System.currentTimeMillis() / 60000)).openConnection();
+      c.setConnectTimeout(timeout); c.setReadTimeout(timeout); c.setUseCaches(false); c.setInstanceFollowRedirects(false);
+      if (c.getResponseCode() != 200) { u.err = "bad"; return u; }
+      InputStream in = c.getInputStream(); byte[] b = new byte[4096]; int n = 0, r;
+      while (n < b.length && (r = in.read(b, n, b.length - n)) > 0) n += r;
+      parseUpd(u, base, new String(b, 0, n, "UTF-8"));
+    } catch (IOException e) { u.err = "net"; } catch (Exception e) { u.err = "bad"; } finally { if (c != null) c.disconnect(); }
+    return u;
+  }
+  static void parseUpd(Upd u, String base, String text) {
+    try {
+      JSONObject j = new JSONObject(text);
+      if (j.getInt("versionCode") <= 0) { u.err = "bad"; return; }
+      u.body = text; String a = j.optString("apk", "");
+      if (a.matches("apk/lampada-1\\.0\\.\\d{1,5}\\.apk")) u.apk = base + a;
+    } catch (Exception e) { u.err = "bad"; }
+  }
+  /** Первый адрес с годным ответом; если не ответил ни один, ошибка последнего. */
+  static Upd latest(int timeout) { Upd u = null; for (String b : UPD_BASES) { u = readUpd(b, timeout); if (u.body != null) return u; } return u; }
   WebView web;
 
   /** Мост для вкладки «Виджеты»: добавить виджет на главный экран, если телефон это умеет. */
@@ -67,27 +92,15 @@ public class MainActivity extends Activity {
     /** Читает version.json с сайта в фоне (не из WebView: без ограничений CORS и без кэша) и отдаёт ответ странице. */
     @JavascriptInterface public void checkUpdate() {
       new Thread(() -> {
-        String body = null, err = null; HttpURLConnection c = null;
-        try {
-          c = (HttpURLConnection) new URL(UPD_JSON + "?t=" + (System.currentTimeMillis() / 60000)).openConnection();
-          c.setConnectTimeout(8000); c.setReadTimeout(8000); c.setUseCaches(false); c.setInstanceFollowRedirects(false);
-          if (c.getResponseCode() != 200) err = "bad";
-          else { InputStream in = c.getInputStream(); byte[] b = new byte[4096]; int n = 0, r; while (n < b.length && (r = in.read(b, n, b.length - n)) > 0) n += r; body = new String(b, 0, n, "UTF-8"); }
-          if (body != null) { try { String a = new JSONObject(body).optString("apk", ""); if (a.matches("apk/lampada-1\\.0\\.\\d{1,5}\\.apk")) updApk = UPD_BASE + a; } catch (Exception e) { } }
-        } catch (IOException e) { err = "net"; } catch (Exception e) { err = "bad"; } finally { if (c != null) c.disconnect(); }
-        final String js = "window.lampadaUpd&&lampadaUpd(" + (body == null ? "null" : JSONObject.quote(body)) + "," + (err == null ? "null" : JSONObject.quote(err)) + ")";
+        final Upd u = latest(8000); if (u.apk != null) updApk = u.apk;
+        final String js = "window.lampadaUpd&&lampadaUpd(" + (u.body == null ? "null" : JSONObject.quote(u.body)) + "," + (u.err == null ? "null" : JSONObject.quote(u.err)) + ")";
         runOnUiThread(() -> { if (web != null) web.evaluateJavascript(js, null); });
       }).start();
     }
-    /** «Обновить»: APK скачивается браузером телефона только с нашего адреса; установку подтверждает человек. */
+    /** «Обновить»: APK скачивается браузером телефона только с наших адресов; установку подтверждает человек. */
     @JavascriptInterface public void openUpdate() {
       new Thread(() -> {
-        String got = null; { HttpURLConnection c = null; try {
-          c = (HttpURLConnection) new URL(UPD_JSON + "?t=" + (System.currentTimeMillis() / 60000)).openConnection();
-          c.setConnectTimeout(5000); c.setReadTimeout(5000); c.setUseCaches(false); c.setInstanceFollowRedirects(false);
-          if (c.getResponseCode() == 200) { InputStream in = c.getInputStream(); byte[] b = new byte[4096]; int n = 0, r; while (n < b.length && (r = in.read(b, n, b.length - n)) > 0) n += r;
-            String a = new JSONObject(new String(b, 0, n, "UTF-8")).optString("apk", ""); if (a.matches("apk/lampada-1\\.0\\.\\d{1,5}\\.apk")) got = UPD_BASE + a; }
-        } catch (Exception e) { } finally { if (c != null) c.disconnect(); } }
+        String got = latest(5000).apk;
         final String u = got != null ? got : updApk != null ? updApk : UPD_APK;
         runOnUiThread(() -> { try { startActivity(new Intent(Intent.ACTION_VIEW, Uri.parse(u))); } catch (Exception e) { } });
       }).start();
