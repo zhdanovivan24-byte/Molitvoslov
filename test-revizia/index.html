@@ -2486,5 +2486,33 @@ if (/[?&]w=1/.test(location.search)) fromWidget(location.hash.slice(1)); else ro
 }
 </script>
 
-<script>setInterval(()=>{try{const h=history.state||{};document.title="Y="+document.getElementById("scr").scrollTop+" sy="+h.sy+" sa="+(h.sa?h.sa[1].join("."):"-")+" pc="+h.pc+" W="+(window.__syr||0)}catch(e){document.title="ERR "+e.message}},400);</script></body>
+<script>
+// Автопроверка для временной копии: ?auto=<сценарий>
+(function(){const m=/auto=(\w+)/.exec(location.search); if(!m) return; const S=document.getElementById("scr"), $=id=>document.getElementById(id), W=ms=>new Promise(r=>setTimeout(r,ms)), log=[];
+ const top=el=>Math.round(el.getBoundingClientRect().top-S.getBoundingClientRect().top);
+ const done=t=>{window.__res=t; document.title="RES "+t+" | "+log.join(" ");};
+ const A={
+ async p5(){ location.hash="#sprosit-14"; await W(1500);
+   [...document.querySelectorAll("#sprosit button")].find(b=>/Последование/.test(b.textContent)).click(); await W(2500);
+   const a=[...document.querySelectorAll("#gList a")].find(x=>x.textContent.trim()=="Молитва 5-я"); a.click(); await W(1200);
+   const h=()=>[...document.querySelectorAll("#gList h3, #gList .pkh")].find(x=>/Молитва 5-я|Моли́тва 5-я/.test(x.textContent));
+   log.push("до="+S.scrollTop+"/"+top(h())); document.querySelector("a.gear").click(); await W(1200);
+   $("sPlus").click(); await W(800); log.push("в настр="+S.scrollTop);
+   document.querySelector(".qzback.ret, #retBar").click(); await W(2500);
+   log.push("после="+S.scrollTop+"/"+top(h())+" hash="+location.hash); done(Math.abs(top(h()))<200?"PASS":"FAIL"); },
+ async qz(){ location.hash="#quiz"; await W(1200); $("qzGo").click(); await W(600);
+   const q1=$("qzQ").textContent; $("qzO").querySelector("button").click(); await W(400);
+   if($("qzRef").hidden){ $("qzNext").click(); await W(300); $("qzO").querySelector("button").click(); await W(400);} const q=$("qzQ").textContent;
+   $("qzRef").click(); await W(1500); log.push("в библии="+location.hash);
+   document.querySelector(".qzback.ret, #retBar").click(); await W(1500);
+   const ok=!$("qzPlay").hidden && $("qzQ").textContent==q && !$("qzEx").hidden; log.push("вопрос="+($("qzQ").textContent==q)+" объяснение="+!$("qzEx").hidden); done(ok?"PASS":"FAIL"); },
+ async sp(){ location.hash="#prayers"; await W(1500); const f=$("pFind"); f.value="Спиридон"; f.dispatchEvent(new Event("input")); await W(2500);
+   const b=[...document.querySelectorAll("#pRes [data-pf]")].find(x=>/Акафист/.test(x.textContent)); log.push("рез="+document.querySelectorAll("#pRes li").length+" подпись="+(b?b.querySelector("small").textContent:"-")); b.click(); await W(2500);
+   const y1=S.scrollTop; history.back(); await W(1500); log.push("назад: запрос="+f.value+" рез="+document.querySelectorAll("#pRes li").length+" видно="+!$("pRes").hidden);
+   const ok1=f.value=="Спиридон"&&!$("pRes").hidden; history.forward(); await W(2000); log.push("вперёд y="+S.scrollTop+" было="+y1);
+   done(ok1&&Math.abs(S.scrollTop-y1)<60?"PASS":"FAIL"); },
+ };
+ addEventListener("load",()=>setTimeout(()=>A[m[1]]().catch(e=>done("ERR "+e.message)),800));
+})();
+</script></body>
 </html>
