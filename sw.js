@@ -6,7 +6,7 @@
 //    по списку offline.json; у каждого файла там отпечаток, и изменённый файл скачивается заново,
 //    а старая копия служит, пока новая не сохранена.
 // Удаляются только собственные кэши приложения (имена начинаются с «molitvoslov-»): на том же адресе GitHub Pages могут быть другие сайты.
-const CACHE = "molitvoslov-v45";
+const CACHE = "molitvoslov-v46";
 const BIBLE_CACHE = "molitvoslov-bible-2";
 const PACK_CACHE = "molitvoslov-packs-1", MEDIA_CACHE = "molitvoslov-media-1";
 const OWN = k => k.startsWith("molitvoslov-");
@@ -29,8 +29,12 @@ async function moveBible(ks){ const b = await caches.open(BIBLE_CACHE);
 self.addEventListener("activate", e => { e.waitUntil(caches.keys().then(async ks => { try { await moveBible(ks); } catch (x) {}
   return Promise.all(ks.filter(k => OWN(k) && !KEEP.includes(k) && !k.startsWith("molitvoslov-bible-")).map(k => caches.delete(k))); })); self.clients.claim(); });
 
-// Сначала сохранённое, без него сеть (и сохранить)
-const cacheFirst = (name, req) => caches.open(name).then(c => c.match(req, { ignoreSearch: true }).then(r => r || fetch(req).then(n => { if (n.ok) c.put(req, n.clone()); return n; })));
+// Копия файла в любом кэше самого приложения: файл находится, в какой бы кэш его ни положила установка или фоновая докачка
+async function anyOwn(req){ for (const k of await caches.keys()) if (OWN(k)) { const r = await (await caches.open(k)).match(req, { ignoreSearch: true }); if (r) return r; } return null; }
+// Сначала сохранённое (в своём кэше, затем в любом своём), без него сеть (и сохранить), без сети — любая своя копия
+const cacheFirst = (name, req) => caches.open(name).then(async c => {
+  const r = (await c.match(req, { ignoreSearch: true })) || (await anyOwn(req)); if (r) return r;
+  try { const n = await fetch(req); if (n.ok) c.put(req, n.clone()); return n; } catch (x) { return (await anyOwn(req)) || Response.error(); } });
 self.addEventListener("fetch", e => {
   const u = new URL(e.request.url);
   if (e.request.method !== "GET") return;
@@ -48,7 +52,7 @@ self.addEventListener("fetch", e => {
   if (own && MEDIA.test(u.pathname)) { e.respondWith(cacheFirst(MEDIA_CACHE, e.request)); return; }
   if (own && /\.json$/.test(u.pathname) && !/manifest|offline\.json|version\.json/.test(u.pathname)) { e.respondWith(cacheFirst(CACHE, e.request)); return; }
   e.respondWith(fetch(e.request).then(n => { if (n.ok && own && !/offline\.json|version\.json/.test(u.pathname)) caches.open(CACHE).then(c => c.put(e.request, n.clone())); return n; })
-    .catch(() => caches.open(CACHE).then(c => c.match(e.request)).then(r => r || caches.open(MEDIA_CACHE).then(c => c.match(e.request, { ignoreSearch: true })))));
+    .catch(() => caches.open(CACHE).then(c => c.match(e.request)).then(r => r || anyOwn(e.request)).then(r => r || Response.error())));
 });
 
 // Фоновая докачка по списку offline.json: страница присылает «fill» после загрузки.
@@ -68,4 +72,6 @@ async function fill(){
       await c.put(path, new Response(await n.blob(), { status: 200, headers: hd })); } catch (x) {} } };
   await Promise.all([worker(), worker(), worker(), worker()]);
 }
-self.addEventListener("message", e => { if (e.data === "fill") { if (!filling) filling = fill().catch(() => {}).finally(() => { filling = null; }); e.waitUntil(filling); } });
+// После докачки страница узнаёт об этом и обновляет строку «Без интернета» в Настройках
+const tell = () => self.clients.matchAll().then(cs => cs.forEach(c => c.postMessage("filled"))).catch(() => {});
+self.addEventListener("message", e => { if (e.data === "fill") { if (!filling) filling = fill().catch(() => {}).finally(() => { filling = null; tell(); }); e.waitUntil(filling); } });
