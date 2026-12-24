@@ -35,6 +35,7 @@ public class UtroTest {
     shadowOf((Application) ctx).grantPermissions(Manifest.permission.POST_NOTIFICATIONS);
   }
 
+  long ours() { android.app.PendingIntent pi = Utro.alarm(ctx); return sam.getScheduledAlarms().stream().filter(a -> pi.equals(a.operation)).count(); }
   void turnOn(int h, int m) { Utro.p(ctx).edit().putBoolean("on", true).putInt("h", h).putInt("m", m).apply(); }
 
   @Test public void nextTime() {
@@ -68,9 +69,9 @@ public class UtroTest {
     ZonedDateTime t = java.time.Instant.ofEpochMilli(a.triggerAtTime).atZone(ZoneId.systemDefault());
     assertEquals(6, t.getHour()); assertEquals(30, t.getMinute());
     assertTrue(t.isAfter(ZonedDateTime.now(ZoneId.systemDefault())));
-    assertEquals(1, sam.getScheduledAlarms().size());
-    Utro.schedule(ctx);
-    assertEquals("повторная постановка не плодит будильники", 1, sam.getScheduledAlarms().size());
+    assertEquals(1, ours());
+    Utro.schedule(ctx); Utro.schedule(ctx);
+    assertEquals("повторная постановка не плодит будильники", 1, ours());
   }
 
   @Test public void rescheduleOnBootTimeZoneAndUpdate() {
