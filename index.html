@@ -360,6 +360,7 @@ mark.pmn{background:var(--band);color:var(--acc);font-weight:700;border-radius:4
 .wimg{display:block;width:100%;height:auto;border-radius:14px;margin:0 0 12px}.dlc{position:relative}.dlc .row{margin-top:10px}.dlc .btn{text-decoration:none}
 .upd{position:relative;border-color:var(--acc)}.updt{font-weight:700;font-size:18px;margin:0;padding-right:44px}.updx{position:absolute;top:12px;right:12px;width:40px;height:40px;border-radius:50%;border:1px solid var(--line);background:var(--card);color:var(--mute);font-size:16px;padding:0}
 #settings .size{margin-left:0}
+.testnote{margin:0 0 12px;padding:8px 12px;border:1px dashed var(--line);border-radius:12px;font-family:"PT Sans",sans-serif;font-size:14px;line-height:1.35;color:var(--mute)}
 .calhd b{white-space:nowrap}@media(max-width:374px){.calhd b{font-size:22px}.calgrid{gap:2px}.calgrid button{font-size:15px;border-radius:10px}}
 </style>
 </head>
@@ -402,6 +403,7 @@ addEventListener("DOMContentLoaded", () => {
 <main class="wrap">
 <button id="retBar" class="retbar" type="button" hidden></button>
 <section id="today">
+  <p class="testnote">Тестовая редакционная версия: тексты и разделы ещё проверяются и правятся. Замечания можно написать автору в WhatsApp (Настройки → Об авторе).</p>
   <div class="card upd" id="updCard" hidden>
     <button class="updx" id="updX" type="button" aria-label="Скрыть: напоминание останется в Настройках">✕</button>
     <p class="lbl">Обновление</p>
@@ -632,6 +634,7 @@ addEventListener("DOMContentLoaded", () => {
   </div>
   <div class="card" id="verCard">
     <p class="lbl">Версия</p>
+    <p class="note" style="margin:0 0 8px">Это тестовая редакционная версия «Лампады». Тексты, календарь и разделы проверяются и правятся, поэтому что-то может измениться.</p>
     <p id="verT" style="margin:0">Лампада</p>
     <div id="verApp" hidden>
       <div class="row" style="margin-top:12px"><button class="btn" id="verChk" type="button">Проверить обновление</button><button class="btn pri" id="verGo" type="button" hidden>Обновить</button></div>
