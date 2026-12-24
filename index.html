@@ -360,6 +360,7 @@ mark.pmn{background:var(--band);color:var(--acc);font-weight:700;border-radius:4
 .wimg{display:block;width:100%;height:auto;border-radius:14px;margin:0 0 12px}.dlc{position:relative}.dlc .row{margin-top:10px}.dlc .btn{text-decoration:none}
 .upd{position:relative;border-color:var(--acc)}.updt{font-weight:700;font-size:18px;margin:0;padding-right:44px}.updx{position:absolute;top:12px;right:12px;width:40px;height:40px;border-radius:50%;border:1px solid var(--line);background:var(--card);color:var(--mute);font-size:16px;padding:0}
 #settings .size{margin-left:0}
+.testnote{margin:0 0 12px;padding:8px 12px;border:1px dashed var(--line);border-radius:12px;font-family:"PT Sans",sans-serif;font-size:14px;line-height:1.35;color:var(--mute)}
 .calhd b{white-space:nowrap}@media(max-width:374px){.calhd b{font-size:22px}.calgrid{gap:2px}.calgrid button{font-size:15px;border-radius:10px}}
 </style>
 </head>
@@ -402,6 +403,7 @@ addEventListener("DOMContentLoaded", () => {
 <main class="wrap">
 <button id="retBar" class="retbar" type="button" hidden></button>
 <section id="today">
+  <p class="testnote">Тестовая редакционная версия: тексты и разделы ещё проверяются и правятся. Замечания можно написать автору в WhatsApp (Настройки → Об авторе).</p>
   <div class="card upd" id="updCard" hidden>
     <button class="updx" id="updX" type="button" aria-label="Скрыть: напоминание останется в Настройках">✕</button>
     <p class="lbl">Обновление</p>
@@ -630,8 +632,15 @@ addEventListener("DOMContentLoaded", () => {
     <p class="lbl">Вид</p>
     <button class="dn" id="dayNight" type="button"></button>
   </div>
+  <div class="card" id="offCard" hidden>
+    <p class="lbl">Без интернета</p>
+    <p id="offT" style="margin:0" aria-live="polite">Проверяю, что сохранено…</p>
+    <div class="row" style="margin-top:12px"><button class="btn" id="offGo" type="button" hidden>Сохранить всё сейчас</button></div>
+    <p class="note" style="margin:8px 0 0">На сайте тексты, картинки и шрифты сохраняются в браузере после первого открытия с интернетом. Библия — отдельно, в разделе «Библия». Браузер может удалить сохранённое, если на телефоне мало места.</p>
+  </div>
   <div class="card" id="verCard">
     <p class="lbl">Версия</p>
+    <p class="note" style="margin:0 0 8px">Это тестовая редакционная версия «Лампады». Тексты, календарь и разделы проверяются и правятся, поэтому что-то может измениться.</p>
     <p id="verT" style="margin:0">Лампада</p>
     <div id="verApp" hidden>
       <div class="row" style="margin-top:12px"><button class="btn" id="verChk" type="button">Проверить обновление</button><button class="btn pri" id="verGo" type="button" hidden>Обновить</button></div>
@@ -994,7 +1003,8 @@ function renderSum(){
   let h = feasts.slice(0, 2).map(n => '<p class="sumf">'+esc(n)+'</p>').join("");
   if (x && x[1].length) h += '<p class="sums">'+x[1].slice(0, 3).map(esc).join("; ")+(x[1].length > 3 ? '; и другие' : '')+'</p>';
   if (r) { const lit = r[1].filter(sv => sv[0] == "Лит."), refs = (lit.length ? lit : r[1]).flatMap(sv => sv[1].map(q => q[6]));
-    if (refs.length) h += '<p class="sumr"><b>Чтения:</b> '+esc(refs.slice(0, 4).join(", "))+'</p>'; }
+    const alt = lit.length > 1 || r[2] || lit.some(sv => sv[6]); // несколько вариантов службы или день отмечен для сверки
+    if (refs.length) h += '<p class="sumr"><b>Чтения:</b> '+esc(refs.slice(0, 4).join(", "))+(alt ? ' <span class="note">(есть варианты, уточните в храме; подробнее — в календаре)</span>' : '')+'</p>'; }
   if (!x && calHas(today)) h += '<p class="note" style="margin:0">Загружаю…</p>';
   el.innerHTML = h || '<p class="note" style="margin:0">'+CAL_RANGE+'</p>';
 }
@@ -1061,7 +1071,7 @@ function renderReadings(){
   if (!calHasR(today)) { el.innerHTML = '<p class="note">Чтения на этот день в приложение пока не внесены (они есть по 31 декабря 2028 года). На этот день: <a href="https://azbyka.ru/biblia/days">«Евангелие дня» на «Азбуке веры»</a>.</p>'; return; }
   if (!rOf(today)) { el.innerHTML = '<p class="note">Загружаю…</p>'; return; }
   const [, svcs, review, lnote] = rOf(today);
-  if (!svcs.length) { el.innerHTML = '<p class="note">'+esc(lnote || "Чтения на этот день в приложение не внесены.")+' <a href="https://azbyka.ru/days/'+ymdStr(today)+'">Чтения дня на «Азбуке веры»</a>.</p>'; return; }
+  if (!svcs.length) { el.innerHTML = '<p class="note">Чтения на этот день в приложение пока не внесены. Это не значит, что чтений нет: уточните в храме или посмотрите <a="https://azbyka.ru/days/'+ymdStr(today)+'">чтения дня на «Азбуке веры»</a>.</p>'; return; }
   const hasLit = svcs.some(s => s[0] == "Лит.");
   let h = hasLit ? '' : '<p class="rdnone">'+esc(lnote || "Апостол и Евангелие на литургии в этот день не назначены.")+'</p>';
   h += svcs.map((s, si) => '<p class="rdsvc">'+esc(SVC[s[0]] || s[0].replace(/:$/,""))+(s[4] ? ' · местное празднование' : '')+(s[5] ? ' · '+esc(s[5]) : '')+'</p>'
@@ -1122,7 +1132,7 @@ function save(){
   if (!ref) return;
   if (saving) { again = true; return; }
   saving = true;
-  ref.set({ done: st.done, doneOT: st.doneOT, pos: st.pos, fs: st.fs, v: 2, path: st.path, quiz: st.quiz }).catch(()=>{}).finally(()=>{ saving=false; if(again){again=false;save();} });
+  ref.set({ done: st.done, doneOT: st.doneOT, pos: st.pos, cont: st.cont || null, fs: st.fs, v: 2, path: st.path, quiz: st.quiz }).catch(()=>{}).finally(()=>{ saving=false; if(again){again=false;save();} });
 }
 
 
@@ -1402,7 +1412,7 @@ const qStreak = () => { const z = qz(); return z.ds.last == qDayKey() || z.ds.la
 const qLvDone = () => Object.keys(qz().lv).filter(k => qz().lv[k] > 0).length;
 const qStarSum = () => Object.values(qz().lv).reduce((a, b) => a + (b || 0), 0);
 const qStarStr = n => "★".repeat(n) + "☆".repeat(3 - n);
-let G = null;
+let G = null, qzKeep = false; // qzKeep: ушли из вопроса к стиху в Библии, при возврате остаётся тот же вопрос
 function renderQuiz(){ // карточка на «Сегодня»
   const done = qLvDone(), s = qStreak();
   $("qSum").textContent = QUIZ.length + " вопросов в " + QUIZ_LV.length + " уровнях. Пройдено уровней: " + done + " из " + QUIZ_LV.length + ". Вызов дня: " + (qDayDone() ? "пройден" : "ждёт вас") + (s ? ", дней подряд: " + s : "") + ".";
@@ -1451,7 +1461,7 @@ $("qzO").onclick = e => { const b = e.target.closest("[data-i]"); if (!b || !G |
   $("qzEx").hidden = false;
   $("qzNext").textContent = G.k + 1 < G.qs.length ? "Дальше" : "Итог";
   $("qzNext").hidden = false; save(); };
-$("qzRef").onclick = e => { e.preventDefault(); if (!G) return; const r = qRef(QUIZ[G.qs[G.k]].r); if (!r) return;
+$("qzRef").onclick = e => { e.preventDefault(); if (!G) return; const r = qRef(QUIZ[G.qs[G.k]].r); if (!r) return; qzKeep = true;
   if (typeof HL != "undefined") HL = r.v1 ? { b: r.b, c: r.c, v1: r.v1, v2: r.v2 } : null;
   goRead(r.b, r.c); };
 $("qzNext").onclick = () => { if (!G) return; G.k++; if (G.k < G.qs.length) { qzQ(); scrTo(0); return; } qzEnd(); };
@@ -1594,8 +1604,10 @@ const nextDay = p => { const d = st[PLANS[p].key]; for (let i=0;i<PLANS[p].n;i++
 const mark = (p, i, on) => { const k = PLANS[p].key; st[k] = on ? [...new Set([...st[k], i])] : st[k].filter(x => x != i); save(); renderToday(); renderPlan(); };
 
 // Сегодня: чтение по плану
-function renderTCont(){ const {b, c} = st.pos; if (!META[b]) return; $("tContT").textContent = chName(b, c); $("tContS").textContent = st.done.length || st.doneOT.length || b || c ? "С того места, где остановились" : "Начать с Евангелия от Матфея"; }
-$("tCont").onclick = e => { e.preventDefault(); HL = null; goRead(st.pos.b, st.pos.c); };
+// «Продолжить чтение» — место, до которого человек дочитал сам; цитата из календаря, викторины, поиска или виджета его не сбивает
+const cont = () => st.cont && META[st.cont.b] && st.cont.c >= 0 && st.cont.c < lenOf(st.cont.b) ? st.cont : st.pos;
+function renderTCont(){ const {b, c} = cont(); if (!META[b]) return; $("tContT").textContent = chName(b, c); $("tContS").textContent = st.done.length || st.doneOT.length || b || c ? "С того места, где остановились" : "Начать с Евангелия от Матфея"; }
+$("tCont").onclick = e => { e.preventDefault(); HL = null; const p = cont(); st.cont = {b: p.b, c: p.c}; goRead(p.b, p.c); };
 function renderToday(){
   $("tPlans").innerHTML = ["nt","ot"].map(p => {
     const P = PLANS[p], i = nextDay(p);
@@ -1677,13 +1689,13 @@ const chName = (b, c) => b >= ADD ? nameOf(b) : nameOf(b) + (b == PS ? ", пса
 function bmBtn(){ const on = bmHas(st.pos.b, st.pos.c); $("bMark").setAttribute("aria-pressed", on); $("bMark").textContent = on ? "★ В закладках" : "☆ В закладки"; }
 $("bMark").onclick = () => { const {b, c} = st.pos; BM = bmHas(b, c) ? BM.filter(x => !(x[0] == b && x[1] == c)) : [[b, c], ...BM].slice(0, 100); bmSave(); bmBtn(); };
 function renderBHub(){
-  const {b, c} = st.pos; $("bContT").textContent = chName(b, c); $("bContS").textContent = META[b] && b < NTB ? "Новый Завет" : "Ветхий Завет";
+  const {b, c} = cont(); $("bContT").textContent = chName(b, c); $("bContS").textContent = META[b] && b < NTB ? "Новый Завет" : "Ветхий Завет";
   $("bBmBtn").textContent = "Закладки" + (BM.length ? " (" + BM.length + ")" : "");
   $("bBmList").innerHTML = BM.length ? BM.map(([x, y]) => '<li class="bmrow"><button type="button" data-bm="'+x+'-'+y+'">'+esc(chName(x, y))+'</button><button type="button" class="bmx" data-bmx="'+x+'-'+y+'" aria-label="Убрать закладку">✕</button></li>').join("")
     : '<li><p class="note" style="margin:0 0 6px">Закладок пока нет. В главе нажмите «☆ В закладки».</p></li>';
 }
 const bOpen = (b, c) => { bibleMark(scrY()); st.pos = {b, c}; save(); showBible(); scrTo(0); };
-$("bCont").onclick = e => { e.preventDefault(); HL = null; bOpen(st.pos.b, st.pos.c); };
+$("bCont").onclick = e => { e.preventDefault(); HL = null; const p = cont(); st.cont = {b: p.b, c: p.c}; bOpen(p.b, p.c); };
 $("bBmBtn").onclick = () => { const on = $("bBm").hidden; $("bBm").hidden = !on; $("bBmBtn").setAttribute("aria-expanded", on); };
 $("bBmList").onclick = e => { const x = e.target.closest("[data-bmx]"), o = e.target.closest("[data-bm]");
   if (x) { const [b, c] = x.dataset.bmx.split("-").map(Number); BM = BM.filter(q => !(q[0] == b && q[1] == c)); bmSave(); renderBHub(); return; }
@@ -1719,10 +1731,10 @@ $("bFind").onsubmit = e => { e.preventDefault(); clearTimeout(bTimer); bSearch()
 $("bQ").oninput = () => { clearTimeout(bTimer); bTimer = setTimeout(bSearch, 450); };
 $("bRes").onclick = e => { if (e.target.closest("#bAllGo")) { bAll = true; bSearch(); return; } const h = e.target.closest("[data-hit]"); if (!h) return;
   const [b, c, v1, v2] = h.dataset.hit.split("-").map(Number); HL = v1 ? { b, c, v1, v2 } : null; bOpen(b, c); };
-const move = async (b, c) => { st.pos = {b, c}; save(); await showBible(); $("bTitle").scrollIntoView(); };
+const move = async (b, c) => { st.pos = {b, c}; st.cont = {b, c}; save(); await showBible(); $("bTitle").scrollIntoView(); };
 // Кнопка «Назад» телефона: из главы — к списку книг на то же место, из списка — дальше по истории
 function bibleMark(y){ try { if ((history.state || {}).bv == "read") return; history.replaceState({ bv: "list", y: y || 0 }, ""); history.pushState({ bv: "read" }, "", "#bible"); } catch (e) {} }
-$("bBooks").onclick = e => { const b = e.target.closest("[data-bk]"); if (b){ bibleMark(scrY()); st.pos = {b:+b.dataset.bk, c:0}; save(); showBible(); scrTo(0);} };
+$("bBooks").onclick = e => { const b = e.target.closest("[data-bk]"); if (b){ bibleMark(scrY()); st.pos = {b:+b.dataset.bk, c:0}; st.cont = {b:+b.dataset.bk, c:0}; save(); showBible(); scrTo(0);} };
 $("bChaps").onclick = e => { const b = e.target.closest("[data-c]"); if (b) move(st.pos.b, +b.dataset.c); };
 $("bBack").onclick = () => { const hs = history.state || {}; if (hs.bv == "read" && !hs.ext) history.back(); else { if (hs.ext) try { history.replaceState({ bv: "list", y: 0 }, ""); } catch (e) {} showBible("list"); scrTo(0); setTimeout(navUpdate, 0); } };
 $("bNext").onclick = () => { const {b,c} = st.pos, i = ORD_POS[b]; if (c+1 < lenOf(b)) move(b, c+1); else if (i < ORDER.length-1) move(ORDER[i+1], 0); };
@@ -2182,7 +2194,7 @@ function route(){
   document.body.classList.toggle("sm", t == "sprosit"); if (t == "sprosit") showSprosit(spm ? +spm[1] : 0);
   document.body.classList.toggle("tm", t == "temy"); if (t == "temy") showTemy(tmm ? tmm[1] : "");
   document.body.classList.toggle("im", t == "icons"); if (t == "icons") showIcons(icm && icm[1] != "test" ? +icm[1] : 0, icm && icm[1] == "test");
-  document.body.classList.toggle("qm", t == "quiz"); if (t == "quiz") qzHome();
+  document.body.classList.toggle("qm", t == "quiz"); if (t == "quiz") { if (qzKeep && G && !$("qzPlay").hidden) qzKeep = false; else { qzKeep = false; qzHome(); } }
   document.body.classList.toggle("lm", t == "steps"); if (t == "steps") showSteps(lsm ? +lsm[1] : 0);
   document.querySelectorAll("nav.tabs a").forEach(a => { if (a.dataset.t == TABOF[t]) a.setAttribute("aria-current","page"); else a.removeAttribute("aria-current"); });
   if (t == "widgets") renderWidgets();
@@ -2331,7 +2343,7 @@ function route(){
   function pIndex(){
     const out = [];
     for (const g of GROUPS) {
-      if (!g.pack) g.ids.forEach((id, k) => { if (P[id]) out.push({ t: P[id].t, s: g.t + (P[id].s ? " · " + P[id].s : ""), g: g.id, sel: '#gList > li:nth-child('+(k + 1 + (g.nach ? 1 : 0))+') > details' }); });
+      if (!g.pack) g.ids.forEach((id, k) => { if (P[id]) out.push({ t: P[id].t, s: g.t + (/^akafist_/.test(id) ? " · полный текст в приложении" : P[id].s ? " · " + P[id].s : ""), g: g.id, sel: '#gList > li:nth-child('+(k + 1 + (g.nach ? 1 : 0))+') > details' }); });
       else if (D[g.pack]) D[g.pack].items.forEach((it, i) => out.push({ t: it.t, s: g.t + (it.c ? " · " + it.c : it.s ? " · " + it.s : ""), g: g.id, c: it.c, sel: 'details[data-i="'+i+'"]' })); }
     for (const p of PACKS.filter(x => x.into)) if (D[p.file]) D[p.file].items.forEach((it, i) => out.push({ t: it.t, s: ((GROUPS.find(g => g.id == p.into) || {}).t || "") + (it.s ? " · " + it.s : ""), g: p.into, sel: 'details[data-pk="'+p.file+'"][data-i="'+i+'"]' }));
     if (ICN) for (const x of ICN.items) if (x.img) out.push({ t: x.t, s: "Икона" + (x.who ? " · " + x.who : ""), href: "#icons-" + x.n });
@@ -2349,7 +2361,7 @@ function route(){
     for (const p of PACKS) if (!p.kind && p.file != "pack-psalter" && !D[p.file]) loadData(p.file).then(x => { D[p.file] = x; pFindRun(); }).catch(() => {});
     if (!ICN) loadData("icons").then(x => { ICN = x; pFindRun(); }).catch(() => {}); });
   $("pRes").addEventListener("click", e => { const b = e.target.closest("[data-pf]"); if (!b) return; const r = RES[+b.dataset.pf]; if (!r) return;
-    if (r.c) window.pkOcc(r.c); pOpenCat(catOf(r.g), r.g); $("pFind").value = ""; $("pRes").hidden = true;
+    if (r.c) window.pkOcc(r.c); pOpenCat(catOf(r.g), r.g); // запрос и результаты остаются: «Назад» вернёт к ним
     let k = 0; const t = () => { const d = $("gList").querySelector(r.sel); if (d && !/Загружаю/.test($("gList").textContent)) { $("gList").querySelectorAll("details[open]").forEach(x => { if (x != d) x.open = false; }); d.open = true; d.scrollIntoView({ block: "start" }); } else if (++k < 40) setTimeout(t, 100); }; setTimeout(t, 30); });
 }
 // Повторное нажатие на вкладку меню: из раздела молитв или главы Библии — на главную вкладки
@@ -2394,6 +2406,7 @@ addEventListener("hashchange", e => { const o = (e.oldURL || "").split("#")[1] |
   SCR[o] = scrY(); prevHash = o; const back = FROM[o] === n; if (!back) FROM[n] = o;
   if (back) { if (TRAIL.length && TRAIL[TRAIL.length - 1] == n) TRAIL.pop(); } else if (!navReset && o != n) TRAIL.push(o);
   navReset = false; route(); navUpdate(); setTimeout(navUpdate, 0); setTimeout(navUpdate, 500);
+  if (syBusy || (history.state || {}).sy != null) return; // место этой записи восстанавливает syRestore
   const y = back ? SCR[n] : null; if (y == null) { scrTo(0); return; }
   let k = 0; const t = () => { scrTo(y); if (Math.abs(scrY() - y) > 2 && ++k < 20) setTimeout(t, 50); }; t(); });
 // Стрелка «‹»: если пришли с той страницы, куда она ведёт, это шаг назад по истории, чтобы кнопка «Назад» телефона потом не возвращала в вопрос
@@ -2406,7 +2419,34 @@ document.addEventListener("click", e => { const sm = e.target.closest("#gList de
     if (d.open) { pvOpen = d; if (hs.pv) history.replaceState({ pv: 1, py: hs.py, pc: hs.pc, ph: hs.ph }, ""); else { history.replaceState(Object.assign({}, hs, { py: y }), ""); history.pushState({ pv: 1, py: y, pc: hs.pc || pcat, ph: hs.ph }, "", "#prayers"); } }
     else if (hs.pv && pvOpen == d) { pvOpen = null; history.back(); } } catch (x) {} }, 0); });
 addEventListener("popstate", () => setTimeout(navUpdate, 0));
-addEventListener("popstate", e => { const hs = e.state || {}, keep = y => { let k = 0; const t = () => { scrTo(y); if (Math.abs(scrY() - y) > 2 && ++k < 20) setTimeout(t, 50); }; t(); };
+// Место на экране для каждой записи истории: «Назад» и «Вперёд» возвращают туда, где человек читал,
+// даже если он менял размер букв (якорь — абзац или заголовок у верха экрана, а не только пиксели)
+let syBusy = 0, syT = 0;
+const secNow = () => [...document.querySelectorAll("main.wrap > section")].find(x => !x.hidden);
+function syAnchor(sec){
+  const R = SC.getBoundingClientRect(), top = R.top;
+  // Абзац или заголовок у верха экрана: самый внутренний, чтобы после смены размера букв вернуться именно к нему
+  let el = null;
+  for (const dy of [12, 40, 80]) { let x = document.elementFromPoint(R.left + R.width / 2, top + dy);
+    while (x && x != sec && !x.matches("p,h2,h3,h4,summary,li,.pkh,.card,sup")) x = x.parentElement;
+    if (x && x != sec && sec.contains(x)) { el = x.tagName == "SUP" ? x.parentElement : x; break; } }
+  if (!el) for (const x of sec.querySelectorAll("p,h2,h3,summary,.pkh")) { if (x.closest("[hidden]")) continue; const r = x.getBoundingClientRect(); if (r.bottom > top + 4 && r.height > 0) { el = x; break; } }
+  if (!el) return null;
+  const path = []; let x = el; while (x && x != sec) { path.unshift([...x.parentElement.children].indexOf(x)); x = x.parentElement; }
+  return [sec.id, path, el.tagName, Math.round(el.getBoundingClientRect().top - top)];
+}
+function syFind(a){ const sec = a && document.getElementById(a[0]); if (!sec || sec.hidden) return null; let x = sec; for (const i of a[1]) { x = x.children[i]; if (!x) return null; } return x.tagName == a[2] ? x : null; }
+function sySave(){ if (syBusy) return; const sec = secNow(); if (!sec) return;
+  try { history.replaceState(Object.assign({}, history.state || {}, { sy: scrY(), sa: syAnchor(sec) }), ""); } catch (e) {} }
+SC.addEventListener("scroll", () => { clearTimeout(syT); syT = setTimeout(sySave, 300); }, { passive: true });
+document.addEventListener("click", () => { clearTimeout(syT); sySave(); }, true); // до перехода: запомнить место именно в этой записи
+function syRestore(hs){ syBusy = Date.now(); let k = 0;
+  const t = () => { const el = syFind(hs.sa), top = SC.getBoundingClientRect().top;
+    const y = el ? scrY() + (el.getBoundingClientRect().top - top) - hs.sa[3] : hs.sy;
+    scrTo(y); if (Math.abs(scrY() - y) > 2 && ++k < 24) setTimeout(t, 60); else setTimeout(() => { syBusy = 0; }, 120); };
+  setTimeout(t, 30); }
+addEventListener("popstate", e => { const hs = e.state || {}; if (hs.sy != null) syRestore(hs); });
+addEventListener("popstate", e => { const hs = e.state || {}, keep = y => { if (hs.sy != null) return; let k = 0; const t = () => { scrTo(y); if (Math.abs(scrY() - y) > 2 && ++k < 20) setTimeout(t, 50); }; t(); };
   if (location.hash == "#bible" && !$("bible").hidden) { if (hs.bv == "list") { showBible("list"); keep(hs.y || 0); } else if (hs.bv == "read") { showBible(); scrTo(0); } }
   if (location.hash == "#prayers" && !$("prayers").hidden && !hs.pv && pvOpen) { const d = pvOpen; pvOpen = null; if (d.isConnected && d.open) d.open = false; keep(hs.py || 0); }
   // «Назад» из раздела молитв — к шести разделам на то же место
@@ -2422,6 +2462,26 @@ function fromWidget(t){
   route(); navUpdate(); scrTo(0);
 }
 window.fromWidget = fromWidget;
+// Сайт без интернета: сколько файлов уже сохранено в браузере (в приложении для Android всё встроено, карточка не нужна)
+if (!APP && "caches" in window && "serviceWorker" in navigator) {
+  const SH = ["index.html", "prayers.js", "cu.js", "meta.js", "path.js", "widgets.js", "packs.js", "fonts/fonts.css"],
+    DT = ["rules", "akathists", "lessons", "sprosit", "temy", "icons", "memo-nikolski", "saints2027", "saints2028", "readings2027", "readings2028", "post-dni2028", "kalendar-2026-12"].map(n => "data/" + n + ".json");
+  const offStat = async () => { let L = null;
+    try { const r = await fetch("offline.json", { cache: "no-cache" }); if (r.ok) { L = (await r.json()).files.map(f => f[0]); localStorage.setItem("pravapp.offl", JSON.stringify(L)); } } catch (e) {}
+    if (!L) try { L = JSON.parse(localStorage.getItem("pravapp.offl") || "null"); } catch (e) {}
+    const all = [...new Set(SH.concat(DT, L || []))]; let have = 0;
+    for (const f of all) try { if (await caches.match(f, { ignoreSearch: true })) have++; } catch (e) {}
+    $("offCard").hidden = false;
+    const full = L && have == all.length;
+    $("offT").textContent = full ? "✓ Все тексты, картинки и шрифты сохранены: " + have + " из " + all.length + " файлов. Разделы открываются без интернета."
+      : "Сохранено " + have + " из " + all.length + " файлов" + (L ? "" : " (полный список ещё не получен)") + ". Без интернета откроется только сохранённое. Остальное докачается при открытии с интернетом.";
+    $("offGo").hidden = !!full; };
+  $("offGo").onclick = () => { $("offT").textContent = "Сохраняю… Не закрывайте страницу минуту.";
+    navigator.serviceWorker.ready.then(r => r.active && r.active.postMessage("fill")).catch(() => {}); setTimeout(offStat, 60000); };
+  navigator.serviceWorker.addEventListener("message", e => { if (e.data === "filled") offStat(); });
+  addEventListener("hashchange", () => { if (location.hash == "#settings") offStat(); });
+  if (location.hash == "#settings") offStat();
+}
 if (/[?&]w=1/.test(location.search)) fromWidget(location.hash.slice(1)); else route();
 // Новый день: если страница осталась открытой после полуночи, при возвращении в приложение главная и план перерисовываются на новую дату.
 // В молитвах и Библии ничего не сбрасывается: обновление случится, когда человек сам перейдёт на главную или в план.
