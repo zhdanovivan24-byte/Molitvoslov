@@ -360,6 +360,7 @@ mark.pmn{background:var(--band);color:var(--acc);font-weight:700;border-radius:4
 .wimg{display:block;width:100%;height:auto;border-radius:14px;margin:0 0 12px}.dlc{position:relative}.dlc .row{margin-top:10px}.dlc .btn{text-decoration:none}
 .upd{position:relative;border-color:var(--acc)}.updt{font-weight:700;font-size:18px;margin:0;padding-right:44px}.updx{position:absolute;top:12px;right:12px;width:40px;height:40px;border-radius:50%;border:1px solid var(--line);background:var(--card);color:var(--mute);font-size:16px;padding:0}
 #settings .size{margin-left:0}
+.utrorow{display:flex;align-items:center;gap:10px;min-height:44px;font-size:17px}.utrorow input[type=checkbox]{width:22px;height:22px;flex:none}.utrorow input[type=time]{font:inherit;font-size:18px;padding:8px 10px;border:1px solid var(--line);border-radius:12px;background:var(--card);color:var(--ink)}
 .calhd b{white-space:nowrap}@media(max-width:374px){.calhd b{font-size:22px}.calgrid{gap:2px}.calgrid button{font-size:15px;border-radius:10px}}
 </style>
 </head>
@@ -621,6 +622,14 @@ addEventListener("DOMContentLoaded", () => {
 </section>
 <section id="settings" hidden>
   <div class="qzbar"><button class="qzback" id="setBack" type="button" aria-label="Назад">‹</button><h2>Настройки</h2></div>
+  <div class="card" id="utroCard" hidden>
+    <p class="lbl">Утреннее уведомление</p>
+    <label class="utrorow"><input type="checkbox" id="utroOn"> <span>Каждый день напоминать об утренних молитвах</span></label>
+    <label class="utrorow">Время <input type="time" id="utroT" value="08:00" step="300"></label>
+    <p class="note" id="utroMsg" aria-live="polite" style="margin:8px 0 0"></p>
+    <div class="row" style="margin-top:12px"><button class="btn" id="utroTest" type="button">Показать сейчас</button><button class="btn" id="utroSet" type="button" hidden>Разрешить в настройках телефона</button></div>
+    <p class="note" style="margin:8px 0 0">В уведомлении — «Утренние молитвы готовы» и чтение дня. Нажмите на него, и откроется утреннее правило. Работает без интернета; иногда может прийти на несколько минут позже.</p>
+  </div>
   <div class="card">
     <p class="lbl">Размер букв</p>
     <div class="row" style="align-items:center"><div class="size"><button id="sMinus" aria-label="Мельче">А−</button><button id="sPlus" aria-label="Крупнее">А+</button></div><span class="note" id="sFs" style="margin:0"></span></div>
@@ -2422,6 +2431,21 @@ function fromWidget(t){
   route(); navUpdate(); scrTo(0);
 }
 window.fromWidget = fromWidget;
+// Утреннее уведомление (только в Android-приложении, где мост это умеет)
+if (APP && APP.utroState) {
+  const show = () => { let st = {}; try { st = JSON.parse(APP.utroState()); } catch (e) {}
+    $("utroCard").hidden = false; $("utroOn").checked = !!st.on;
+    $("utroT").value = String(st.h ?? 8).padStart(2, "0") + ":" + String(st.m ?? 0).padStart(2, "0");
+    $("utroSet").hidden = !!st.allowed || !st.asked;
+    $("utroMsg").textContent = !st.allowed && st.asked ? "Телефон не разрешает «Лампаде» показывать уведомления. Разрешите их в настройках телефона."
+      : st.on ? "Уведомление придёт каждый день в " + $("utroT").value + "." : "Уведомление выключено."; };
+  const save = () => { const [h, m] = ($("utroT").value || "08:00").split(":").map(Number); try { APP.utroSet(!!$("utroOn").checked, h || 0, m || 0); } catch (e) {} show(); };
+  $("utroOn").onchange = save; $("utroT").onchange = save;
+  $("utroTest").onclick = () => { let ok = false; try { ok = APP.utroTest(); } catch (e) {} if (!ok) show(); else $("utroMsg").textContent = "Уведомление отправлено: посмотрите вверху экрана."; };
+  $("utroSet").onclick = () => { try { APP.utroSettings(); } catch (e) {} };
+  window.lampadaUtro = show; document.addEventListener("visibilitychange", () => { if (!document.hidden) show(); }); show();
+}
+
 if (/[?&]w=1/.test(location.search)) fromWidget(location.hash.slice(1)); else route();
 // Новый день: если страница осталась открытой после полуночи, при возвращении в приложение главная и план перерисовываются на новую дату.
 // В молитвах и Библии ничего не сбрасывается: обновление случится, когда человек сам перейдёт на главную или в план.

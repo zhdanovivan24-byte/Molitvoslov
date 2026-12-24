@@ -1,13 +1,16 @@
 package kz.molitvoslov.app;
 
+import android.Manifest;
 import android.app.Activity;
 import android.appwidget.AppWidgetManager;
 import android.content.ComponentName;
 import android.content.Intent;
 import android.content.pm.PackageInfo;
+import android.content.pm.PackageManager;
 import android.net.Uri;
 import android.os.Build;
 import android.os.Bundle;
+import android.provider.Settings;
 import android.view.View;
 import android.view.Window;
 import android.webkit.JavascriptInterface;
@@ -65,7 +68,8 @@ public class MainActivity extends Activity {
       try { return getPackageManager().getPackageInfo(getPackageName(), 0).versionName; } catch (Exception e) { return ""; }
     }
     /** Читает version.json с сайта в фоне (не из WebView: без ограничений CORS и без кэша) и отдаёт ответ странице. */
-    @JavascriptInterface public void checkUpdate() {
+    // Проба: проверка обновлений выключена (метод не виден странице), чтобы проба не предлагала рабочую версию.
+    public void checkUpdate() {
       new Thread(() -> {
         String body = null, err = null; HttpURLConnection c = null;
         try {
@@ -80,7 +84,7 @@ public class MainActivity extends Activity {
       }).start();
     }
     /** «Обновить»: APK скачивается браузером телефона только с нашего адреса; установку подтверждает человек. */
-    @JavascriptInterface public void openUpdate() {
+    public void openUpdate() {
       new Thread(() -> {
         String got = null; { HttpURLConnection c = null; try {
           c = (HttpURLConnection) new URL(UPD_JSON + "?t=" + (System.currentTimeMillis() / 60000)).openConnection();
@@ -98,6 +102,25 @@ public class MainActivity extends Activity {
         Intent i = new Intent(Intent.ACTION_SEND); i.setType("text/plain"); i.putExtra(Intent.EXTRA_SUBJECT, title); i.putExtra(Intent.EXTRA_TEXT, text);
         startActivity(Intent.createChooser(i, "Поделиться"));
       } catch (Exception e) { } });
+    }
+    /** Утреннее уведомление: состояние для Настроек. asked — разрешение уже спрашивали (или оно не нужно), значит, отказ можно поправить только в настройках телефона. */
+    @JavascriptInterface public String utroState() {
+      try { return new JSONObject().put("on", Utro.on(MainActivity.this)).put("h", Utro.hour(MainActivity.this)).put("m", Utro.minute(MainActivity.this))
+          .put("allowed", Utro.allowed(MainActivity.this)).put("asked", Build.VERSION.SDK_INT < 33 || Utro.p(MainActivity.this).getBoolean("asked", false)).toString(); } catch (Exception e) { return "{}"; }
+    }
+    @JavascriptInterface public void utroSet(boolean on, int h, int m) {
+      Utro.p(MainActivity.this).edit().putBoolean("on", on).putInt("h", Math.max(0, Math.min(23, h))).putInt("m", Math.max(0, Math.min(59, m))).apply();
+      Utro.schedule(MainActivity.this);
+      if (on) askNotif(false);
+    }
+    /** «Показать сейчас»: сразу показать уведомление; если разрешения ещё нет — спросить и показать после согласия. */
+    @JavascriptInterface public boolean utroTest() {
+      if (Utro.allowed(MainActivity.this)) return Utro.show(MainActivity.this);
+      askNotif(true); return false;
+    }
+    @JavascriptInterface public void utroSettings() {
+      runOnUiThread(() -> { try { startActivity(new Intent(Settings.ACTION_APP_NOTIFICATION_SETTINGS).putExtra(Settings.EXTRA_APP_PACKAGE, getPackageName())); }
+        catch (Exception e) { try { startActivity(new Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, Uri.parse("package:" + getPackageName()))); } catch (Exception x) { } } });
     }
     @JavascriptInterface public boolean prayedToday() { return PrayerWidget.prayedToday(MainActivity.this, BaseWidget.today()); }
   }
@@ -142,6 +165,22 @@ public class MainActivity extends Activity {
     });
     setContentView(web);
     if (state != null && getIntent().getStringExtra(EXTRA_TAB) == null) web.restoreState(state); else web.loadUrl(urlFor(getIntent()));
+  }
+
+  boolean testAfterAsk = false;
+  /** Спросить разрешение на уведомления (Android 13+) один раз; после ответа обновить карточку в Настройках. */
+  void askNotif(boolean test) {
+    runOnUiThread(() -> {
+      if (Build.VERSION.SDK_INT >= 33 && checkSelfPermission(Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED) {
+        testAfterAsk = test; Utro.p(this).edit().putBoolean("asked", true).apply();
+        requestPermissions(new String[]{Manifest.permission.POST_NOTIFICATIONS}, 71);
+      } else refreshUtro();
+    });
+  }
+  void refreshUtro() { if (web != null) web.evaluateJavascript("window.lampadaUtro&&lampadaUtro()", null); }
+  @Override public void onRequestPermissionsResult(int code, String[] perms, int[] res) {
+    super.onRequestPermissionsResult(code, perms, res);
+    if (code == 71) { if (testAfterAsk && Utro.allowed(this)) Utro.show(this); testAfterAsk = false; refreshUtro(); }
   }
 
   @Override protected void onNewIntent(Intent i) {

@@ -3,12 +3,12 @@ android {
   namespace "kz.molitvoslov.app"
   compileSdk 34
   defaultConfig {
-    applicationId "kz.molitvoslov.app"
+    applicationId "kz.molitvoslov.app.proba"
     minSdk 26
     targetSdk 34
     def run = System.getenv("GITHUB_RUN_NUMBER") ?: "1"
     versionCode Integer.parseInt(run)
-    versionName "1.0." + run
+    versionName "1.0." + run + "-проба"
   }
   buildTypes { release { minifyEnabled false } }
   compileOptions { sourceCompatibility JavaVersion.VERSION_17; targetCompatibility JavaVersion.VERSION_17 }
