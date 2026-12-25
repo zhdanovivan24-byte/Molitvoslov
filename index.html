@@ -457,7 +457,7 @@ addEventListener("DOMContentLoaded", () => {
     <h2 class="pgh">Молитвы</h2>
     <input type="search" id="pFind" class="spfind" placeholder="Найти молитву или святого" aria-label="Поиск молитвы или святого" autocomplete="off">
     <ul class="sres" id="pRes" hidden></ul>
-    <a class="card tcont pcont" id="pCont" href="#prayers" hidden><span><small class="lbl">Продолжить с места</small><b id="pContT"></b><small id="pContS"></small></span><span class="lsgo" aria-hidden="true">›</span></a>
+    <a class="card tcont pcont" id="pCont" href="#prayers" hidden><span><small class="lbl" id="pContL">Продолжить с места</small><b id="pContT"></b><small id="pContS"></small></span><span class="lsgo" aria-hidden="true">›</span></a>
     <div class="tiles" id="pCats"></div>
     <a class="card tcont" id="pmnTile" href="#pomyannik"><span><small class="lbl">Помянник</small><b>Имена близких</b><small>О здравии и об упокоении: имена сами встают в молитвы</small></span><span class="lsgo" aria-hidden="true">›</span></a>
     <a class="card tcont" id="uchTile" href="#uchit"><span><small class="lbl">Учить наизусть</small><b>Молитвы по памяти</b><small>По частям, спокойно, слова прячутся понемногу</small></span><span class="lsgo" aria-hidden="true">›</span></a>
@@ -1544,9 +1544,9 @@ function renderPHome(){
   $("pCats").innerHTML = PCATS.filter(c => catG(c.id).length).map(c => '<button class="tile" type="button" data-pc="'+c.id+'">'+PI(c.i)+'<b>'+esc(c.t)+'</b><small>'+esc(c.s)+'</small></button>').join("");
   let lg = null; try { lg = localStorage.getItem("pravapp.lastg"); } catch (e) {}
   const G = lg && GROUPS.find(g => g.id == lg), cont = $("pCont"); cont.hidden = !G; if (!G) return;
-  const rp = rpGet(G.id); if (rp) { $("pContT").textContent = G.t; $("pContS").textContent = "С того места: " + rp.t; return; }
+  const rp = rpGet(G.id); $("pContL").textContent = "Продолжить с места"; if (rp) { $("pContT").textContent = G.t; $("pContS").textContent = "С того места: " + rp.t; return; }
   let pos = null; try { pos = JSON.parse(localStorage.getItem("pravapp.pkpos" + (G.id == "p_comm" ? "" : "." + G.id)) || "null"); } catch (e) {}
-  $("pContT").textContent = G.t; $("pContS").textContent = pos && pos.g == G.id && pos.h ? "С того места: " + pos.h : "Открыть, где читали";
+  $("pContT").textContent = G.t; const h = pos && pos.g == G.id && pos.h; $("pContL").textContent = h ? "Продолжить с места" : "Недавно открывали"; $("pContS").textContent = h ? "С того места: " + pos.h : "Открыть с начала";
 }
 $("pCats").onclick = e => { const b = e.target.closest("[data-pc]"); if (b) pOpenCat(b.dataset.pc); };
 $("pCont").onclick = e => { e.preventDefault(); let lg = null; try { lg = localStorage.getItem("pravapp.lastg"); } catch (x) {} if (!lg) return;
