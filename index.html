@@ -358,6 +358,9 @@ mark.pmn{background:var(--band);color:var(--acc);font-weight:700;border-radius:4
 .sqt{flex:1;min-width:0;display:flex;align-items:center;gap:8px;min-height:44px;padding:4px 0;border:0;background:none;text-align:left;font-weight:700;font-size:15px;line-height:1.2}
 .sqt span{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.sqt i{flex:none;font-style:normal;color:var(--acc)}
 .sqbar .size{flex:none}
+.rulb{display:flex;align-items:center;justify-content:space-between;gap:10px;width:100%;min-height:44px;margin:0 0 12px;padding:8px 16px;border:1px solid var(--line);border-radius:14px;background:var(--card);text-align:left;font-size:15px;font-weight:700}.rulb i{font-style:normal;color:var(--acc)}#pBody.ropen .rulb i{transform:rotate(180deg)}
+#pBody.rul #gChips{flex-wrap:nowrap;overflow-x:auto;margin:0 -20px 12px;padding:0 20px;scrollbar-width:none}#pBody.rul #gChips::-webkit-scrollbar{display:none}#pBody.rul #gChips .chip{flex:none}
+#pBody.rul .curow{margin:0 0 14px!important}#pBody.rul:not(.ropen) .curow,#pBody.rul:not(.ropen) #ruleOpt,#pBody.rul:not(.ropen) #gNote,#pBody.rul:not(.ropen) #cuNote,#pBody.rul:not(.ropen) .sqch{display:none}
 .sqtoc{position:absolute;left:20px;right:20px;top:100%;max-height:60vh;overflow-y:auto;overscroll-behavior:contain;background:var(--card);border:1px solid var(--line);border-radius:0 0 18px 18px;box-shadow:0 8px 24px rgba(0,0,0,.18)}
 .sqtoc button{display:block;width:100%;min-height:48px;padding:10px 16px;border:0;border-top:1px solid var(--line);background:none;text-align:left;font-size:16px;line-height:1.3}.sqtoc button:first-child{border-top:0}.sqtoc button[aria-current]{color:var(--acc);font-weight:700}
 #pBody.seqb>.row:first-child .size{display:none}
@@ -462,8 +465,9 @@ addEventListener("DOMContentLoaded", () => {
   <div id="pBody" hidden>
   <div class="row" style="margin-bottom:14px"><div class="qzbar" style="margin:0"><button class="qzback" id="pBack" type="button" aria-label="Ко всем разделам молитв">‹</button><h2 id="pCatT">Молитвы</h2></div>
     <div class="size"><button id="fMinus" aria-label="Мельче">А−</button><button id="fPlus" aria-label="Крупнее">А+</button></div></div>
-  <div class="row" style="margin:-4px 0 14px"><button class="cubtn" id="cuBtn" type="button" aria-pressed="false"><span>Ѻ҆́ч҃е</span>Старинные буквы</button></div>
   <div class="chips" id="gChips"></div>
+  <button class="rulb" id="rulB" type="button" aria-expanded="false" hidden><span id="rulT"></span><i aria-hidden="true">▾</i></button>
+  <div class="row curow" style="margin:-4px 0 14px"><button class="cubtn" id="cuBtn" type="button" aria-pressed="false"><span>Ѻ҆́ч҃е</span>Старинные буквы</button></div>
   <div class="ruleopt" id="ruleOpt" hidden></div>
   <p class="note" id="gNote" style="margin:-8px 0 12px"></p>
   <p class="note" id="cuNote" style="margin:-4px 0 12px" hidden>Церковнославянские тексты взяты из изданий Часослова, Псалтири следованной, Служебника и Минеи, набранных проектом Ponomar. Шрифт Ponomar Unicode, свободная лицензия SIL OFL.</p>
@@ -1526,7 +1530,7 @@ const catOf = g => (PCATS.find(c => c.g.includes(g)) || PCATS[0]).id;
 const catG = c => GROUPS.filter(g => catOf(g.id) == c);
 let pcat = null, pEnter = false;
 const chipG = () => catG(pcat || catOf(grp));
-function pShow(){ $("pHome").hidden = !!pcat; $("pBody").hidden = !pcat; renderPHome(); }
+function pShow(){ $("pHome").hidden = !!pcat; $("pBody").hidden = !pcat; renderPHome(); if (pcat) sqCur(); }
 function pChips(){ const G = chipG(), c = PCATS.find(x => x.id == (pcat || catOf(grp)));
   $("gChips").hidden = G.length < 2; $("pCatT").textContent = c ? c.t : "Молитвы";
   if (pcat) try { localStorage.setItem("pravapp.lastg", grp); } catch (e) {} }
@@ -1590,17 +1594,19 @@ const isRuleG = g => g == "utro" || g == "vecher", seqOn = () => pSeq && isRuleG
 const rpT = d => { const x = d.querySelector("summary > span"); return x ? (x.firstChild ? x.firstChild.textContent : "").trim() : ""; };
 function seqApply(){
   const on = seqOn(), R = isRuleG(grp), L = rpD(); $("gList").classList.toggle("seq", on); $("pBody").classList.toggle("seqb", on);
-  $("seqBox").hidden = !R; if (!R) { $("sqBar").hidden = true; return; }
+  $("seqBox").hidden = $("rulB").hidden = !R; $("pBody").classList.toggle("rul", R); if (!R) { $("sqBar").hidden = true; return; }
+  $("rulT").textContent = (ruleMode == "full" ? "Полное, " + (ruleForm == "f" ? "женская" : "мужская") + " форма" : "Краткое") + (pSeq ? ", подряд" : ", по одной молитве");
   const rp = rpGet(grp);
-  $("seqBox").innerHTML = '<div class="chips">'+[[1, "Читать подряд"], [0, "По одной молитве"]].map(([k, t]) => '<button class="chip sm" type="button" data-sq="'+k+'" aria-pressed="'+(!!k == pSeq)+'">'+t+'</button>').join("")+'</div>'
+  $("seqBox").innerHTML = '<div class="chips sqch">'+[[1, "Читать подряд"], [0, "По одной молитве"]].map(([k, t]) => '<button class="chip sm" type="button" data-sq="'+k+'" aria-pressed="'+(!!k == pSeq)+'">'+t+'</button>').join("")+'</div>'
     + (rp ? '<button class="btn pri sqgo" type="button" data-sqgo="1">Продолжить: '+esc(rp.t)+'</button>' : '');
   $("sqBar").hidden = !on || !L.length; $("sqToc").hidden = true; $("sqT").setAttribute("aria-expanded", "false");
   L.forEach(d => { d.querySelector("summary").tabIndex = on ? -1 : 0; if (on) d.open = true; });
   $("sqToc").innerHTML = on ? L.map((d, i) => '<button type="button" data-si="'+i+'">'+esc(rpT(d))+'</button>').join("") : ""; sqCur(); }
 const sqH = () => $("sqBar").hidden || $("prayers").hidden || $("pBody").hidden ? 0 : $("sqBar").offsetHeight; // сколько места вверху занимает строка с оглавлением
-function sqCur(){ if ($("sqBar").hidden) return; const y = $("sqBar").getBoundingClientRect().bottom + 12, L = rpD(); let i = 0; L.forEach((d, k) => { if (d.getBoundingClientRect().top <= y) i = k; });
+function sqCur(){ if (!sqH()) return; const y = $("sqBar").getBoundingClientRect().bottom + 12, L = rpD(); let i = 0; L.forEach((d, k) => { if (d.getBoundingClientRect().top <= y) i = k; });
   if (!L[i]) return; const t = rpT(L[i]); if ($("sqN").textContent != t) $("sqN").textContent = t; $("sqToc").querySelectorAll("button").forEach((b, k) => { if (k == i) b.setAttribute("aria-current", "true"); else b.removeAttribute("aria-current"); }); }
 const sqToc = on => { $("sqToc").hidden = !on; $("sqT").setAttribute("aria-expanded", String(on)); if (on) { sqCur(); const c = $("sqToc").querySelector("[aria-current]"); if (c) $("sqToc").scrollTop = Math.max(0, c.offsetTop - 80); } };
+$("rulB").onclick = () => { const o = $("pBody").classList.toggle("ropen"); $("rulB").setAttribute("aria-expanded", String(o)); }; // настройка правила свёрнута в одну строку, чтобы сразу был виден текст
 $("sqT").onclick = () => sqToc($("sqToc").hidden);
 $("sqToc").onclick = e => { const b = e.target.closest("[data-si]"); if (!b) return; sqToc(false); const d = rpD()[+b.dataset.si]; if (d) { rpTo({ i: +b.dataset.si, t: rpT(d), k: -1, o: 0 }); } };
 document.addEventListener("click", e => { if (!$("sqToc").hidden && !e.target.closest("#sqBar")) sqToc(false); });
