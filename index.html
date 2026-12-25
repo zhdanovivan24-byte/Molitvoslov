@@ -288,6 +288,8 @@ body.im main>.card,body.tm main>.card,body.sm main>.card,body.pm main>.card{disp
 .spsrc{font-size:.85em}.spn{color:var(--acc)}
 .tmgrp{margin:0 0 18px}.tmgrp h3{font-family:"Cormorant Garamond","PT Serif",Georgia,serif;font-size:22px;margin:0 0 8px}
 .tmlist{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:10px}.tmlist a{display:block;padding:12px 14px;border:1px solid var(--line);border-radius:14px;background:var(--card);color:var(--ink);text-decoration:none;font-weight:700;line-height:1.3}
+.zp h3{font-family:"Cormorant Garamond","PT Serif",Georgia,serif;font-size:28px;line-height:1.15;margin:0 0 4px}.zp>.note{margin:0 0 14px}.zp .lsbtns+.note{margin:12px 0 0}
+ol.zpl{list-style:none;margin:0;padding:0;counter-reset:zp}.zpl li{counter-increment:zp;position:relative;margin:0;padding:14px 0 14px 48px;border-top:1px solid var(--line)}.zpl li::before{content:counter(zp);position:absolute;left:0;top:14px;width:32px;height:32px;border-radius:50%;border:1px solid var(--acc);color:var(--acc);font:700 16px/30px "PT Sans",sans-serif;text-align:center}.zpl p{margin:0}.zpl small{display:block;color:var(--mute);font:14px/1.4 "PT Sans",sans-serif;margin-top:4px}
 .tmv{margin:0 0 1em}.tmv b{display:block;color:var(--acc);font-family:"PT Sans",sans-serif;font-size:.8em;letter-spacing:.02em;margin:0 0 2px}
 .lsmemo{margin:1.2em 0;border:1px solid var(--line);border-radius:12px;padding:10px 14px;background:var(--band)}.lsmemo summary{cursor:pointer;font-weight:700;color:var(--acc)}.tmo{font-style:italic}.tmo small{display:block;font-style:normal;color:var(--mute);font-size:.8em;margin-top:4px}.tmhelp{border-left:3px solid var(--acc);background:var(--band);padding:10px 12px;border-radius:8px;margin:1em 0}
 .tmicon{display:flex;gap:12px;align-items:center;text-decoration:none;color:var(--ink);margin:.4em 0 1em}.tmicon img{width:60px;height:80px;object-fit:contain;background:var(--band);border-radius:8px;border:1px solid var(--line)}
@@ -606,6 +608,9 @@ addEventListener("DOMContentLoaded", () => {
     <div class="lrn" id="spCard">
       <a class="lsent" href="#sprosit"><span><b>Вопросы и ответы</b><small>50 вопросов о вере, храме, молитве и жизни: короткие ответы</small></span><span class="lsgo" aria-hidden="true">›</span></a>
     </div>
+    <div class="lrn" id="zpEnt">
+      <a class="lsent" href="#zapovedi"><span><b>Заповеди</b><small>Десять заповедей и заповеди блаженства словами Библии</small></span><span class="lsgo" aria-hidden="true">›</span></a>
+    </div>
     <div class="lrn" id="pstEnt">
       <a class="lsent" href="#post"><span><b>Пост</b><small>Как поститься, меню на каждый день и постные рецепты</small></span><span class="lsgo" aria-hidden="true">›</span></a>
     </div>
@@ -756,6 +761,23 @@ addEventListener("DOMContentLoaded", () => {
   <div class="qzbar"><a class="qzback" id="pstBack" href="#vera" aria-label="Назад">‹</a><div class="qzhd"><small id="pstG">Вера</small><b id="pstT">Пост</b></div></div>
   <div id="pstBody"><p class="note">Загружаю…</p></div>
   <p class="note pstsrc">По материалам «Азбуки веры» (azbyka.ru), календаря «Православие.Ru» и Типикона. Меру поста для себя определяйте со священником, а при болезни сначала с врачом.</p>
+</section>
+<section id="zapovedi" hidden>
+  <div class="qzbar"><a class="qzback" href="#vera" aria-label="Назад">‹</a><h2>Заповеди</h2></div>
+  <div class="card zp">
+    <h3>Десять заповедей</h3>
+    <p class="note">Бог дал их народу через Моисея на горе Синай.</p>
+    <ol class="zpl lstext" id="zpTen"></ol>
+    <div class="lsbtns"><button class="btn" type="button" data-zp="28-19-2-17">Открыть Исход, глава 20</button><button class="btn" type="button" data-zp="31-4-6-21">Второзаконие, глава 5</button></div>
+    <p class="note">Во Второзаконии Моисей повторяет эти же заповеди народу.</p>
+  </div>
+  <div class="card zp">
+    <h3>Заповеди блаженства</h3>
+    <p class="note">Господь Иисус Христос произнёс их в Нагорной проповеди.</p>
+    <ol class="zpl lstext" id="zpBl"></ol>
+    <div class="lsbtns"><button class="btn" type="button" data-zp="0-4-3-12">Открыть от Матфея, глава 5</button></div>
+  </div>
+  <p class="note">Синодальный перевод, как в разделе «Библия». Скобки и слова в них стоят в самом издании.</p>
 </section>
 <section id="temy" hidden>
   <div id="tmHome">
@@ -2230,11 +2252,42 @@ function showSprosit(n){
 $("spFind").addEventListener("input", () => SPR && spRender());
 $("spChips").onclick = e => { const b = e.target.closest("[data-sg]"); if (b) { spGrp = b.dataset.sg; spRender(); } };
 $("spLinks").onclick = e => { const b = e.target.closest("[data-sp]"); if (b) tmPrayGo(JSON.parse($("spLinks").dataset.l)[+b.dataset.sp][1].slice(5)); };
+// Заповеди: слова Синодального перевода из этой же Библии (ot.json, nt.json), [первый стих, последний стих, тексты стихов].
+// Деление на десять и девять — по Катехизису святителя Филарета Московского.
+const ZAP = {
+  ten: { b: 28, c: 19, n: "Исх. 20:", L: [
+    [2, 3, ["Я Господь, Бог твой, Который вывел тебя из земли Египетской, из дома рабства;", "да не будет у тебя других богов пред лицем Моим."]],
+    [4, 6, ["Не делай себе кумира и никакого изображения того, что на небе вверху, и что на земле внизу, и что в воде ниже земли;", "не поклоняйся им и не служи им, ибо Я Господь, Бог твой, Бог ревнитель, наказывающий детей за вину отцов до третьего и четвертого рода, ненавидящих Меня,", "и творящий милость до тысячи родов любящим Меня и соблюдающим заповеди Мои."]],
+    [7, 7, ["Не произноси имени Господа, Бога твоего, напрасно, ибо Господь не оставит без наказания того, кто произносит имя Его напрасно."]],
+    [8, 11, ["Помни день субботний, чтобы святить его;", "шесть дней работай и делай [в них] всякие дела твои,", "а день седьмой — суббота Господу, Богу твоему: не делай в оный никакого дела ни ты, ни сын твой, ни дочь твоя, ни раб твой, ни рабыня твоя, ни [вол твой, ни осел твой, ни всякий] скот твой, ни пришлец, который в жилищах твоих;", "ибо в шесть дней создал Господь небо и землю, море и всё, что в них, а в день седьмой почил; посему благословил Господь день субботний и освятил его."]],
+    [12, 12, ["Почитай отца твоего и мать твою, [чтобы тебе было хорошо и] чтобы продлились дни твои на земле, которую Господь, Бог твой, дает тебе."]],
+    [13, 13, ["Не убивай."]],
+    [14, 14, ["Не прелюбодействуй."]],
+    [15, 15, ["Не кради."]],
+    [16, 16, ["Не произноси ложного свидетельства на ближнего твоего."]],
+    [17, 17, ["Не желай до́ма ближнего твоего; не желай жены ближнего твоего, [ни поля его,] ни раба его, ни рабыни его, ни вола его, ни осла его, [ни всякого скота его,] ничего, что у ближнего твоего."]] ] },
+  bl: { b: 0, c: 4, n: "Мф. 5:", L: [
+    [3, 3, ["Блаженны нищие духом, ибо их есть Царство Небесное."]],
+    [4, 4, ["Блаженны плачущие, ибо они утешатся."]],
+    [5, 5, ["Блаженны кроткие, ибо они наследуют землю."]],
+    [6, 6, ["Блаженны алчущие и жаждущие правды, ибо они насытятся."]],
+    [7, 7, ["Блаженны милостивые, ибо они помилованы будут."]],
+    [8, 8, ["Блаженны чистые сердцем, ибо они Бога узрят."]],
+    [9, 9, ["Блаженны миротворцы, ибо они будут наречены сынами Божиими."]],
+    [10, 10, ["Блаженны изгнанные за правду, ибо их есть Царство Небесное."]],
+    [11, 12, ["Блаженны вы, когда будут поносить вас и гнать и всячески неправедно злословить за Меня.", "Радуйтесь и веселитесь, ибо велика ваша награда на небесах: так гнали и пророков, бывших прежде вас."]] ] } };
+function showZap(){
+  if ($("zpTen").children.length) return;
+  const li = Z => Z.L.map(([a, b, t]) => '<li><p>'+t.map(esc).join(" ")+'</p><small>'+Z.n+a+(b > a ? "–" + b : "")+'</small></li>').join("");
+  $("zpTen").innerHTML = li(ZAP.ten); $("zpBl").innerHTML = li(ZAP.bl); }
+// Открыть главу в Библии с выделенными стихами; «Назад» возвращает на страницу заповедей
+$("zapovedi").addEventListener("click", e => { const b = e.target.closest("[data-zp]"); if (!b) return;
+  const [bk, c, v1, v2] = b.dataset.zp.split("-").map(Number); HL = { b: bk, c, v1, v2, s: null }; goRead(bk, c); });
 // Разделы
 // Вкладка меню для каждого раздела: план — в Библии; уроки, вопросы, темы, иконы, викторина — в Вере
-const TABOF = { post: "vera", pomyannik: "prayers", uchit: "prayers", today: "today", prayers: "prayers", bible: "bible", plan: "bible", calendar: "calendar", vera: "vera", quiz: "vera", steps: "vera", icons: "vera", temy: "vera", sprosit: "vera" };
+const TABOF = { post: "vera", pomyannik: "prayers", uchit: "prayers", today: "today", prayers: "prayers", bible: "bible", plan: "bible", calendar: "calendar", vera: "vera", quiz: "vera", steps: "vera", icons: "vera", temy: "vera", sprosit: "vera", zapovedi: "vera" };
 function route(){
-  const T = ["today","prayers","bible","plan","calendar","vera","settings","quiz","steps","icons","temy","sprosit","pomyannik","uchit"].concat(APP ? ["widgets"] : []); // «Видео» пока скрыто из меню
+  const T = ["today","prayers","bible","plan","calendar","vera","settings","quiz","steps","icons","temy","sprosit","pomyannik","uchit","zapovedi"].concat(APP ? ["widgets"] : []); // «Видео» пока скрыто из меню
   const pom = /^post(?:-([a-z0-9-]+))?$/.exec(location.hash.slice(1));
   const h = location.hash.slice(1), lsm = /^steps-(\d+)$/.exec(h), icm = /^icons-(\d+|test)$/.exec(h), tmm = /^temy-([a-z]+)$/.exec(h), spm = /^sprosit-(\d+)$/.exec(h);
   // С виджета «Сегодня»: день в календаре (calendar-ГГГГММДД) или чтение дня в Библии (chtenie-ГГГГММДД-служба-чтение)
@@ -2251,8 +2304,9 @@ function route(){
     if (META[b] && c >= 1 && c <= META[b][2]) { HL = { b, c: c-1, v1: v, v2: v, s: null }; goRead(b, c-1); return; } }
   if (dm) { const dd = new Date(+dm[1], +dm[2] - 1, +dm[3], 12); if (!isNaN(dd)) { calPick(dd); try { history.replaceState(null, "", "#today"); history.pushState(null, "", "#calendar"); TRAIL.length = 0; TRAIL.push("today"); FROM.calendar = "today"; } catch (e) {} if (chm) chOpen(dd, +chm[4], +chm[5], 0); } }
   const t = pom ? "post" : lsm ? "steps" : icm ? "icons" : tmm ? "temy" : spm ? "sprosit" : um ? "uchit" : dm ? "calendar" : T.includes(h) ? h : "today";
-  for (const s of ["today","prayers","bible","plan","calendar","vera","settings","video","widgets","quiz","steps","icons","temy","sprosit","post","pomyannik","uchit"]) $(s).hidden = s != t;
+  for (const s of ["today","prayers","bible","plan","calendar","vera","settings","video","widgets","quiz","steps","icons","temy","sprosit","post","pomyannik","uchit","zapovedi"]) $(s).hidden = s != t;
   if (t == "pomyannik") renderPmn();
+  if (t == "zapovedi") showZap();
   if (t == "uchit") { if (um) uchOpen(um[1]); else renderUchList(); }
   document.body.classList.toggle("pm", t == "post"); if (t == "post") showPost(pom[1] || "");
   document.body.classList.toggle("dt", t != "today"); // день, дата и пост — в шапке «Сегодня» и в «Календаре»; в остальных разделах шапка сжата
@@ -2447,7 +2501,7 @@ const SCR = {}, FROM = {}; let prevHash = null;
 // История переходов: откуда пришли. Кнопка «‹» вверху подписана тем, куда ведёт, и делает то же, что «Назад» телефона.
 const TRAIL = []; let navReset = false;
 const NAVL = { today: "К «Сегодня»", prayers: "К молитвам", bible: "К Библии", plan: "К плану чтения", calendar: "К календарю", vera: "К разделу «Вера»", settings: "К настройкам",
-  quiz: "К викторине", steps: "К урокам", icons: "К иконам", temy: "К темам", sprosit: "К вопросам", uchit: "К учению наизусть", post: "К разделу «Пост»", widgets: "К виджетам", pomyannik: "К помяннику" };
+  quiz: "К викторине", steps: "К урокам", icons: "К иконам", temy: "К темам", sprosit: "К вопросам", uchit: "К учению наизусть", post: "К разделу «Пост»", widgets: "К виджетам", pomyannik: "К помяннику", zapovedi: "К заповедям" };
 function navLabel(h){ let m;
   if ((m = /^sprosit-(\d+)$/.exec(h))) return "К вопросу " + m[1];
   if ((m = /^steps-(\d+)$/.exec(h))) return "К уроку " + m[1];
