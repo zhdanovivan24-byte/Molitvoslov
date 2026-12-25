@@ -1605,7 +1605,7 @@ function seqApply(){
 const sqH = () => $("sqBar").hidden || $("prayers").hidden || $("pBody").hidden ? 0 : $("sqBar").offsetHeight; // сколько места вверху занимает строка с оглавлением
 function sqCur(){ if (!sqH()) return; const y = $("sqBar").getBoundingClientRect().bottom + 12, L = rpD(); let i = 0; L.forEach((d, k) => { if (d.getBoundingClientRect().top <= y) i = k; });
   if (!L[i]) return; const t = rpT(L[i]); if ($("sqN").textContent != t) $("sqN").textContent = t; $("sqToc").querySelectorAll("button").forEach((b, k) => { if (k == i) b.setAttribute("aria-current", "true"); else b.removeAttribute("aria-current"); }); }
-const sqToc = on => { $("sqToc").hidden = !on; $("sqT").setAttribute("aria-expanded", String(on)); if (on) { sqCur(); const c = $("sqToc").querySelector("[aria-current]"); if (c) $("sqToc").scrollTop = Math.max(0, c.offsetTop - 80); } };
+const sqToc = on => { $("sqToc").hidden = !on; $("sqT").setAttribute("aria-expanded", String(on)); if (on) { $("sqToc").style.maxHeight = Math.max(180, SC.getBoundingClientRect().bottom - $("sqBar").getBoundingClientRect().bottom - 12) + "px"; sqCur(); const c = $("sqToc").querySelector("[aria-current]"); if (c) $("sqToc").scrollTop = Math.max(0, c.offsetTop - 80); } };
 $("rulB").onclick = () => { const o = $("pBody").classList.toggle("ropen"); $("rulB").setAttribute("aria-expanded", String(o)); }; // настройка правила свёрнута в одну строку, чтобы сразу был виден текст
 $("sqT").onclick = () => sqToc($("sqToc").hidden);
 $("sqToc").onclick = e => { const b = e.target.closest("[data-si]"); if (!b) return; sqToc(false); const d = rpD()[+b.dataset.si]; if (d) { rpTo({ i: +b.dataset.si, t: rpT(d), k: -1, o: 0 }); } };
@@ -1639,7 +1639,7 @@ function rpTo(p){ const my = ++rpSeq; rpBusy = my; let k = 0, last = null; const
     const box = d.querySelector(".pray"), el = p.k < 0 ? d : box && box.children[p.k]; if (!el) return false;
     const r = el.getBoundingClientRect(); scrTo(scrY() + r.top - SC.getBoundingClientRect().top - sqH() - 8 + r.height * p.o); last = scrY(); return true; };
   const t = () => { if (my != rpSeq || g != grp || $("prayers").hidden) return end(); if (put()) { [120, 400, 900].forEach((ms, n) => setTimeout(() => { if (my == rpSeq && g == grp && !$("prayers").hidden && !rpHand) put(); if (n == 2) { end(); sqCur(); } }, ms)); } else if (++k < 60) setTimeout(t, 100); else end(); };
-  rpHand = false; setTimeout(t, 0); }
+  rpHand = false; t(); } // первый раз сразу, чтобы два быстрых нажатия «А+» не сбили место
 let rpSeq = 0, rpHand = false; for (const n of ["touchstart", "wheel", "keydown", "mousedown"]) SC.addEventListener(n, () => { rpHand = true; }, { passive: true });
 let rpT0 = 0, sqF = 0; SC.addEventListener("scroll", () => { if ($("prayers").hidden || $("pBody").hidden) return;
   clearTimeout(rpT0); rpT0 = setTimeout(rpSave, 300); if (!sqF) sqF = requestAnimationFrame(() => { sqF = 0; sqCur(); }); }, { passive: true });
