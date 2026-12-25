@@ -407,7 +407,7 @@ addEventListener("DOMContentLoaded", () => {
 <main class="wrap">
 <button id="retBar" class="retbar" type="button" hidden></button>
 <section id="today">
-  <p class="testnote">Тестовая редакционная версия: тексты и разделы ещё проверяются и правятся. Замечания можно написать автору в WhatsApp (Настройки → Об авторе).</p>
+  <p class="testnote">Тестовая версия: тексты проверяются</p>
   <div class="card upd" id="newAddr" hidden>
     <p class="lbl">Новый адрес</p>
     <p style="margin:0">У «Лампады» теперь короткий адрес: <b>lampada-app.github.io</b>. Имена из Помянника и закладки сначала скопируйте здесь, а на новом адресе вставьте: Настройки → «Перенос записей».</p>
@@ -1398,8 +1398,10 @@ renderDaily();
 // Стих дня целиком, вопрос к себе и молитва дня. Прежние отметки «пути» (st.path) не показываются, но в записях человека сохраняются.
 const keyOf = d => d.getFullYear() + "-" + String(d.getMonth()+1).padStart(2,"0") + "-" + String(d.getDate()).padStart(2,"0");
 const vDay = Math.floor(Date.UTC(today.getFullYear(), today.getMonth(), today.getDate()) / 864e5);
+// Стих, который в Библии начинается с середины фразы, показываем с многоточием; сам текст не меняется
+const vdShow = t => (/^[^А-ЯЁа-яё]*[а-яё]/.test(t) ? "…" : "") + t;
 const VD = VERSES[vDay % VERSES.length];
-$("pvRef").textContent = "Стих дня · " + VD.r; $("pvText").textContent = VD.t; $("prQ").textContent = VD.q;
+$("pvRef").textContent = "Стих дня · " + VD.r; $("pvText").textContent = vdShow(VD.t); $("prQ").textContent = VD.q;
 $("pvOpen").onclick = () => { const r = qRef(VD.r); HL = r ? { b: r.b, c: r.c, v1: r.v1, v2: r.v2, s: null } : null; goRead(VD.b, VD.c); };
 
 // Православная викторина
