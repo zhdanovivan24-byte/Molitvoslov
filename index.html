@@ -1402,7 +1402,7 @@ const vDay = Math.floor(Date.UTC(today.getFullYear(), today.getMonth(), today.ge
 const vdShow = t => (/^[^А-ЯЁа-яё]*[а-яё]/.test(t) ? "…" : "") + t;
 const VD = VERSES[vDay % VERSES.length];
 $("pvRef").textContent = "Стих дня · " + VD.r; $("pvText").textContent = vdShow(VD.t); $("prQ").textContent = VD.q;
-$("pvOpen").onclick = () => { const r = qRef(VD.r); HL = r ? { b: r.b, c: r.c, v1: r.v1, v2: r.v2, s: null } : null; goRead(VD.b, VD.c); };
+$("pvOpen").onclick = () => { const r = qRef(VD.r.replace(/^(\d)(?=\S)/, "$1 ")); HL = r ? { b: r.b, c: r.c, v1: r.v1, v2: r.v2, s: null } : null; goRead(VD.b, VD.c); };
 
 // Православная викторина
 let qAns = null;
