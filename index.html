@@ -2052,6 +2052,9 @@ function showSteps(n){
 }
 $("lsMark").onclick = () => { const n = lsS.c; if (!n) return; const i = lsS.r.indexOf(n); if (i < 0) lsS.r.push(n); else lsS.r.splice(i, 1); lsS.r.sort((a, b) => a - b); lsSave(); lsSum(); showSteps(n); };
 $("lsLinks").onclick = e => { const b = e.target.closest("[data-lk]"); if (!b) return; const a = LS_LINKS[lsS.c][+b.dataset.lk]; goPray(a[0], a[1], a[2]); };
+// Названия молитв в тексте урока 6 (шаг 3) открывают сами молитвы из «Причастия»; «Назад» возвращает на то же место урока
+const LS_PR = { communion: "Последование ко Святому Причащению", repentance: "Канон покаянный ко Господу", theotokos: "Канон молебный ко Пресвятой Богородице", guardian_angel: "Канон Ангелу Хранителю" };
+$("lsBody").addEventListener("click", e => { const a = e.target.closest("[data-lp]"); if (!a) return; e.preventDefault(); goPray("p_comm", "", LS_PR[a.dataset.lp]); });
 // Иконы: карточки с картинками (без картинки карточку не показываем), «изучено», «Икона дня», тест «Узнай икону»
 let ICN = null, icS = { s: [], best: 0 }, icGrp = "", icQ = null;
 try { const o = JSON.parse(localStorage.getItem("pravapp.icons") || "{}"); if (o && Array.isArray(o.s)) icS = { s: o.s.filter(x => typeof x == "string"), best: +o.best || 0 }; } catch (e) {}
