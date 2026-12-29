@@ -6,11 +6,11 @@ import android.content.Intent;
 import android.net.Uri;
 import android.webkit.WebResourceResponse;
 import androidx.test.core.app.ApplicationProvider;
-import com.sun.net.httpserver.HttpServer;
 import java.io.File;
 import java.io.InputStream;
 import java.net.InetAddress;
-import java.net.InetSocketAddress;
+import java.net.ServerSocket;
+import java.net.Socket;
 import java.util.concurrent.atomic.AtomicInteger;
 import org.junit.After;
 import org.junit.Before;
@@ -24,22 +24,23 @@ import org.robolectric.annotation.Config;
 public class OtkrytkiTest {
   final Context c = ApplicationProvider.getApplicationContext();
   final String P = "otkrytki/rozhdestvo-1.jpg"; final String[] real = Otkrytki.bases;
-  final AtomicInteger asked = new AtomicInteger(); HttpServer srv; String base, dead; byte[] jpg = new byte[200000];
+  final AtomicInteger asked = new AtomicInteger(); ServerSocket srv; String base, dead; byte[] jpg = new byte[200000];
   static int size(InputStream in) throws Exception { int n = 0, k; byte[] b = new byte[8192]; while ((k = in.read(b)) > 0) n += k; in.close(); return n; }
 
   /** Подставной сайт: /ok/ отдаёт картинку, /html/ страницу вместо картинки, /cut/ обрывает на середине, остальное 404. */
   @Before public void up() throws Exception {
     jpg[0] = (byte) 0xFF; jpg[1] = (byte) 0xD8;
-    srv = HttpServer.create(new InetSocketAddress(InetAddress.getByName("127.0.0.1"), 0), 0);
-    srv.createContext("/", x -> {
-      asked.incrementAndGet(); String u = x.getRequestURI().getPath(); byte[] b = u.startsWith("/html/") ? "<html>".getBytes() : jpg; boolean cut = u.startsWith("/cut/");
-      if (!u.endsWith(P) || u.startsWith("/none/")) { x.sendResponseHeaders(404, -1); x.close(); return; }
-      x.sendResponseHeaders(200, b.length); x.getResponseBody().write(b, 0, cut ? b.length / 2 : b.length); if (cut) x.getResponseBody().flush(); x.close();
-    });
-    srv.start(); base = "http://127.0.0.1:" + srv.getAddress().getPort() + "/";
-    java.net.ServerSocket z = new java.net.ServerSocket(0); dead = "http://127.0.0.1:" + z.getLocalPort() + "/"; z.close();
+    srv = new ServerSocket(0, 50, InetAddress.getByName("127.0.0.1"));
+    Thread t = new Thread(() -> { while (!srv.isClosed()) try (Socket k = srv.accept()) {
+      java.io.BufferedReader r = new java.io.BufferedReader(new java.io.InputStreamReader(k.getInputStream())); String u = r.readLine().split(" ")[1]; while (!r.readLine().isEmpty()) { }
+      asked.incrementAndGet(); byte[] b = u.startsWith("/html/") ? "<html>".getBytes() : jpg; boolean no = !u.endsWith(P) || u.startsWith("/none/"); java.io.OutputStream o = k.getOutputStream();
+      o.write(("HTTP/1.1 " + (no ? "404 Not Found" : "200 OK") + "\r\nConnection: close\r\nContent-Length: " + (no ? 0 : b.length) + "\r\n\r\n").getBytes());
+      if (!no) o.write(b, 0, u.startsWith("/cut/") ? b.length / 2 : b.length); o.flush(); k.shutdownOutput();
+    } catch (Exception e) { } });
+    t.setDaemon(true); t.start(); base = "http://127.0.0.1:" + srv.getLocalPort() + "/";
+    ServerSocket z = new ServerSocket(0); dead = "http://127.0.0.1:" + z.getLocalPort() + "/"; z.close();
   }
-  @After public void down() { srv.stop(0); Otkrytki.bases = real; }
+  @After public void down() throws Exception { srv.close(); Otkrytki.bases = real; }
   int left() { String[] l = new File(c.getCacheDir(), "otkrytki").list(); return l == null ? 0 : l.length; }
 
   @Test public void cardsComeOnlyFromOurSites() {
