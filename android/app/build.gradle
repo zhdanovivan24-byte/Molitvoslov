@@ -13,7 +13,11 @@ android {
   buildTypes { release { minifyEnabled false } }
   compileOptions { sourceCompatibility JavaVersion.VERSION_17; targetCompatibility JavaVersion.VERSION_17 }
   androidResources { noCompress "json" }
-  testOptions { unitTests { includeAndroidResources = true; all { maxHeapSize = "1536m" } } }
+  testOptions { unitTests { includeAndroidResources = true; all {
+    maxHeapSize = "1536m"
+    jvmArgs "--add-opens=java.base/java.io=ALL-UNNAMED", "--add-opens=java.base/java.nio=ALL-UNNAMED", "--add-opens=java.base/java.lang=ALL-UNNAMED" // проверка на Android 8 под Java 17
+    testLogging { exceptionFormat = "full" }
+  } } }
 }
 dependencies {
   implementation "androidx.webkit:webkit:1.11.0"
