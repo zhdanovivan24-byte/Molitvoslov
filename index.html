@@ -2374,13 +2374,14 @@ function showOtk(id){
   otLoad().then(() => { if ($("otkrytki").hidden) return;
     const R = otRubs(), x = OTK.items.find(i => i[0] == id); $("otHome").hidden = !!x; $("otOne").hidden = !x;
     if (x) return otOpen(x, R);
-    if (otRub && !R.some(r => r.id == otRub)) otRub = "";
-    $("otChips").innerHTML = '<button class="chip sm" data-ot="" aria-pressed="'+(!otRub)+'">Все</button>' + R.map(r => '<button class="chip sm" data-ot="'+r.id+'" aria-pressed="'+(otRub == r.id)+'">'+esc(r.t)+'</button>').join("");
-    $("otList").innerHTML = [["p", "Праздники"], ["v", "Поводы"]].map(([g, t]) => { const C = R.filter(r => r.g == g && (!otRub || r.id == otRub)).flatMap(r => OTK.items.filter(i => i[1] == r.id).map(i =>
-      '<a href="#otkrytki-'+i[0]+'"><img src="'+otMin(i)+'" alt="'+esc(i[2] + ". " + i[3])+'" loading="lazy"><span>'+esc(r.t)+(r.d ? '<small>'+otSay(r.d)+'</small>' : '')+'</span></a>'));
+    // Кнопок три при любом числе открыток: названия праздников подписаны под картинками
+    $("otChips").innerHTML = '<button class="chip sm" data-ot="" aria-pressed="'+(!otRub)+'">Все</button>' + [["p", "Праздники"], ["v", "Поводы"]].map(([g, t]) => '<button class="chip sm" data-ot="'+g+'" aria-pressed="'+(otRub == g)+'">'+t+'</button>').join("");
+    $("otList").innerHTML = [["p", "Праздники"], ["v", "Поводы"]].map(([g, t]) => { const C = R.filter(r => r.g == g && (!otRub || g == otRub)).flatMap(r => OTK.items.filter(i => i[1] == r.id).map(i =>
+      '<a href="#otkrytki-'+i[0]+'"><img src="'+otMin(i)+'" alt="'+esc(otAlt(i))+'" loading="lazy"><span>'+esc(r.t)+(r.d ? '<small>'+otSay(r.d)+'</small>' : '')+'</span></a>'));
       return C.length ? '<h3>'+t+'</h3><div class="otgrid">'+C.join("")+'</div>' : ""; }).join("");
   }).catch(() => { $("otHome").hidden = false; $("otOne").hidden = true; $("otList").innerHTML = '<p class="note">Не удалось загрузить открытки. Проверьте интернет и откройте раздел ещё раз.</p>'; });
 }
+const otAlt = x => x[2].replace(/([^!])$/, "$1.") + " " + x[3];
 const otText = x => x[2] + "\n\n«Лампада»: " + SITE;
 const otIOS = /iPhone|iPad|iPod/.test(navigator.userAgent) || (/Macintosh/.test(navigator.userAgent) && navigator.maxTouchPoints > 1);
 // Умеет ли устройство отправлять файлы через системное меню
@@ -2389,7 +2390,7 @@ const otAppSave = A => { try { return typeof A.saveImage == "function" && A.canS
 function otOpen(x, R){
   const r = R.find(q => q.id == x[1]), L = R.flatMap(q => OTK.items.filter(i => i[1] == q.id)), nx = L[(L.indexOf(x) + 1) % L.length], A = window.MolitvoslovApp;
   $("otOneG").textContent = r.t + (r.d ? " · " + otSay(r.d) : ""); $("otOneT").textContent = x[2];
-  $("otImg").src = otSrc(x); $("otImg").alt = x[2] + ". " + x[3];
+  $("otImg").src = otSrc(x); $("otImg").alt = otAlt(x);
   $("otNext").href = "#otkrytki-" + nx[0]; $("otNext").textContent = "Следующая открытка ›"; $("otNext").parentElement.hidden = nx == x;
   const inApp = !!A, can = inApp ? typeof A.shareImage == "function" : otCan(), S = $("otSave");
   $("otShare").hidden = !can; S.classList.toggle("pri", !can);
