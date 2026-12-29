@@ -1,2 +1,2 @@
-ea6ce6bea5f415c844801472b8cdd723e54d78c5127d4368c938ffbf32090933  lampada-1.0.138-bez-podpisi.apk
-29128079591fd40bd0875b3f655f516e05d7690bc1525255749b6804586eb042  lampada-1.0.139-otkat-k-1.0.130-bez-podpisi.apk
+43e1427ce303ee504cac15fbfc9e38a2ce3345adfe6a9bf8c26df1c88a53983b  lampada-1.0.143-bez-podpisi.apk
+77cb433c0f7b2e6a9fe216ef395ee523540160cfd2a8e8409cbc06ac4a86a3df  lampada-1.0.144-otkat-k-1.0.138-bez-podpisi.apk
