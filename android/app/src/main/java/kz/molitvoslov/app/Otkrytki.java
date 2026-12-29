@@ -48,13 +48,13 @@ final class Otkrytki {
       h = (HttpURLConnection) new URL(url).openConnection();
       h.setConnectTimeout(8000); h.setReadTimeout(12000); h.setInstanceFollowRedirects(false);
       if (h.getResponseCode() != 200) return false;
-      int len = h.getContentLength(), all = 0; t = File.createTempFile("ot", ".tmp", dir);
+      int len = h.getContentLength(), all = 0; t = File.createTempFile("otk", ".tmp", dir);
       try (InputStream in = h.getInputStream(); OutputStream o = new FileOutputStream(t)) {
         byte[] b = new byte[8192];
         for (int n; (n = in.read(b)) > 0; ) { if (all == 0 && (n < 2 || (b[0] & 255) != 0xFF || (b[1] & 255) != 0xD8)) return false; all += n; if (all > MAX) return false; o.write(b, 0, n); }
       }
       return all > 0 && (len < 0 || len == all) && t.renameTo(to);
-    } catch (IOException e) { return false; } finally { if (t != null) t.delete(); if (h != null) h.disconnect(); }
+    } catch (Exception e) { return false; } finally { if (t != null) t.delete(); if (h != null) h.disconnect(); }
   }
   /** Ответ странице: сама картинка или 404, если нет связи (страница тогда показывает мелкую картинку и надпись). */
   static WebResourceResponse answer(Context c, String path) {
