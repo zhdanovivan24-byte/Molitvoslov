@@ -1,0 +1,16 @@
+ANDROID 14
+WEBVIEW Mozilla/5.0 (Linux; Android 14; sdk_gphone64_x86_64 Build/UE1A.230829.050; wv) AppleWebKit/537.36 (KHTML, like Gecko) Version/4.0 Chrome/113.0.5672.136 Mobile Safari/537.36
+zhivaya-rozhdestvo А {"видно":true,"пауза":false,"время":0.695164,"длина":5.6,"размер":"1080x1434","ошибка":null,"картинка":false,"надпись":"Чтобы в WhatsApp она двигалась по кругу, как GIF: сохраните её, в чате выберите её из галереи, нажмите карандаш, затем GIF вверху справа.","поделиться":true,"сохранить":true,"повтор":false}
+zhivaya-rozhdestvo Б {"видно":true,"пауза":false,"время":4.510389,"длина":5.6,"размер":"1080x1434","ошибка":null,"картинка":false,"надпись":"Чтобы в WhatsApp она двигалась по кругу, как GIF: сохраните её, в чате выберите её из галереи, нажмите карандаш, затем GIF вверху справа.","поделиться":true,"сохранить":true,"повтор":false}
+zhivaya-rozhdestvo круг 0.788154
+меню: заголовок/файл text="Sharing 1 file" text="С Рождеством Христовым.mp4" text="No recommended people to share with" text="Nearby Share" text="Maps" text="Add to Maps" text="Bluetooth" text="Drive" text="Gmail" text="Bluetooth" text="Drive" text="Gmail" text="Maps" text="Add to Maps" text="Messages" text="Nearby Share" text="Photos" text="Upload to Photos" text="Priemnik" text="YouTube"
+ПРИШЛО --------- beginning of main
+12-29 08:09:23.752  5049  5049 I PRIEM   : type=video/mp4 resolver=video/mp4 _display_name=С Рождеством Христовым.mp4 _size=2478731 bytes=2478731 sha=94e59aedab347075db6d1bb8c5934631eae4d93ddf54005a35b58de063824c9c text=С Рождеством Христовым! /  / «Лампада»: https://lampada-app.github.io/
+после «Сохранить» Открытка сохранена в «Галерее».
+ГАЛЕРЕЯ Row: 0 _display_name=otkrytka-zhivaya-rozhdestvo.mp4, relative_path=Movies/Лампада/, mime_type=video/mp4, _size=2478731, is_pending=0
+zhivaya-den-angela А {"видно":true,"пауза":false,"время":0.703317,"длина":5.6,"размер":"1080x1434","ошибка":null,"картинка":false,"надпись":"Чтобы в WhatsApp она двигалась по кругу, как GIF: сохраните её, в чате выберите её из галереи, нажмите карандаш, затем GIF вверху справа.","поделиться":true,"сохранить":true,"повтор":false}
+zhivaya-den-angela Б {"видно":true,"пауза":false,"время":5.101667,"длина":5.6,"размер":"1080x1434","ошибка":null,"картинка":false,"надпись":"Чтобы в WhatsApp она двигалась по кругу, как GIF: сохраните её, в чате выберите её из галереи, нажмите карандаш, затем GIF вверху справа.","поделиться":true,"сохранить":true,"повтор":false}
+zhivaya-den-angela круг 2.257476
+меню: заголовок/файл text="Sharing 1 file" text="С Днём ангела.mp4" text="No recommended people to share with" text="Nearby Share" text="Priemnik" text="Maps" text="Add to Maps" text="Bluetooth" text="Drive"
+ПРИШЛО --------- beginning of main
+12-29 08:10:21.829  5049  5049 I PRIEM   : type=video/mp4 resolver=video/mp4 _display_name=С Днём ангела.mp4 _size=2532748 bytes=2532748 sha=ac101b87dee1f81212967bb21d9435aca4f6e40998cae9f72a4d854c72637375 text=С Днём ангела! /  / «Лампада»: https://lampada-app.github.io/
