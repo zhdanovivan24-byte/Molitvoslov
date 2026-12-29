@@ -114,8 +114,11 @@ public class MainActivity extends Activity {
     }
     /** Открытка картинкой: меню телефона с самой картинкой и подписью. */
     @JavascriptInterface public void shareImage(final String path, final String text) {
-      final Intent i = Otkrytki.share(MainActivity.this, path, text);
-      if (i != null) runOnUiThread(() -> { try { startActivity(i); } catch (Exception e) { } });
+      new Thread(() -> {
+        final Intent i = Otkrytki.share(MainActivity.this, path, text);
+        runOnUiThread(() -> { try { if (i != null) { startActivity(i); return; } } catch (Exception e) { }
+          if (web != null) web.evaluateJavascript("window.otFail&&otFail()", null); });
+      }).start();
     }
     @JavascriptInterface public boolean canSaveImage() { return Otkrytki.canSave(); }
     @JavascriptInterface public boolean saveImage(String path) { return Otkrytki.save(MainActivity.this, path); }
@@ -152,7 +155,12 @@ public class MainActivity extends Activity {
     s.setAllowContentAccess(false);
     web.addJavascriptInterface(new Bridge(), "MolitvoslovApp");
     web.setWebViewClient(new WebViewClient() {
-      @Override public WebResourceResponse shouldInterceptRequest(WebView v, WebResourceRequest r) { return loader.shouldInterceptRequest(r.getUrl()); }
+      @Override public WebResourceResponse shouldInterceptRequest(WebView v, WebResourceRequest r) {
+        // Крупной открытки внутри приложения нет: берём с сайта (этот метод работает не в главном потоке)
+        String p = r.getUrl().getPath(), www = "/assets/www/";
+        if (HOST.equals(r.getUrl().getHost()) && p != null && p.startsWith(www) && Otkrytki.good(p.substring(www.length()))) return Otkrytki.answer(MainActivity.this, p.substring(www.length()));
+        return loader.shouldInterceptRequest(r.getUrl());
+      }
       @Override public boolean shouldOverrideUrlLoading(WebView v, WebResourceRequest r) {
         Uri u = r.getUrl();
         if (HOST.equals(u.getHost())) return false;

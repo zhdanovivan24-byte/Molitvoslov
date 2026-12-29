@@ -766,7 +766,7 @@ addEventListener("DOMContentLoaded", () => {
   <div id="otOne" hidden>
     <div class="qzbar"><a class="qzback" href="#otkrytki" aria-label="Ко всем открыткам">‹</a><div class="qzhd"><small id="otOneG"></small><b id="otOneT"></b></div></div>
     <div class="card"><img class="otbig" id="otImg" width="1080" height="1434" alt="">
-      <div class="lsbtns"><button class="btn pri" id="otShare">Поделиться</button><a class="btn" id="otSave">Сохранить</a></div>
+      <div class="lsbtns"><button class="btn pri" id="otShare">Поделиться</button><a class="btn" id="otSave">Сохранить</a><button class="btn pri" id="otRetry" hidden>Попробовать ещё раз</button></div>
       <p class="note" id="otNote" role="status"></p>
       <p class="more"><a id="otNext" href="#otkrytki"></a></p>
     </div>
@@ -2390,7 +2390,8 @@ const otAppSave = A => { try { return typeof A.saveImage == "function" && A.canS
 function otOpen(x, R){
   const r = R.find(q => q.id == x[1]), L = R.flatMap(q => OTK.items.filter(i => i[1] == q.id)), nx = L[(L.indexOf(x) + 1) % L.length], A = window.MolitvoslovApp;
   $("otOneG").textContent = r.t + (r.d ? " · " + otSay(r.d) : ""); $("otOneT").textContent = x[2];
-  $("otImg").src = otSrc(x); $("otImg").alt = otAlt(x);
+  // Пока крупная картинка загружается, на её месте мелкая; без интернета мелкая остаётся, а под ней надпись
+  $("otImg").style.background = 'center/cover url("' + otMin(x) + '")'; $("otImg").dataset.big = x[0]; $("otImg").src = otSrc(x); $("otImg").alt = otAlt(x); $("otRetry").hidden = true;
   $("otNext").href = "#otkrytki-" + nx[0]; $("otNext").textContent = "Следующая открытка ›"; $("otNext").parentElement.hidden = nx == x;
   const inApp = !!A, can = inApp ? typeof A.shareImage == "function" : otCan(), S = $("otSave");
   $("otShare").hidden = !can; S.classList.toggle("pri", !can);
@@ -2403,6 +2404,13 @@ function otOpen(x, R){
   // Картинка готовится заранее: телефон открывает меню только сразу после нажатия
   otFile = null; if (can && !inApp) otGet(x).catch(() => {});
 }
+// Крупная картинка не загрузилась: показать мелкую, убрать кнопки, которым нужна крупная
+function otFail(){
+  const x = OTK && OTK.items.find(i => i[0] == $("otShare").dataset.id); if (!x || $("otOne").hidden) return;
+  $("otImg").dataset.big = ""; $("otImg").src = otMin(x); $("otShare").hidden = $("otSave").hidden = true; $("otRetry").hidden = false;
+  $("otNote").textContent = "Открытка не загрузилась. Проверьте интернет и нажмите «Попробовать ещё раз»."; }
+$("otImg").onerror = () => { if ($("otImg").dataset.big) otFail(); };
+$("otRetry").onclick = () => showOtk($("otShare").dataset.id);
 function otGet(x){ return fetch(otSrc(x)).then(q => { if (!q.ok) throw new Error(q.status); return q.blob(); }).then(b => { const f = new File([b], "otkrytka-" + x[0] + ".jpg", { type: "image/jpeg" }); f.otId = x[0]; otFile = f; return f; }); }
 $("otShare").onclick = async () => { const x = OTK.items.find(i => i[0] == $("otShare").dataset.id), A = window.MolitvoslovApp; if (!x) return;
   if (A) { try { A.shareImage(otSrc(x), otText(x)); } catch (e) {} return; }
