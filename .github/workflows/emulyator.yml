@@ -17,7 +17,7 @@ jobs:
       - run: |
           echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
           sudo udevadm control --reload-rules; sudo udevadm trigger --name-match=kvm
-      - name: Сайт в приложение (как в основной сборке), но открытки с пробной страницы и с отладкой
+      - name: Сайт в приложение (как в основной сборке), но с отладкой
         run: |
           W=android/app/src/main/assets/www; mkdir -p $W
           cp index.html prayers.js cu.js meta.js path.js widgets.js packs.js nt.json ot.json nc.json manifest.json icon-192.png $W/
@@ -25,7 +25,6 @@ jobs:
           find $W/otkrytki -type f ! -name "*-m.jpg" -delete
           sed -i '/serviceWorker/d' $W/index.html
           J=android/app/src/main/java/kz/molitvoslov/app
-          sed -i 's#static String\[\] bases = MainActivity.UPD_BASES;#static String[] bases = { "https://lampada-app.github.io/proba/" };#' $J/Otkrytki.java; grep -c 'proba/' $J/Otkrytki.java
           sed -i 's#web = new WebView(this);#WebView.setWebContentsDebuggingEnabled(true); web = new WebView(this);#' $J/MainActivity.java; grep -c DebuggingEnabled $J/MainActivity.java
           gradle -p android :app:assembleDebug :priem:assembleDebug --no-daemon
           cp android/app/build/outputs/apk/debug/app-debug.apk app.apk
