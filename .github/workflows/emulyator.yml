@@ -1,0 +1,35 @@
+name: Проверка на эмуляторе
+on: { push: { branches: [proba-emulyator] } }
+permissions: { contents: write }
+jobs:
+  t:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    strategy: { fail-fast: false, matrix: { api: [34, 30] } }
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v5
+        with: { distribution: temurin, java-version: "17" }
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      - uses: gradle/actions/setup-gradle@v4
+        with: { gradle-version: "8.7" }
+      - run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules; sudo udevadm trigger --name-match=kvm
+      - name: Сайт в приложение (как в основной сборке), но открытки с пробной страницы и с отладкой
+        run: |
+          W=android/app/src/main/assets/www; mkdir -p $W
+          cp index.html prayers.js cu.js meta.js path.js widgets.js packs.js nt.json ot.json nc.json manifest.json icon-192.png $W/
+          cp -r icons fonts data lessons wimg otkrytki $W/
+          find $W/otkrytki -type f ! -name "*-m.jpg" -delete
+          sed -i '/serviceWorker/d' $W/index.html
+          J=android/app/src/main/java/kz/molitvoslov/app
+          sed -i 's#static String\[\] bases = MainActivity.UPD_BASES;#static String[] bases = { "https://lampada-app.github.io/proba/" };#' $J/Otkrytki.java; grep -c 'proba/' $J/Otkrytki.java
+          sed -i 's#web = new WebView(this);#WebView.setWebContentsDebuggingEnabled(true); web = new WebView(this);#' $J/MainActivity.java; grep -c DebuggingEnabled $J/MainActivity.java
+          gradle -p android :app:assembleDebug :priem:assembleDebug --no-daemon
+          cp android/app/build/outputs/apk/debug/app-debug.apk app.apk
+      - run: bash android/emu/run.sh ${{ matrix.api }}
+      - run: |
+          cd out; git init -q; git checkout -q -b r; git config user.name ci; git config user.email ci@users.noreply.github.com; git add .; git commit -qm r
+          git push -f "https://x-access-token:${{ secrets.GITHUB_TOKEN }}@github.com/${{ github.repository }}" r:refs/heads/proba-rezultat-${{ matrix.api }}
