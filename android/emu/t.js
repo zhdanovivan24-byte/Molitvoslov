@@ -19,13 +19,14 @@ const until = async (f, s) => { for (let i = 0; i < s; i++) { const r = JSON.par
     const a = await until(r => r.видно && r.время > .3, 60); say(t, "А", JSON.stringify(a)); shot("igraet-" + n + "a"); await sleep(1500); const b = JSON.parse(await ev(st)); say(t, "Б", JSON.stringify(b)); shot("igraet-" + n + "b");
     await sleep(7000); say(t, "круг", JSON.parse(await ev(st)).время);
     sh("adb logcat -c"); await ev('document.getElementById("otShare").click()'); await sleep(5000); shot("menyu-" + n);
-    let x = ""; for (let i = 0; i < 6; i++) { sh("adb shell uiautomator dump /sdcard/u.xml"); x = sh("adb shell cat /sdcard/u.xml"); if (/Priemnik/.test(x)) break; await sleep(1500); }
+    let x = ""; for (let i = 0; i < 6; i++) { sh("adb shell uiautomator dump /sdcard/u.xml"); x = sh("adb shell cat /sdcard/u.xml"); if (/Priemnik/.test(x)) break; sh("adb shell input swipe 540 1900 540 700 300"); await sleep(1500); }
     fs.writeFileSync(`out/menyu-${n}.xml`, x); const m = /text="Priemnik"[^>]*bounds="\[(\d+),(\d+)\]\[(\d+),(\d+)\]"/.exec(x);
     say("меню: заголовок/файл", (x.match(/text="[^"]+"/g) || []).join(" ").slice(0, 600));
     if (m) { sh(`adb shell input tap ${(+m[1] + +m[3]) >> 1} ${(+m[2] + +m[4]) >> 1}`); await sleep(5000); shot("prishlo-" + n); }
     say("ПРИШЛО", sh("adb logcat -d -s PRIEM:I").trim()); sh("adb shell input keyevent BACK"); await sleep(2000);
     if (n == 1) { await ev('document.getElementById("otSave").click()'); await sleep(5000); say("после «Сохранить»", await ev('document.getElementById("otNote").textContent')); say("ГАЛЕРЕЯ", sh("adb shell content query --uri content://media/external/video/media --projection _display_name:relative_path:mime_type:_size:is_pending").trim()); shot("sohraneno"); }
   }
+  if (process.env.KOROTKO) process.exit(0);
   // Без сети: сначала уже открытая, потом с пустой памятью
   sh("adb shell cmd connectivity airplane-mode enable"); sh("adb shell svc wifi disable"); sh("adb shell svc data disable"); await sleep(6000);
   say("сеть", sh("adb shell ping -c1 -W3 8.8.8.8").includes("1 received") ? "ЕСТЬ" : "нет");

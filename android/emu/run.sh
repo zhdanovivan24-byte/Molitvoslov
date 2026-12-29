@@ -8,4 +8,4 @@ nohup emulator -avd t -no-window -no-audio -no-boot-anim -gpu swiftshader_indire
 timeout 300 adb wait-for-device || { cp emu.log out/emu.txt; exit 0; }; for i in $(seq 100); do [ "$(adb shell getprop sys.boot_completed | tr -d '\r')" = 1 ] && break; sleep 5; done
 adb shell settings put global window_animation_scale 0; sleep 20
 adb install -r android/priem/build/outputs/apk/debug/priem-debug.apk; adb install -r app.apk; adb shell input keyevent 82
-timeout 1200 node android/emu/t.js; tail -20 emu.log > out/emu.txt; true
+KOROTKO=1 timeout 1200 node android/emu/t.js; tail -20 emu.log > out/emu.txt; true
