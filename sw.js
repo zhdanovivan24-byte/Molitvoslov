@@ -40,7 +40,7 @@ self.addEventListener("fetch", e => {
   if (e.request.method !== "GET") return;
   const own = u.origin === location.origin;
   // Файлы Android-приложения качает сам браузер, мимо этого обработчика: не сохраняем их и не отдаём старую копию вместо новой
-  if (own && /\.apk$/i.test(u.pathname)) return;
+  if (own && /\.(apk|mp4)$/i.test(u.pathname)) return; // живые открытки (видео) тоже: большие, браузер берёт их сам
   if (own && BIBLE.test(u.pathname)) {
     // текущий набор Библии, иначе сеть (и сохранить), без сети — прежний набор самого приложения
     e.respondWith(caches.open(BIBLE_CACHE).then(c => c.match(e.request, { ignoreSearch: true }).then(r => r || fetch(e.request).then(n => { if (n.ok) c.put(e.request, n.clone()); return n; }).catch(async () => {

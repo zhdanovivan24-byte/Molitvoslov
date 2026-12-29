@@ -255,7 +255,7 @@ html.night .lsfig .dimg,html:not(.night) .lsfig .nimg{display:none}
 .lstab{width:100%;border-collapse:collapse;margin:0 0 1em;font-size:.92em}.lstab th,.lstab td{text-align:left;vertical-align:top;padding:8px 6px;border-bottom:1px solid var(--line)}.lstab th{color:var(--acc)}.lstab td:first-child{font-weight:700;width:38%}
 .lsbtns{display:grid;gap:10px;margin-top:18px}.lsbtns .btn{width:100%;justify-content:center;display:inline-flex;align-items:center;text-decoration:none}
 body.lm main>.card{display:none}
-.otgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:12px;margin:0 0 20px}.otgrid a{display:block;text-decoration:none;color:var(--ink);border:1px solid var(--line);border-radius:16px;background:var(--card);overflow:hidden}.otgrid img{display:block;width:100%;aspect-ratio:1080/1434;background:var(--band)}.otgrid span{display:block;padding:8px 10px 10px;font-size:14px;line-height:1.3;font-weight:700}.otgrid small{display:block;color:var(--mute);font-weight:400}#otHome h3{font-family:"Cormorant Garamond","PT Serif",Georgia,serif;font-size:26px;margin:0 0 10px}
+.otgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:12px;margin:0 0 20px}.otgrid a{display:block;text-decoration:none;color:var(--ink);border:1px solid var(--line);border-radius:16px;background:var(--card);overflow:hidden}.otgrid img{display:block;width:100%;aspect-ratio:1080/1434;background:var(--band)}.otgrid span{display:block;padding:8px 10px 10px;font-size:14px;line-height:1.3;font-weight:700}.otgrid a{position:relative}.otgrid i{position:absolute;right:8px;top:8px;font:700 13px/1 "PT Sans",system-ui,sans-serif;font-style:normal;color:#fff;background:#7A2329;border-radius:999px;padding:6px 10px 6px 8px}.otgrid i::before{content:"";display:inline-block;margin-right:5px;border:solid transparent;border-width:4px 0 4px 7px;border-left-color:#fff}.otgrid small{display:block;color:var(--mute);font-weight:400}#otHome h3{font-family:"Cormorant Garamond","PT Serif",Georgia,serif;font-size:26px;margin:0 0 10px}
 .otbig{display:block;margin:0 auto 14px;max-width:100%;width:auto;aspect-ratio:1080/1434;height:auto;max-height:62vh;height:min(62vh,calc((100vw - 88px)*1.3278));object-fit:cover;color:transparent;border-radius:14px;background:var(--band)}#otOne .lsbtns{justify-content:center;margin:0}#otNote{text-align:center}#otOne .more{text-align:center;margin:14px 0 0}
 .icgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(120px,1fr));gap:12px}
 .icgrid a{display:block;text-decoration:none;color:var(--ink);border:1px solid var(--line);border-radius:16px;background:var(--card);overflow:hidden}
@@ -765,7 +765,7 @@ addEventListener("DOMContentLoaded", () => {
   </div>
   <div id="otOne" hidden>
     <div class="qzbar"><a class="qzback" href="#otkrytki" aria-label="Ко всем открыткам">‹</a><div class="qzhd"><small id="otOneG"></small><b id="otOneT"></b></div></div>
-    <div class="card"><img class="otbig" id="otImg" width="1080" height="1434" alt="">
+    <div class="card"><img class="otbig" id="otImg" width="1080" height="1434" alt=""><video class="otbig" id="otVid" width="1080" height="1434" muted loop playsinline webkit-playsinline disablepictureinpicture disableremoteplayback hidden></video>
       <div class="lsbtns"><button class="btn pri" id="otShare">Поделиться</button><a class="btn" id="otSave">Сохранить</a><button class="btn pri" id="otRetry" hidden>Попробовать ещё раз</button></div>
       <p class="note" id="otNote" role="status"></p>
       <p class="more"><a id="otNext" href="#otkrytki"></a></p>
@@ -2361,7 +2361,9 @@ $("zapovedi").addEventListener("click", e => { const b = e.target.closest("[data
   const [bk, c, v1, v2] = b.dataset.zp.split("-").map(Number); HL = { b: bk, c, v1, v2, s: null }; goRead(bk, c); });
 // Открытки: список рубрик и открыток в data/otkrytki.json. Новая открытка = две картинки в otkrytki/ и одна строка в items; пустые рубрики не видны
 let OTK = null, otRub = "", otFile = null;
-const otSrc = x => "otkrytki/" + x[0] + ".jpg", otMin = x => "otkrytki/" + x[0] + "-m.jpg";
+// Живая открытка: пятое поле в списке — имя обычной, чья картинка стоит, пока видео не загружено
+const otSrc = x => "otkrytki/" + (x[4] || x[0]) + ".jpg", otMin = x => "otkrytki/" + (x[4] || x[0]) + "-m.jpg", otVid = x => "otkrytki/" + x[0] + ".mp4", otFil = x => x[4] ? otVid(x) : otSrc(x);
+const otName = x => x[4] ? x[2].replace(/[!.]+$/, "") + ".mp4" : "otkrytka-" + x[0] + ".jpg";
 // Ближайший день праздника; в самые дни праздника рубрика ещё остаётся первой
 function otDay(r){ const y = today.getFullYear(), at = Y => icDate(r[3], Y), d = at(y); return today - d > ((r[4] || 0) + .5) * DAY ? at(y + 1) : d; }
 function otRubs(){ return OTK.rub.filter(r => OTK.items.some(x => x[1] == r[0])).map(r => ({ id: r[0], t: r[1], g: r[2], d: r[2] == "p" ? otDay(r) : null })).sort((a, b) => a.g == b.g ? (a.d && b.d ? a.d - b.d : 0) : a.g == "p" ? -1 : 1); }
@@ -2369,56 +2371,85 @@ const otSay = d => d ? d.getDate() + " " + MON[d.getMonth()] : "";
 const otLoad = () => OTK ? Promise.resolve() : loadData("otkrytki").then(d => { OTK = d; });
 // Карточка в разделе «Вера»: первые открытки, ближайший праздник впереди
 const otOrder = () => otRubs().flatMap(r => OTK.items.filter(x => x[1] == r.id));
-function otCard(){ otLoad().then(() => { $("otThumbs").innerHTML = otOrder().slice(0, 4).map(x => '<a href="#otkrytki-'+x[0]+'"><img src="'+otMin(x)+'" alt="'+esc(x[2])+'" loading="lazy"></a>').join(""); $("otCard").hidden = false; }).catch(() => {}); }
+function otCard(){ otLoad().then(() => { $("otThumbs").innerHTML = otOrder().filter(x => !x[4]).slice(0, 4).map(x => '<a href="#otkrytki-'+x[0]+'"><img src="'+otMin(x)+'" alt="'+esc(x[2])+'" loading="lazy"></a>').join(""); $("otCard").hidden = false; }).catch(() => {}); }
 function showOtk(id){
   otLoad().then(() => { if ($("otkrytki").hidden) return;
     const R = otRubs(), x = OTK.items.find(i => i[0] == id); $("otHome").hidden = !!x; $("otOne").hidden = !x;
-    if (x) return otOpen(x, R);
+    if (x) return otOpen(x, R); otStop();
     // Кнопок три при любом числе открыток: названия праздников подписаны под картинками
     $("otChips").innerHTML = '<button class="chip sm" data-ot="" aria-pressed="'+(!otRub)+'">Все</button>' + [["p", "Праздники"], ["v", "Поводы"]].map(([g, t]) => '<button class="chip sm" data-ot="'+g+'" aria-pressed="'+(otRub == g)+'">'+t+'</button>').join("");
     $("otList").innerHTML = [["p", "Праздники"], ["v", "Поводы"]].map(([g, t]) => { const C = R.filter(r => r.g == g && (!otRub || g == otRub)).flatMap(r => OTK.items.filter(i => i[1] == r.id).map(i =>
-      '<a href="#otkrytki-'+i[0]+'"><img src="'+otMin(i)+'" alt="'+esc(otAlt(i))+'" loading="lazy"><span>'+esc(r.t)+(r.d ? '<small>'+otSay(r.d)+'</small>' : '')+'</span></a>'));
+      '<a href="#otkrytki-'+i[0]+'"><img src="'+otMin(i)+'" alt="'+esc(otAlt(i))+'" loading="lazy">'+(i[4] ? '<i>Живая</i>' : '')+'<span>'+esc(r.t)+(r.d ? '<small>'+otSay(r.d)+'</small>' : '')+'</span></a>'));
       return C.length ? '<h3>'+t+'</h3><div class="otgrid">'+C.join("")+'</div>' : ""; }).join("");
   }).catch(() => { $("otHome").hidden = false; $("otOne").hidden = true; $("otList").innerHTML = '<p class="note">Не удалось загрузить открытки. Проверьте интернет и откройте раздел ещё раз.</p>'; });
 }
-const otAlt = x => x[2].replace(/([^!])$/, "$1.") + " " + x[3];
+const otAlt = x => (x[4] ? "Живая открытка. " : "") + x[2].replace(/([^!])$/, "$1.") + " " + x[3];
 const otText = x => x[2] + "\n\n«Лампада»: " + SITE;
 const otIOS = /iPhone|iPad|iPod/.test(navigator.userAgent) || (/Macintosh/.test(navigator.userAgent) && navigator.maxTouchPoints > 1);
 // Умеет ли устройство отправлять файлы через системное меню
-function otCan(){ try { return !!navigator.canShare && navigator.canShare({ files: [new File([new Blob(["x"], { type: "image/jpeg" })], "x.jpg", { type: "image/jpeg" })] }); } catch (e) { return false; } }
+function otCan(v){ const t = v ? "video/mp4" : "image/jpeg"; try { return !!navigator.canShare && navigator.canShare({ files: [new File([new Blob(["x"], { type: t })], v ? "x.mp4" : "x.jpg", { type: t })] }); } catch (e) { return false; } }
+// Живая открытка: видео скачивается один раз и целиком, из него же потом «Поделиться»; до этого стоит неподвижная картинка
+let otUrl = "", otRun = 0;
+function otStop(){ otRun++; const v = $("otVid"); if (v.src) { v.pause(); v.removeAttribute("src"); v.load(); } v.hidden = true; $("otImg").hidden = false; if (otUrl) URL.revokeObjectURL(otUrl); otUrl = ""; $("otShare").disabled = false; }
+function otPlay(x, note){
+  const run = otRun, v = $("otVid"), tap = "Нажмите на открытку, чтобы она ожила. ";
+  $("otShare").disabled = true; $("otSave").hidden = true; $("otNote").textContent = "Живая открытка загружается…";
+  otGet(x).then(f => { if (run != otRun) return;
+    otUrl = URL.createObjectURL(f); v.muted = true; v.setAttribute("aria-label", otAlt(x)); v.poster = otMin(x);
+    v.onloadeddata = () => { if (run == otRun) { v.hidden = false; $("otImg").hidden = true; } };
+    v.onerror = () => { if (run == otRun && v.src) { v.hidden = true; $("otImg").hidden = false; $("otNote").textContent = "Этот телефон не показывает видео, но открытку можно отправить. " + note; } };
+    v.src = otUrl; $("otShare").disabled = false; otBtns(x); $("otNote").textContent = note;
+    // Экономия заряда или настройка «меньше движения» не дают видео пойти самому: тогда по нажатию
+    const calm = window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches;
+    const p = calm ? Promise.reject() : v.play(); if (p && p.catch) p.catch(() => { if (run == otRun && v.src) { v.hidden = false; $("otImg").hidden = true; $("otNote").textContent = tap + note; } });
+  }).catch(() => { if (run == otRun) otFail(); });
+}
+$("otVid").onclick = () => { const v = $("otVid"); if (v.paused) v.play().catch(() => {}); else v.pause(); };
+document.addEventListener("visibilitychange", () => { const v = $("otVid"); if (!document.hidden && !v.hidden && v.src && v.dataset.was == "1") v.play().catch(() => {}); if (document.hidden) v.dataset.was = v.paused ? "" : "1"; });
 const otAppSave = A => { try { return typeof A.saveImage == "function" && A.canSaveImage(); } catch (e) { return false; } };
-function otOpen(x, R){
-  const r = R.find(q => q.id == x[1]), L = R.flatMap(q => OTK.items.filter(i => i[1] == q.id)), nx = L[(L.indexOf(x) + 1) % L.length], A = window.MolitvoslovApp;
-  $("otOneG").textContent = r.t + (r.d ? " · " + otSay(r.d) : ""); $("otOneT").textContent = x[2];
-  // Пока крупная картинка загружается, на её месте мелкая; без интернета мелкая остаётся, а под ней надпись
-  $("otImg").style.background = 'center/cover url("' + otMin(x) + '")'; $("otImg").dataset.big = x[0]; $("otImg").src = otSrc(x); $("otImg").alt = otAlt(x); $("otRetry").hidden = true;
-  $("otNext").href = "#otkrytki-" + nx[0]; $("otNext").textContent = "Следующая открытка ›"; $("otNext").parentElement.hidden = nx == x;
-  const inApp = !!A, can = inApp ? typeof A.shareImage == "function" : otCan(), S = $("otSave");
+const otAppCan = (A, x) => typeof A.shareImage == "function" && (!x[4] || typeof A.shareCard == "function");
+// Какие кнопки видны: зависит от того, браузер это или приложение и умеет ли телефон отправлять файлы
+function otBtns(x){
+  const A = window.MolitvoslovApp, inApp = !!A, can = inApp ? otAppCan(A, x) : otCan(x[4]), S = $("otSave");
   $("otShare").hidden = !can; S.classList.toggle("pri", !can);
   // На айфоне сохранение есть в самом меню «Поделиться»; в приложении оно идёт через код приложения
   S.hidden = inApp ? can && !otAppSave(A) : otIOS && can;
   if (inApp && !can) { S.textContent = "Открыть в браузере"; S.href = SITE + "#otkrytki-" + x[0]; S.removeAttribute("download"); }
-  else { S.textContent = "Сохранить"; S.href = otSrc(x); S.setAttribute("download", "otkrytka-" + x[0] + ".jpg"); }
-  $("otNote").textContent = inApp && !can ? "Отправить открытку можно со страницы в браузере или после обновления приложения." : !can ? "Сохраните картинку и отправьте её близким." : S.hidden && !inApp ? "Чтобы сохранить картинку, нажмите «Поделиться», затем «Сохранить изображение»." : "";
-  $("otShare").dataset.id = x[0];
+  else { S.textContent = x[4] && !can ? "Скачать" : "Сохранить"; S.href = otFil(x); S.setAttribute("download", otName(x)); }
+  return can;
+}
+function otOpen(x, R){
+  otStop();
+  const r = R.find(q => q.id == x[1]), L = R.flatMap(q => OTK.items.filter(i => i[1] == q.id)), nx = L[(L.indexOf(x) + 1) % L.length], A = window.MolitvoslovApp, inApp = !!A;
+  $("otOneG").textContent = (x[4] ? "Живая открытка · " : "") + r.t + (r.d ? " · " + otSay(r.d) : ""); $("otOneT").textContent = x[2];
+  $("otShare").dataset.id = x[0]; $("otRetry").hidden = true;
+  // Пока крупная картинка загружается, на её месте мелкая; без интернета мелкая остаётся, а под ней надпись
+  $("otImg").style.background = 'center/cover url("' + otMin(x) + '")'; $("otImg").dataset.big = x[4] ? "" : x[0]; $("otImg").src = otSrc(x); $("otImg").alt = otAlt(x);
+  $("otNext").href = "#otkrytki-" + nx[0]; $("otNext").textContent = "Следующая открытка ›"; $("otNext").parentElement.hidden = nx == x;
+  const can = otBtns(x), old = "Отправить открытку можно со страницы в браузере или после обновления приложения.";
+  otFile = null;
+  if (x[4]) { if (inApp && !can) $("otNote").textContent = old;
+    else otPlay(x, "Чтобы в WhatsApp она двигалась по кругу, как GIF: " + (!can ? "скачайте её" : otIOS && !inApp ? "нажмите «Поделиться», затем «Сохранить видео»" : "сохраните её") + ", в чате выберите её из галереи, нажмите карандаш, затем GIF вверху справа.");
+    return; }
+  $("otNote").textContent = inApp && !can ? old : !can ? "Сохраните картинку и отправьте её близким." : $("otSave").hidden && !inApp ? "Чтобы сохранить картинку, нажмите «Поделиться», затем «Сохранить изображение»." : "";
   // Картинка готовится заранее: телефон открывает меню только сразу после нажатия
-  otFile = null; if (can && !inApp) otGet(x).catch(() => {});
+  if (can && !inApp) otGet(x).catch(() => {});
 }
 // Крупная картинка не загрузилась: показать мелкую, убрать кнопки, которым нужна крупная
 function otFail(){
   const x = OTK && OTK.items.find(i => i[0] == $("otShare").dataset.id); if (!x || $("otOne").hidden) return;
-  $("otImg").dataset.big = ""; $("otImg").src = otMin(x); $("otShare").hidden = $("otSave").hidden = true; $("otRetry").hidden = false;
-  $("otNote").textContent = "Открытка не загрузилась. Проверьте интернет и нажмите «Попробовать ещё раз»."; }
+  otStop(); $("otImg").dataset.big = ""; $("otImg").src = otMin(x); $("otShare").hidden = $("otSave").hidden = true; $("otRetry").hidden = false;
+  $("otNote").textContent = (x[4] ? "Живая открытка" : "Открытка") + " не загрузилась. Проверьте интернет и нажмите «Попробовать ещё раз»."; }
 $("otImg").onerror = () => { if ($("otImg").dataset.big) otFail(); };
 $("otRetry").onclick = () => showOtk($("otShare").dataset.id);
-function otGet(x){ return fetch(otSrc(x)).then(q => { if (!q.ok) throw new Error(q.status); return q.blob(); }).then(b => { const f = new File([b], "otkrytka-" + x[0] + ".jpg", { type: "image/jpeg" }); f.otId = x[0]; otFile = f; return f; }); }
+function otGet(x){ return fetch(otFil(x)).then(q => { if (!q.ok) throw new Error(q.status); return q.blob(); }).then(b => { const f = new File([b], otName(x), { type: x[4] ? "video/mp4" : "image/jpeg" }); f.otId = x[0]; otFile = f; return f; }); }
 $("otShare").onclick = async () => { const x = OTK.items.find(i => i[0] == $("otShare").dataset.id), A = window.MolitvoslovApp; if (!x) return;
-  if (A) { try { A.shareImage(otSrc(x), otText(x)); } catch (e) {} return; }
+  if (A) { try { if (x[4]) A.shareCard(otVid(x), otName(x), otText(x)); else A.shareImage(otSrc(x), otText(x)); } catch (e) {} return; }
   try { const f = otFile && otFile.otId == x[0] ? otFile : await otGet(x), full = { files: [f], text: otText(x) };
     await navigator.share(navigator.canShare(full) ? full : { files: [f] }); }
-  catch (e) { if (e.name == "AbortError") return; $("otSave").hidden = false; $("otNote").textContent = "Не получилось открыть меню. Нажмите ещё раз или сохраните картинку и отправьте её из галереи."; } };
+  catch (e) { if (e.name == "AbortError") return; $("otSave").hidden = false; $("otNote").textContent = "Не получилось открыть меню. Нажмите ещё раз или сохраните открытку и отправьте её из галереи."; } };
 $("otSave").onclick = e => { const A = window.MolitvoslovApp, x = OTK.items.find(i => i[0] == $("otShare").dataset.id);
-  if (A && typeof A.saveImage == "function" && x) { e.preventDefault(); let ok = false; try { ok = A.saveImage(otSrc(x)); } catch (er) {} $("otNote").textContent = ok ? "Открытка сохранена в «Галерее»." : "Не получилось сохранить. Нажмите «Поделиться»."; } };
+  if (A && typeof A.saveImage == "function" && x) { e.preventDefault(); let ok = false; try { ok = A.saveImage(otFil(x)); } catch (er) {} $("otNote").textContent = ok ? "Открытка сохранена в «Галерее»." : "Не получилось сохранить. Нажмите «Поделиться»."; } };
 $("otChips").onclick = e => { const b = e.target.closest("[data-ot]"); if (b) { otRub = b.dataset.ot; showOtk(""); } };
 // Разделы
 // Вкладка меню для каждого раздела: план — в Библии; уроки, вопросы, темы, иконы, викторина — в Вере
@@ -2445,7 +2476,7 @@ function route(){
   if (t == "pomyannik") renderPmn();
   if (t == "zapovedi") showZap();
   if (t == "pomosch") showHelp();
-  if (t == "otkrytki") showOtk(otm ? otm[1] : ""); if (t == "vera") otCard();
+  if (t == "otkrytki") showOtk(otm ? otm[1] : ""); else otStop(); if (t == "vera") otCard();
   if (t == "uchit") { if (um) uchOpen(um[1]); else renderUchList(); }
   document.body.classList.toggle("pm", t == "post"); if (t == "post") showPost(pom[1] || "");
   document.body.classList.toggle("dt", t != "today"); // день, дата и пост — в шапке «Сегодня» и в «Календаре»; в остальных разделах шапка сжата

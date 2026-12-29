@@ -113,9 +113,11 @@ public class MainActivity extends Activity {
       } catch (Exception e) { } });
     }
     /** Открытка картинкой: меню телефона с самой картинкой и подписью. */
-    @JavascriptInterface public void shareImage(final String path, final String text) {
+    @JavascriptInterface public void shareImage(String path, String text) { shareCard(path, null, text); }
+    /** То же для любой открытки, и живой (видео); title — имя файла, которое увидит получатель. */
+    @JavascriptInterface public void shareCard(final String path, final String title, final String text) {
       new Thread(() -> {
-        final Intent i = Otkrytki.share(MainActivity.this, path, text);
+        final Intent i = Otkrytki.share(MainActivity.this, path, title, text);
         runOnUiThread(() -> { try { if (i != null) { startActivity(i); return; } } catch (Exception e) { }
           if (web != null) web.evaluateJavascript("window.otFail&&otFail()", null); });
       }).start();
@@ -151,6 +153,7 @@ public class MainActivity extends Activity {
     WebSettings s = web.getSettings();
     s.setJavaScriptEnabled(true);
     s.setDomStorageEnabled(true);
+    s.setMediaPlaybackRequiresUserGesture(false); // живая открытка идёт сама, без звука
     s.setAllowFileAccess(false);
     s.setAllowContentAccess(false);
     web.addJavascriptInterface(new Bridge(), "MolitvoslovApp");
