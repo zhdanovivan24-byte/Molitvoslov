@@ -1,0 +1,20 @@
+ERROR        | Failed to create EGL fence sync: 12288
+/buildbot/src/googleplex-android/emu-37-3-release/hardware/google/gfxstream/host/gl/glestranslator/gles_v2/gles_v30_imp.cpp:internal_glFenceSync:465 error invalid GLESv2 context version
+/buildbot/src/googleplex-android/emu-37-3-release/hardware/google/gfxstream/host/gl/glestranslator/gles_v2/gles_v30_imp.cpp:internal_glFenceSync:465 error invalid GLESv2 context version
+ERROR        | Failed to create EGL fence sync: 12288
+INFO         | Boot completed in 53815 ms
+INFO         | Increasing screen off timeout, logcat buffer size to 2M.
+dlopen "libcuda.so" failed!
+dlopen "libcuda.so" failed!
+dlopen "libcuda.so" failed!
+Failed to call cuInit, cannot use nvidia cuvid decoder for h264 stream
+[h264 @ 0x557a3c7a6900] no frame!
+[h264 @ 0x557a3c7a6900] no frame!
+[h264 @ 0x557a139b2d80] no frame!
+[h264 @ 0x557a139b2d80] no frame!
+[h264 @ 0x557a2b7a6d80] no frame!
+[h264 @ 0x557a2b7a6d80] no frame!
+[h264 @ 0x557a12fd1b00] no frame!
+[h264 @ 0x557a12fd1b00] no frame!
+[h264 @ 0x557a2b6e6000] no frame!
+[h264 @ 0x557a2b6e6000] no frame!
