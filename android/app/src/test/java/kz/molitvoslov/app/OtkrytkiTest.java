@@ -41,7 +41,11 @@ public class OtkrytkiTest {
     t.setDaemon(true); t.start(); base = "http://127.0.0.1:" + srv.getLocalPort() + "/";
     ServerSocket z = new ServerSocket(0); dead = "http://127.0.0.1:" + z.getLocalPort() + "/"; z.close();
   }
-  @After public void down() throws Exception { srv.close(); Otkrytki.bases = real; }
+  @After public void down() throws Exception {
+    srv.close(); Otkrytki.bases = real;
+    // У каждой проверки своя папка приложения, а FileProvider помнит папку предыдущей: на телефоне папка одна
+    java.lang.reflect.Field f = androidx.core.content.FileProvider.class.getDeclaredField("sCache"); f.setAccessible(true); ((java.util.Map<?, ?>) f.get(null)).clear();
+  }
   int left() { String[] l = new File(c.getCacheDir(), "otkrytki").list(); return l == null ? 0 : l.length; }
 
   @Test public void cardsComeOnlyFromOurSites() {
