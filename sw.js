@@ -13,10 +13,10 @@ const OWN = k => k.startsWith("molitvoslov-");
 const KEEP = [CACHE, BIBLE_CACHE, PACK_CACHE, MEDIA_CACHE];
 const BIBLE = /\/(nt|ot|nc)\.json$/;
 const PACK = /\/data\/pack-[\w-]+\.json$/;
-const MEDIA = /\/(icons\/[\w.-]+\.(jpg|png)|lessons\/[\w.-]+\.(jpg|png|svg)|fonts\/[\w./-]+\.(woff2|otf))$/;
+const MEDIA = /\/(icons\/[\w.-]+\.(jpg|png)|otkrytki\/[\w.-]+\.jpg|lessons\/[\w.-]+\.(jpg|png|svg)|fonts\/[\w./-]+\.(woff2|otf))$/;
 const SHELL = ["./", "index.html", "prayers.js", "cu.js", "meta.js", "path.js", "widgets.js", "packs.js", "manifest.json", "icon-192.png", "fonts/fonts.css"];
 // Небольшие тексты разделов сохраняются заранее, чтобы без интернета открывался любой раздел, а не только уже открытый
-const DATA = ["rules", "akathists", "lessons", "sprosit", "temy", "icons", "memo-nikolski", "saints2027", "saints2028", "readings2027", "readings2028", "post-dni2028", "kalendar-2026-12"].map(n => "data/" + n + ".json");
+const DATA = ["rules", "akathists", "lessons", "sprosit", "temy", "icons", "otkrytki", "memo-nikolski", "saints2027", "saints2028", "readings2027", "readings2028", "post-dni2028", "kalendar-2026-12"].map(n => "data/" + n + ".json");
 
 self.addEventListener("install", e => {
   e.waitUntil(caches.open(CACHE).then(c => c.addAll(SHELL).then(() => Promise.all(DATA.map(u => c.add(u).catch(() => {})))))); // сбой одного текста не ломает остальные

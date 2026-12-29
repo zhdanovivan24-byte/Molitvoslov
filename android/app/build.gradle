@@ -17,6 +17,7 @@ android {
 }
 dependencies {
   implementation "androidx.webkit:webkit:1.11.0"
+  implementation "androidx.core:core:1.12.0" // FileProvider: отдать открытку в WhatsApp
   // Проверка в сборке: каждый виджет раскрывается так же, как на телефоне (RemoteViews)
   testImplementation "junit:junit:4.13.2"
   testImplementation "org.robolectric:robolectric:4.13"

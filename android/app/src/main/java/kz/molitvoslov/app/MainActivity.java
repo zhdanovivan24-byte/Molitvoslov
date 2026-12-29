@@ -112,6 +112,13 @@ public class MainActivity extends Activity {
         startActivity(Intent.createChooser(i, "Поделиться"));
       } catch (Exception e) { } });
     }
+    /** Открытка картинкой: меню телефона с самой картинкой и подписью. */
+    @JavascriptInterface public void shareImage(final String path, final String text) {
+      final Intent i = Otkrytki.share(MainActivity.this, path, text);
+      if (i != null) runOnUiThread(() -> { try { startActivity(i); } catch (Exception e) { } });
+    }
+    @JavascriptInterface public boolean canSaveImage() { return Otkrytki.canSave(); }
+    @JavascriptInterface public boolean saveImage(String path) { return Otkrytki.save(MainActivity.this, path); }
     @JavascriptInterface public boolean prayedToday() { return PrayerWidget.prayedToday(MainActivity.this, BaseWidget.today()); }
   }
 

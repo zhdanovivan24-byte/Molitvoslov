@@ -255,6 +255,8 @@ html.night .lsfig .dimg,html:not(.night) .lsfig .nimg{display:none}
 .lstab{width:100%;border-collapse:collapse;margin:0 0 1em;font-size:.92em}.lstab th,.lstab td{text-align:left;vertical-align:top;padding:8px 6px;border-bottom:1px solid var(--line)}.lstab th{color:var(--acc)}.lstab td:first-child{font-weight:700;width:38%}
 .lsbtns{display:grid;gap:10px;margin-top:18px}.lsbtns .btn{width:100%;justify-content:center;display:inline-flex;align-items:center;text-decoration:none}
 body.lm main>.card{display:none}
+.otgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:12px;margin:0 0 20px}.otgrid a{display:block;text-decoration:none;color:var(--ink);border:1px solid var(--line);border-radius:16px;background:var(--card);overflow:hidden}.otgrid img{display:block;width:100%;aspect-ratio:1080/1434;background:var(--band)}.otgrid span{display:block;padding:8px 10px 10px;font-size:14px;line-height:1.3;font-weight:700}.otgrid small{display:block;color:var(--mute);font-weight:400}#otHome h3{font-family:"Cormorant Garamond","PT Serif",Georgia,serif;font-size:26px;margin:0 0 10px}
+.otbig{display:block;margin:0 auto 14px;max-width:100%;width:auto;height:auto;max-height:62vh;border-radius:14px;background:var(--band)}#otOne .lsbtns{justify-content:center;margin:0}#otNote{text-align:center}#otOne .more{text-align:center;margin:14px 0 0}
 .icgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(120px,1fr));gap:12px}
 .icgrid a{display:block;text-decoration:none;color:var(--ink);border:1px solid var(--line);border-radius:16px;background:var(--card);overflow:hidden}
 .icgrid img{display:block;width:100%;aspect-ratio:3/4;object-fit:contain;background:var(--band)}
@@ -610,6 +612,12 @@ addEventListener("DOMContentLoaded", () => {
     <div class="icth" id="icThumbs"></div>
     <p class="more"><a href="#icons">Все иконы ›</a></p>
   </div>
+  <div class="card" id="otCard" hidden>
+    <p class="lbl">Открытки</p>
+    <div class="icth" id="otThumbs"></div>
+    <p class="note">К праздникам, на День ангела и крестины. Можно отправить близким в WhatsApp.</p>
+    <p class="more"><a href="#otkrytki">Все открытки ›</a></p>
+  </div>
   <div class="card quiz" id="qCard">
     <p class="lbl">Проверить себя</p>
     <div class="phead"><h2>Православная викторина</h2></div>
@@ -747,6 +755,22 @@ addEventListener("DOMContentLoaded", () => {
   <div class="qzbar"><a class="qzback" id="pstBack" href="#vera" aria-label="Назад">‹</a><div class="qzhd"><small id="pstG">Вера</small><b id="pstT">Пост</b></div></div>
   <div id="pstBody"><p class="note">Загружаю…</p></div>
   <p class="note pstsrc">По материалам «Азбуки веры» (azbyka.ru), календаря «Православие.Ru» и Типикона. Меру поста для себя определяйте со священником, а при болезни сначала с врачом.</p>
+</section>
+<section id="otkrytki" hidden>
+  <div id="otHome">
+    <div class="qzbar"><a class="qzback" href="#vera" aria-label="Назад">‹</a><h2>Открытки</h2></div>
+    <p class="note" style="margin:0 0 14px">Выберите открытку и отправьте близким.</p>
+    <div class="chips" id="otChips" style="margin:0 0 14px"></div>
+    <div id="otList"></div>
+  </div>
+  <div id="otOne" hidden>
+    <div class="qzbar"><a class="qzback" href="#otkrytki" aria-label="Ко всем открыткам">‹</a><div class="qzhd"><small id="otOneG"></small><b id="otOneT"></b></div></div>
+    <div class="card"><img class="otbig" id="otImg" width="1080" height="1434" alt="">
+      <div class="lsbtns"><button class="btn pri" id="otShare">Поделиться</button><a class="btn" id="otSave">Сохранить</a></div>
+      <p class="note" id="otNote" role="status"></p>
+      <p class="more"><a id="otNext" href="#otkrytki"></a></p>
+    </div>
+  </div>
 </section>
 <section id="pomosch" hidden>
   <div class="qzbar"><a class="qzback" href="#today" aria-label="К «Сегодня»">‹</a><h2>Мне нужна помощь</h2></div>
@@ -2335,11 +2359,63 @@ function showZap(){
 // Открыть главу в Библии с выделенными стихами; «Назад» возвращает на страницу заповедей
 $("zapovedi").addEventListener("click", e => { const b = e.target.closest("[data-zp]"); if (!b) return;
   const [bk, c, v1, v2] = b.dataset.zp.split("-").map(Number); HL = { b: bk, c, v1, v2, s: null }; goRead(bk, c); });
+// Открытки: список рубрик и открыток в data/otkrytki.json. Новая открытка = две картинки в otkrytki/ и одна строка в items; пустые рубрики не видны
+let OTK = null, otRub = "", otFile = null;
+const otSrc = x => "otkrytki/" + x[0] + ".jpg", otMin = x => "otkrytki/" + x[0] + "-m.jpg";
+// Ближайший день праздника; в самые дни праздника рубрика ещё остаётся первой
+function otDay(r){ const y = today.getFullYear(), at = Y => icDate(r[3], Y), d = at(y); return today - d > ((r[4] || 0) + .5) * DAY ? at(y + 1) : d; }
+function otRubs(){ return OTK.rub.filter(r => OTK.items.some(x => x[1] == r[0])).map(r => ({ id: r[0], t: r[1], g: r[2], d: r[2] == "p" ? otDay(r) : null })).sort((a, b) => a.g == b.g ? (a.d && b.d ? a.d - b.d : 0) : a.g == "p" ? -1 : 1); }
+const otSay = d => d ? d.getDate() + " " + MON[d.getMonth()] : "";
+const otLoad = () => OTK ? Promise.resolve() : loadData("otkrytki").then(d => { OTK = d; });
+// Карточка в разделе «Вера»: первые открытки, ближайший праздник впереди
+const otOrder = () => otRubs().flatMap(r => OTK.items.filter(x => x[1] == r.id));
+function otCard(){ otLoad().then(() => { $("otThumbs").innerHTML = otOrder().slice(0, 4).map(x => '<a href="#otkrytki-'+x[0]+'"><img src="'+otMin(x)+'" alt="'+esc(x[2])+'" loading="lazy"></a>').join(""); $("otCard").hidden = false; }).catch(() => {}); }
+function showOtk(id){
+  otLoad().then(() => { if ($("otkrytki").hidden) return;
+    const R = otRubs(), x = OTK.items.find(i => i[0] == id); $("otHome").hidden = !!x; $("otOne").hidden = !x;
+    if (x) return otOpen(x, R);
+    if (otRub && !R.some(r => r.id == otRub)) otRub = "";
+    $("otChips").innerHTML = '<button class="chip sm" data-ot="" aria-pressed="'+(!otRub)+'">Все</button>' + R.map(r => '<button class="chip sm" data-ot="'+r.id+'" aria-pressed="'+(otRub == r.id)+'">'+esc(r.t)+'</button>').join("");
+    $("otList").innerHTML = [["p", "Праздники"], ["v", "Поводы"]].map(([g, t]) => { const C = R.filter(r => r.g == g && (!otRub || r.id == otRub)).flatMap(r => OTK.items.filter(i => i[1] == r.id).map(i =>
+      '<a href="#otkrytki-'+i[0]+'"><img src="'+otMin(i)+'" alt="'+esc(i[2] + ". " + i[3])+'" loading="lazy"><span>'+esc(r.t)+(r.d ? '<small>'+otSay(r.d)+'</small>' : '')+'</span></a>'));
+      return C.length ? '<h3>'+t+'</h3><div class="otgrid">'+C.join("")+'</div>' : ""; }).join("");
+  }).catch(() => { $("otHome").hidden = false; $("otOne").hidden = true; $("otList").innerHTML = '<p class="note">Не удалось загрузить открытки. Проверьте интернет и откройте раздел ещё раз.</p>'; });
+}
+const otText = x => x[2] + "\n\n«Лампада»: " + SITE;
+const otIOS = /iPhone|iPad|iPod/.test(navigator.userAgent) || (/Macintosh/.test(navigator.userAgent) && navigator.maxTouchPoints > 1);
+// Умеет ли устройство отправлять файлы через системное меню
+function otCan(){ try { return !!navigator.canShare && navigator.canShare({ files: [new File([new Blob(["x"], { type: "image/jpeg" })], "x.jpg", { type: "image/jpeg" })] }); } catch (e) { return false; } }
+const otAppSave = A => { try { return typeof A.saveImage == "function" && A.canSaveImage(); } catch (e) { return false; } };
+function otOpen(x, R){
+  const r = R.find(q => q.id == x[1]), L = R.flatMap(q => OTK.items.filter(i => i[1] == q.id)), nx = L[(L.indexOf(x) + 1) % L.length], A = window.MolitvoslovApp;
+  $("otOneG").textContent = r.t + (r.d ? " · " + otSay(r.d) : ""); $("otOneT").textContent = x[2];
+  $("otImg").src = otSrc(x); $("otImg").alt = x[2] + ". " + x[3];
+  $("otNext").href = "#otkrytki-" + nx[0]; $("otNext").textContent = "Следующая открытка ›"; $("otNext").parentElement.hidden = nx == x;
+  const inApp = !!A, can = inApp ? typeof A.shareImage == "function" : otCan(), S = $("otSave");
+  $("otShare").hidden = !can; S.classList.toggle("pri", !can);
+  // На айфоне сохранение есть в самом меню «Поделиться»; в приложении оно идёт через код приложения
+  S.hidden = inApp ? can && !otAppSave(A) : otIOS && can;
+  if (inApp && !can) { S.textContent = "Открыть в браузере"; S.href = SITE + "#otkrytki-" + x[0]; S.removeAttribute("download"); }
+  else { S.textContent = "Сохранить"; S.href = otSrc(x); S.setAttribute("download", "otkrytka-" + x[0] + ".jpg"); }
+  $("otNote").textContent = inApp && !can ? "Отправить открытку можно со страницы в браузере или после обновления приложения." : !can ? "Сохраните картинку и отправьте её близким." : S.hidden && !inApp ? "Чтобы сохранить картинку, нажмите «Поделиться», затем «Сохранить изображение»." : "";
+  $("otShare").dataset.id = x[0];
+  // Картинка готовится заранее: телефон открывает меню только сразу после нажатия
+  otFile = null; if (can && !inApp) otGet(x).catch(() => {});
+}
+function otGet(x){ return fetch(otSrc(x)).then(q => { if (!q.ok) throw new Error(q.status); return q.blob(); }).then(b => { const f = new File([b], "otkrytka-" + x[0] + ".jpg", { type: "image/jpeg" }); f.otId = x[0]; otFile = f; return f; }); }
+$("otShare").onclick = async () => { const x = OTK.items.find(i => i[0] == $("otShare").dataset.id), A = window.MolitvoslovApp; if (!x) return;
+  if (A) { try { A.shareImage(otSrc(x), otText(x)); } catch (e) {} return; }
+  try { const f = otFile && otFile.otId == x[0] ? otFile : await otGet(x), full = { files: [f], text: otText(x) };
+    await navigator.share(navigator.canShare(full) ? full : { files: [f] }); }
+  catch (e) { if (e.name == "AbortError") return; $("otSave").hidden = false; $("otNote").textContent = "Не получилось открыть меню. Нажмите ещё раз или сохраните картинку и отправьте её из галереи."; } };
+$("otSave").onclick = e => { const A = window.MolitvoslovApp, x = OTK.items.find(i => i[0] == $("otShare").dataset.id);
+  if (A && typeof A.saveImage == "function" && x) { e.preventDefault(); let ok = false; try { ok = A.saveImage(otSrc(x)); } catch (er) {} $("otNote").textContent = ok ? "Открытка сохранена в «Галерее»." : "Не получилось сохранить. Нажмите «Поделиться»."; } };
+$("otChips").onclick = e => { const b = e.target.closest("[data-ot]"); if (b) { otRub = b.dataset.ot; showOtk(""); } };
 // Разделы
 // Вкладка меню для каждого раздела: план — в Библии; уроки, вопросы, темы, иконы, викторина — в Вере
-const TABOF = { post: "vera", pomyannik: "prayers", uchit: "prayers", today: "today", prayers: "prayers", bible: "bible", plan: "bible", calendar: "calendar", vera: "vera", quiz: "vera", steps: "vera", icons: "vera", temy: "vera", sprosit: "vera", zapovedi: "vera", pomosch: "today" };
+const TABOF = { post: "vera", pomyannik: "prayers", uchit: "prayers", today: "today", prayers: "prayers", bible: "bible", plan: "bible", calendar: "calendar", vera: "vera", quiz: "vera", steps: "vera", icons: "vera", temy: "vera", sprosit: "vera", zapovedi: "vera", otkrytki: "vera", pomosch: "today" };
 function route(){
-  const T = ["today","prayers","bible","plan","calendar","vera","settings","quiz","steps","icons","temy","sprosit","pomyannik","uchit","zapovedi","pomosch"].concat(APP ? ["widgets"] : []); // «Видео» пока скрыто из меню
+  const T = ["today","prayers","bible","plan","calendar","vera","settings","quiz","steps","icons","temy","sprosit","pomyannik","uchit","zapovedi","pomosch","otkrytki"].concat(APP ? ["widgets"] : []); // «Видео» пока скрыто из меню
   const pom = /^post(?:-([a-z0-9-]+))?$/.exec(location.hash.slice(1));
   const h = location.hash.slice(1), lsm = /^steps-(\d+)$/.exec(h), icm = /^icons-(\d+|test)$/.exec(h), tmm = /^temy-([a-z]+)$/.exec(h), spm = /^sprosit-(\d+)$/.exec(h);
   // С виджета «Сегодня»: день в календаре (calendar-ГГГГММДД) или чтение дня в Библии (chtenie-ГГГГММДД-служба-чтение)
@@ -2347,7 +2423,7 @@ function route(){
   // С виджетов «Лампада» и «Храм»: стих в Библии (stih-книга-глава-стих)
   const stm = /^stih-(\d+)-(\d+)-(\d+)$/.exec(h);
   // Ссылка из «Поделиться»: #m-<молитва или раздел молитв>
-  const mm = /^m-([a-z0-9_]+)$/.exec(h), um = /^uchit-([a-z0-9_]+)$/.exec(h);
+  const mm = /^m-([a-z0-9_]+)$/.exec(h), um = /^uchit-([a-z0-9_]+)$/.exec(h), otm = /^otkrytki-([a-z0-9-]+)$/.exec(h);
   if (mm) { const id = mm[1], G = P[id] ? GROUPS.find(g => g.ids.includes(id)) : GROUPS.find(g => g.id == id);
     try { history.replaceState(null, "", "#today"); TRAIL.length = 0; } catch (e) {}
     if (G) { grp = G.id; pEnterGo(); location.hash = "#prayers"; renderGroup();
@@ -2355,11 +2431,12 @@ function route(){
   if (stm) { const b = +stm[1], c = +stm[2], v = +stm[3]; try { history.replaceState(null, "", "#today"); TRAIL.length = 0; } catch (e) {}
     if (META[b] && c >= 1 && c <= META[b][2]) { HL = { b, c: c-1, v1: v, v2: v, s: null }; goRead(b, c-1); return; } }
   if (dm) { const dd = new Date(+dm[1], +dm[2] - 1, +dm[3], 12); if (!isNaN(dd)) { calPick(dd); try { history.replaceState(null, "", "#today"); history.pushState(null, "", "#calendar"); TRAIL.length = 0; TRAIL.push("today"); FROM.calendar = "today"; } catch (e) {} if (chm) chOpen(dd, +chm[4], +chm[5], 0); } }
-  const t = pom ? "post" : lsm ? "steps" : icm ? "icons" : tmm ? "temy" : spm ? "sprosit" : um ? "uchit" : dm ? "calendar" : T.includes(h) ? h : "today";
-  for (const s of ["today","prayers","bible","plan","calendar","vera","settings","video","widgets","quiz","steps","icons","temy","sprosit","post","pomyannik","uchit","zapovedi","pomosch"]) $(s).hidden = s != t;
+  const t = pom ? "post" : lsm ? "steps" : icm ? "icons" : tmm ? "temy" : spm ? "sprosit" : um ? "uchit" : otm ? "otkrytki" : dm ? "calendar" : T.includes(h) ? h : "today";
+  for (const s of ["today","prayers","bible","plan","calendar","vera","settings","video","widgets","quiz","steps","icons","temy","sprosit","post","pomyannik","uchit","zapovedi","pomosch","otkrytki"]) $(s).hidden = s != t;
   if (t == "pomyannik") renderPmn();
   if (t == "zapovedi") showZap();
   if (t == "pomosch") showHelp();
+  if (t == "otkrytki") showOtk(otm ? otm[1] : ""); if (t == "vera") otCard();
   if (t == "uchit") { if (um) uchOpen(um[1]); else renderUchList(); }
   document.body.classList.toggle("pm", t == "post"); if (t == "post") showPost(pom[1] || "");
   document.body.classList.toggle("dt", t != "today"); // день, дата и пост — в шапке «Сегодня» и в «Календаре»; в остальных разделах шапка сжата
@@ -2554,12 +2631,13 @@ const SCR = {}, FROM = {}; let prevHash = null;
 // История переходов: откуда пришли. Кнопка «‹» вверху подписана тем, куда ведёт, и делает то же, что «Назад» телефона.
 const TRAIL = []; let navReset = false;
 const NAVL = { today: "К «Сегодня»", prayers: "К молитвам", bible: "К Библии", plan: "К плану чтения", calendar: "К календарю", vera: "К разделу «Вера»", settings: "К настройкам",
-  quiz: "К викторине", steps: "К урокам", icons: "К иконам", temy: "К темам", sprosit: "К вопросам", uchit: "К учению наизусть", post: "К разделу «Пост»", widgets: "К виджетам", pomyannik: "К помяннику", zapovedi: "К заповедям", pomosch: "К помощи" };
+  quiz: "К викторине", steps: "К урокам", icons: "К иконам", temy: "К темам", sprosit: "К вопросам", uchit: "К учению наизусть", post: "К разделу «Пост»", widgets: "К виджетам", pomyannik: "К помяннику", zapovedi: "К заповедям", pomosch: "К помощи", otkrytki: "К открыткам" };
 function navLabel(h){ let m;
   if ((m = /^sprosit-(\d+)$/.exec(h))) return "К вопросу " + m[1];
   if ((m = /^steps-(\d+)$/.exec(h))) return "К уроку " + m[1];
   if (/^temy-/.test(h)) return "К теме";
   if (/^icons-\d+$/.test(h)) return "К иконе";
+  if (/^otkrytki-/.test(h)) return "К открытке";
   if (/^post-r-/.test(h)) return "К рецепту";
   if (/^post-recepty/.test(h)) return "К рецептам";
   if (h == "post-menu") return "К меню поста";
