@@ -687,7 +687,7 @@ addEventListener("DOMContentLoaded", () => {
     <li><b>Полные утреннее и вечернее правила</b> — традиционный церковнославянский текст гражданским шрифтом, по молитвослову «Азбуки веры» и Синодальному молитвослову 1893 года.</li>
     <li><b>Тропари и кондаки у икон</b> — Минеи (киевское издание 1893 года, переиздание Сретенского монастыря), Псалтирь следованная (1978 и 1993), набранные проектом Ponomar (<a href="https://github.com/slavonic/cu-md-sandbox">slavonic/cu-md-sandbox</a>); сверено с базой Ponomar (<a href="https://github.com/typiconman/ponomar">typiconman/ponomar</a>, GNU GPL v3), тропарь и кондак Ангелу Хранителю и кондак иконе «Всех скорбящих Радость» — также с molitvoslov.org.</li>
     <li><b>Молитвы у икон Пантелеимону, Петру и Февронии, Иоакиму и Анне, Сергию Радонежскому, Анастасии Узорешительнице и перед иконой «Всех скорбящих Радость»</b> — традиционные тексты по молитвослову «Азбуки веры» (<a href="https://azbyka.ru/molitvoslov/">azbyka.ru</a>); у каждой иконы указано, откуда молитва и что в редакции не сверено.</li>
-    <li><b>Молитвы ко Причастию</b> (три канона, Последование, благодарственные молитвы), <b>молитвы на разные случаи</b>, <b>Псалтирь по кафизмам</b>, <b>Часы Пасхи</b> и <b>акафисты</b> Иисусу Сладчайшему, Пресвятой Богородице, великомученику Пантелеимону и преподобному Сергию Радонежскому — по молитвослову <a href="https://azbyka.ru/molitvoslov/">«Азбуки веры»</a>; под каждым текстом ссылка на его страницу. Молитва преподобного Амвросия Оптинского о детях — по изданию на predanie.ru.</li>
+    <li><b>Молитвы ко Причастию</b> (три канона, Последование, благодарственные молитвы), <b>молитвы на разные случаи</b>, <b>Псалтирь по кафизмам</b>, <b>Часы Пасхи</b> и <b>акафисты</b> Иисусу Сладчайшему, Пресвятой Богородице, великомученикам Пантелеимону и Анастасии Узорешительнице, преподобным Сергию Радонежскому и Серафиму Саровскому, Архангелу Михаилу, Казанской иконе Божией Матери и иконе «Троеручица» — по молитвослову <a href="https://azbyka.ru/molitvoslov/">«Азбуки веры»</a>; под каждым текстом ссылка на его страницу. Сведения о разрешении старинных акафистов Святейшим Синодом — по книге профессора А. В. Попова <a href="https://azbyka.ru/otechnik/Aleksandr_Popov/pravoslavnye-russkie-akafisty/">«Православные русские акафисты»</a>. Современные акафисты («Всецарица», «Неупиваемая Чаша», блаженным Матроне и Ксении, святителю Луке, преподобному Севастиану) даны ссылкой: их официальные тексты публикует Издательство Московской Патриархии (<a href="https://nbt.rop.ru">nbt.rop.ru</a>). Молитва преподобного Амвросия Оптинского о детях — по изданию на predanie.ru.</li>
     <li><b>Раздел «Вопросы и ответы»</b> — 50 ответов, написанных своими словами по страницам «Азбуки веры», журнала «Фома» и официальных документов Русской Православной Церкви; под каждым ответом источник со ссылкой. Священник ответы пока не проверял.</li>
     <li><b>Раздел «Темы»</b> — стихи по Синодальному переводу; слова святых отцов — раздел «Святоотеческое наследие» «Азбуки веры», под каждой цитатой автор, книга, место и ссылка.</li>
     <li><b>«Ещё молитвы»</b> (молитва святого Ефрема Сирина, молитва Оптинских старцев на начало дня, тропарь и кондак о умножении любви, благодарственная молитва святого праведного Иоанна Кронштадтского) — молитвослов «Азбуки веры», ссылка под каждым текстом.</li>
@@ -2100,7 +2100,8 @@ function icDay(){
   $("icDay").innerHTML = '<img src="'+x.img+'" alt="" loading="lazy"><span><b>'+esc(x.t)+'</b><small>'+esc(why ? "Сегодня: " + why : x.who)+'</small></span>';
   const at = L.indexOf(x); $("icThumbs").innerHTML = [1, 2, 3, 4].map(k => L[(at + k) % L.length]).filter(y => y != x).map(y => '<a href="#icons-'+y.n+'"><img src="'+y.img+'" alt="'+esc(y.t)+'" loading="lazy"></a>').join("");
 }
-const icPrayName = id => id == "akathist_sergius" ? "Акафист преподобному Сергию" : id == "p_pasch" ? (GROUPS.some(g => g.id == "p_pasch") ? "Часы Пасхи" : "") : (typeof P != "undefined" && P[id] ? P[id].t : "");
+const IC_AKA = { akathist_sergius: "Акафист преподобному Сергию", akathist_kazan: "Акафист Пресвятой Богородице пред иконой «Казанская»", akathist_troeruchica: "Акафист Пресвятой Богородице пред иконой «Троеручица»", akathist_mihail: "Акафист Архангелу Божию Михаилу", akathist_seraphim: "Акафист преподобному Серафиму Саровскому", akathist_anastasia: "Акафист великомученице Анастасии Узорешительнице" };
+const icPrayName = id => IC_AKA[id] || (id == "p_pasch" ? (GROUPS.some(g => g.id == "p_pasch") ? "Часы Пасхи" : "") : (typeof P != "undefined" && P[id] ? P[id].t : ""));
 function showIcons(n, quiz){
   const go = () => {
     const L = icShown(), x = L.find(i => i.n == n);
@@ -2137,7 +2138,7 @@ function showIcons(n, quiz){
 $("icChips").onclick = e => { const b = e.target.closest("[data-ig]"); if (b) { icGrp = b.dataset.ig; showIcons(0); } };
 $("icMark").onclick = () => { const id = $("icMark").dataset.id, i = icS.s.indexOf(id); if (i < 0) icS.s.push(id); else icS.s.splice(i, 1); icSave(); showIcons(+location.hash.split("-")[1]); };
 $("icPray").onclick = e => { const b = e.target.closest("[data-ip]"); if (!b) return; const id = $("icPray").dataset.ids.split(",")[+b.dataset.ip];
-  if (id == "p_pasch") goPray("p_pasch", "", ""); else if (/^n_/.test(id)) goPray("ikony", "", P[id].t); else if (/^akafist_|^tropar_/.test(id)) goPray("akafisty", "", P[id].t); else if (id == "akathist_sergius") goPray("akafisty", "", "Акафист преподобному Сергию"); else goPray(/^angel_/.test(id) ? (id == "angel_utro" ? "utro" : "vecher") : "osnovnye", "", P[id].t); };
+  if (id == "p_pasch") goPray("p_pasch", "", ""); else if (/^n_/.test(id)) goPray("ikony", "", P[id].t); else if (/^akafist_|^tropar_/.test(id)) goPray("akafisty", "", P[id].t); else if (IC_AKA[id]) goPray("akafisty", "", IC_AKA[id]); else goPray(/^angel_/.test(id) ? (id == "angel_utro" ? "utro" : "vecher") : "osnovnye", "", P[id].t); };
 $("icQuizGo").onclick = () => { location.hash = "#icons-test"; };
 function icQStart(){ const L = icShown().slice(); for (let i = L.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [L[i], L[j]] = [L[j], L[i]]; } icQ = { L: L.slice(0, Math.min(5, L.length)), i: 0, ok: 0 }; icQShow(); }
 function icQShow(){
@@ -2527,6 +2528,7 @@ function route(){
   }
   function shpkPut(it, x){ const t = x.filter(e => e[0] == "p" || e[0] == "v").map(e => plain(e[1])).join("\n"); SHPK.push({ t: it.t, x: t, url: it.url, g: grp }); return SHPK.length - 1; }
   function itemHTML(it, i, x){
+    if (it.ln) return x.map((e, j) => para(e, i, j)).join("") + '<p class="row"><a class="btn pri" href="'+esc(it.url)+'">Открыть полный текст</a></p><p class="note pksrc">'+esc(new URL(it.url).hostname == "nbt.rop.ru" ? "Официальная публикация Издательства Московской Патриархии, nbt.rop.ru." : "Страница молитвослова «Азбуки веры».")+' Нужен интернет.</p>';
     const heads = x.map((e, j) => e[0] == "h" && !/^Совершалась/.test(plain(e[1])) ? [e[1], j] : null).filter(Boolean);
     let body;
     if (x.some(e => /^Совершалась Литурги/.test(plain(e[1])))) {
@@ -2541,11 +2543,14 @@ function route(){
   let wantOpen = null;
   const fill = (P, d) => { if (!d.dataset.lazy) return; delete d.dataset.lazy; const i = +d.dataset.i; d.querySelector(".pray").innerHTML = (P.lang ? '<p class="pkn">'+esc(P.lang)+'</p>' : '') + itemHTML(P.items[i], i, P.items[i].x); };
   const lazyFill = P => $("gList").querySelectorAll("details[data-lazy]").forEach(d => d.addEventListener("toggle", () => { if (d.open) fill(P, d); }));
+  // Длинные тексты этой группы рисуются только при открытии: их уже больше десятка
+  $("gList").addEventListener("toggle", e => { const d = e.target, b = d.open && d.dataset && d.dataset.pk && d.querySelector(".pray[data-lz]"); if (!b) return;
+    b.removeAttribute("data-lz"); const i = +d.dataset.i, it = D[d.dataset.pk].items[i]; b.innerHTML = itemHTML(it, "a" + i, it.x); }, true);
   // Пакеты, которые дополняют существующую группу (акафисты)
   function addInto(gid){
     for (const p of PACKS.filter(x => x.into == gid)) {
       const P = D[p.file]; if (!P) { loadData(p.file).then(d => { D[p.file] = d; if (grp == gid) keepOpen(renderGroup); }).catch(() => {}); continue; }
-      $("gList").insertAdjacentHTML("beforeend", P.items.map((it, i) => '<li><details data-pk="'+p.file+'" data-i="'+i+'"><summary><span>'+esc(it.t)+'<small>'+esc(it.s)+'</small></span></summary><div class="pray">'+itemHTML(it, "a" + i, it.x)+'</div></details></li>').join(""));
+      $("gList").insertAdjacentHTML("beforeend", P.items.map((it, i) => '<li><details data-pk="'+p.file+'" data-i="'+i+'"><summary><span>'+esc(it.t)+'<small>'+esc(it.s)+'</small></span></summary><div class="pray" data-lz></div></details></li>').join(""));
     }
   }
   // Краткие жития: в «Святых дня» и у икон
