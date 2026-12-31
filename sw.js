@@ -6,7 +6,7 @@
 //    по списку offline.json; у каждого файла там отпечаток, и изменённый файл скачивается заново,
 //    а старая копия служит, пока новая не сохранена.
 // Удаляются только собственные кэши приложения (имена начинаются с «molitvoslov-»): на том же адресе GitHub Pages могут быть другие сайты.
-const CACHE = "molitvoslov-v52";
+const CACHE = "molitvoslov-v53";
 const BIBLE_CACHE = "molitvoslov-bible-2";
 const PACK_CACHE = "molitvoslov-packs-1", MEDIA_CACHE = "molitvoslov-media-1";
 const OWN = k => k.startsWith("molitvoslov-");
@@ -19,7 +19,9 @@ const SHELL = ["./", "index.html", "prayers.js", "cu.js", "meta.js", "path.js", 
 const DATA = ["rules", "akathists", "lessons", "sprosit", "temy", "icons", "otkrytki", "memo-nikolski", "saints2027", "saints2028", "readings2027", "readings2028", "post-dni2028", "kalendar-2026-12"].map(n => "data/" + n + ".json");
 
 self.addEventListener("install", e => {
-  e.waitUntil(caches.open(CACHE).then(c => c.addAll(SHELL).then(() => Promise.all(DATA.map(u => c.add(u).catch(() => {})))))); // сбой одного текста не ломает остальные
+  e.waitUntil(Promise.all([caches.open(CACHE).then(c => c.addAll(SHELL).then(() => Promise.all(DATA.map(u => c.add(new Request(u, { cache: "no-cache" })).catch(() => {}))))), // сбой одного текста не ломает остальные
+    // Акафисты связаны с кнопками у икон: новый пакет нужен сразу вместе со страницей, а не после фоновой докачки
+    caches.open(PACK_CACHE).then(c => c.add(new Request("data/pack-akathists.json", { cache: "no-cache" }))).catch(() => {})]));
   self.skipWaiting();
 });
 // При первом переходе на отдельный кэш переносим уже скачанные части Библии из прежних кэшей самого приложения
